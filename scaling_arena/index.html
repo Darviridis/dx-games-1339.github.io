@@ -246,8 +246,7 @@
      To load new projectile settings: export JSON from Settings > Projectiles, copy the whole file,
      select EVERYTHING between the two <script> tags below (the line after the opening tag up to the line before </script>),
      paste over it and reload the page. Nothing else in this document needs to be touched. -->
-<script type="application/json" id="projectile-settings">
-{
+<script type="application/json" id="projectile-settings">{
   "selectedWeapon": "R",
   "weapons": {
     "L": {
@@ -399,7 +398,11 @@
       "ctFlashCurve": 1.5,
       "ctFlashOffset": 0.8,
       "ctFlashDisc": 7.6,
-      "ctFlashColor": "#ff4a2a"
+      "ctFlashColor": "#ff4a2a",
+      "kOverride": 0,
+      "kMax": 0,
+      "vMin": 0,
+      "vMax": 0
     },
     "M": {
       "name": "Medium salvo",
@@ -550,7 +553,11 @@
       "ctFlashCurve": 1.5,
       "ctFlashOffset": 0.8,
       "ctFlashDisc": 0,
-      "ctFlashColor": "#ff4a2a"
+      "ctFlashColor": "#ff4a2a",
+      "kOverride": 0,
+      "kMax": 0,
+      "vMin": 0,
+      "vMax": 0
     },
     "H": {
       "name": "Heavy plasma",
@@ -701,7 +708,11 @@
       "ctFlashCurve": 1.5,
       "ctFlashOffset": 0.8,
       "ctFlashDisc": 5.22,
-      "ctFlashColor": "#ffffff"
+      "ctFlashColor": "#ffffff",
+      "kOverride": 0,
+      "kMax": 0,
+      "vMin": 0,
+      "vMax": 0
     },
     "X": {
       "name": "Lance",
@@ -852,7 +863,11 @@
       "ctFlashCurve": 1.5,
       "ctFlashOffset": 0.8,
       "ctFlashDisc": 0,
-      "ctFlashColor": "#ff4a2a"
+      "ctFlashColor": "#ff4a2a",
+      "kOverride": 0,
+      "kMax": 0,
+      "vMin": 0,
+      "vMax": 0
     },
     "A": {
       "name": "Always Hit",
@@ -1003,7 +1018,11 @@
       "ctFlashCurve": 1.5,
       "ctFlashOffset": 0.8,
       "ctFlashDisc": 7.6,
-      "ctFlashColor": "#a855ff"
+      "ctFlashColor": "#a855ff",
+      "kOverride": 0,
+      "kMax": 0,
+      "vMin": 0,
+      "vMax": 0
     },
     "B": {
       "name": "Beam",
@@ -1096,7 +1115,9 @@
       "l2SizeEnd": 0.6,
       "lnSmokeDur": 0,
       "lnSmokeDelay": 0,
-      "lnSmokeSpreadType": "target"
+      "lnSmokeSpreadType": "target",
+      "kOverride": 0,
+      "kMax": 0
     },
     "R": {
       "name": "Riptide Accelerator",
@@ -1108,8 +1129,8 @@
         4530
       ],
       "hit": 0.45,
-      "coreRadius": 0.3,
-      "coreLen": 2,
+      "coreRadius": 0.1,
+      "coreLen": 1,
       "haloSize": 6,
       "haloOffset": 0.648,
       "haloOpacity": 0.7,
@@ -1130,10 +1151,10 @@
       "contactLife": 1.35,
       "contactFlash": 1.2,
       "b1Count": 70,
-      "b1Spread": 12,
-      "b1Speed": 8.8,
-      "b1Life": 7.3,
-      "b1Size": 0.4,
+      "b1Spread": 9,
+      "b1Speed": 3.9,
+      "b1Life": 12,
+      "b1Size": 0.5,
       "b1Bright": 0.9,
       "b2Count": 30,
       "b2Spread": 28,
@@ -1157,11 +1178,11 @@
       "tint": "#b7c8fb",
       "b2": "#00ffff",
       "heat": "#2a6bff",
-      "lnCount": 7,
+      "lnCount": 8,
       "lnSpread": 6,
       "lnDist": 45,
       "lnFade": 5,
-      "lnSize": 1.75,
+      "lnSize": 1.35,
       "lnBright": 1.3,
       "lnColor": "#19e6ff",
       "lnFlash": 2,
@@ -1204,18 +1225,18 @@
       "l2Type": "path",
       "l2Count": 35,
       "l2Spread": 5,
-      "l2Dist": 125,
+      "l2Dist": 155,
       "l2Speed": 0.6,
       "l2Fade": 9,
       "l2Size": 0.75,
-      "l2Bright": 1.1,
+      "l2Bright": 1.9,
       "l2Color": "#9fd8ff",
-      "l2Glow": 1,
-      "l2GlowOp": 0.3,
+      "l2Glow": 0.4,
+      "l2GlowOp": 0.5,
       "l2StartOp": 0.05,
       "l2Rise": 1.5,
-      "l2Flicker": 0.8,
-      "l2FlickerAmt": 0.6,
+      "l2Flicker": 0.7,
+      "l2FlickerAmt": 0.65,
       "l2SizeEnd": 1,
       "rtPreTime": 11,
       "rtShape": "ball",
@@ -1236,11 +1257,11 @@
       "rtDynRate": 0.3,
       "rtDynOp": 0.55,
       "lnFlicker": 0,
-      "lnFlickerAmt": 0.5,
+      "lnFlickerAmt": 0.3,
       "l2RandSpeed": 0.5,
-      "l2RandDist": 0.55,
-      "l2RandSize": 0.5,
-      "l2RandLife": 0.3,
+      "l2RandDist": 0.45,
+      "l2RandSize": 0.3,
+      "l2RandLife": 0.4,
       "l2RandPos": 0.1,
       "plLight": 1,
       "plRadius": 30,
@@ -1248,7 +1269,7 @@
       "plFlicker": 0.15,
       "plFlickerRate": 12,
       "missRays": 35,
-      "missSpread": 7,
+      "missSpread": 5.5,
       "ast": {
         "S": {
           "flashSize": 1.92,
@@ -1267,7 +1288,11 @@
       "ctFlashOffset": 0.8,
       "ctFlashDisc": 17,
       "ctFlashColor": "#61ffca",
-      "exLife": 2
+      "exLife": 2,
+      "kOverride": 0,
+      "kMax": 0,
+      "vMin": 200,
+      "vMax": 900
     },
     "C1": {
       "name": "Cannon 1",
@@ -1418,7 +1443,11 @@
       "ctFlashCurve": 1.5,
       "ctFlashOffset": 0.8,
       "ctFlashDisc": 5.22,
-      "ctFlashColor": "#ffffff"
+      "ctFlashColor": "#ffffff",
+      "kOverride": 0,
+      "kMax": 0,
+      "vMin": 0,
+      "vMax": 0
     },
     "C2": {
       "name": "Cannon 2",
@@ -1569,7 +1598,11 @@
       "ctFlashCurve": 1.5,
       "ctFlashOffset": 0.8,
       "ctFlashDisc": 5.22,
-      "ctFlashColor": "#ffffff"
+      "ctFlashColor": "#ffffff",
+      "kOverride": 0,
+      "kMax": 0,
+      "vMin": 0,
+      "vMax": 0
     },
     "C3": {
       "name": "Cannon 3",
@@ -1720,7 +1753,11 @@
       "ctFlashCurve": 1.5,
       "ctFlashOffset": 0.8,
       "ctFlashDisc": 5.22,
-      "ctFlashColor": "#ffffff"
+      "ctFlashColor": "#ffffff",
+      "kOverride": 0,
+      "kMax": 0,
+      "vMin": 0,
+      "vMax": 0
     }
   }
 }
