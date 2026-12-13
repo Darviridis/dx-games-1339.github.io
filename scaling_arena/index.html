@@ -180,7 +180,7 @@
   <label class="opt"><input type="checkbox" id="dzChk"> Highlight craft danger zones</label>
   <div class="box" id="kBox">
     <h2>Effect scale (κ)</h2>
-    <p class="tip">Enlarges halos, projectile cores, ribbons and impact effects as the camera zooms out. The HUD shows the current κ.</p>
+    <p class="tip">Enlarges halos, projectile cores, ribbons and impact effects the farther they are from the camera. Each effect uses its own distance, independent of window size. The HUD shows κ and the distance at the view centre.</p>
     <div id="kCfg"></div>
     <button type="button" class="exp" id="kReset" style="margin-top:8px">Reset κ settings</button>
   </div>
@@ -241,6 +241,1490 @@
     <label class="lbl" for="projWpn">Weapon</label><select id="projWpn"></select><p class="tip">Every value is a hard number for the selected weapon, in world units at the default camera scale (κ = 1); κ still grows with camera distance so effects stay visible. Changes apply to the next shot.</p><div id="projCfg" class="box"></div>
   </section>
 </div>
+<!-- ===================== PROJECTILE SETTINGS =====================
+     To load new projectile settings: export JSON from Settings > Projectiles, copy the whole file,
+     select EVERYTHING between the two <script> tags below (the line after the opening tag up to the line before </script>),
+     paste over it and reload the page. Nothing else in this document needs to be touched. -->
+<script type="application/json" id="projectile-settings">
+{
+  "selectedWeapon": "R",
+  "weapons": {
+    "L": {
+      "name": "Light cannon",
+      "v": 225,
+      "cd": 6.7,
+      "volley": 4,
+      "band": [
+        32,
+        3130
+      ],
+      "hit": 0.49,
+      "coreRadius": 0.05,
+      "coreLen": 0.5,
+      "haloSize": 2.53,
+      "haloOffset": 0.3,
+      "haloOpacity": 0.6,
+      "muzzle": 1,
+      "ribTail": 0.2,
+      "ribWidth": 0.5,
+      "ribTaper": 0.3,
+      "ribOpacity": 0.24,
+      "ribCurve": 1.2,
+      "ribL": 10,
+      "ribFade": 8,
+      "contactCount": 26,
+      "contactSize": 2,
+      "contactForce": 1.5,
+      "contactSpread": 0.9,
+      "contactLift": 0.35,
+      "contactDrag": 1.2,
+      "contactLife": 1.35,
+      "contactFlash": 1.2,
+      "b1Count": 70,
+      "b1Spread": 12,
+      "b1Speed": 8.8,
+      "b1Life": 2.76,
+      "b1Size": 0.4,
+      "b1Bright": 0.9,
+      "b2Count": 30,
+      "b2Spread": 28,
+      "b2Speed": 28,
+      "b2Life": 1.2,
+      "b2Size": 0.4,
+      "b2Bright": 1.2,
+      "exitRate": 18,
+      "exitDur": 4,
+      "exitSmokeSize": 1.5,
+      "exitLife": 2.5,
+      "exitOpacity": 0.35,
+      "exitDrag": 0.9,
+      "exitLift": 0.3,
+      "dmgSize": 0.45,
+      "heatSize": 0.6,
+      "heatTime": 16,
+      "exitFlash": 4,
+      "core": "#fff3d6",
+      "halo": "#ff8093",
+      "tint": "#ffa63d",
+      "b2": "#fbe7cb",
+      "heat": "#ff2a00",
+      "lnCount": 0,
+      "lnSpread": 6,
+      "lnDist": 30,
+      "lnFade": 3,
+      "lnSize": 0.19,
+      "lnBright": 1.2,
+      "lnColor": "#ff2a1a",
+      "lnFlash": 4.4,
+      "lnFlashColor": "#ff4a2a",
+      "lnSmokeCount": 26,
+      "lnSmokeSpread": 5,
+      "lnSmokeSize": 1.6,
+      "lnSmokeFade": 5,
+      "lnSmokeOpacity": 0.65,
+      "lnSmokeDist": 25,
+      "lnRandDist": 0.9,
+      "lnSmokeRandDist": 1,
+      "lnSpeed": 0.5,
+      "lnRandSpeed": 0.55,
+      "lnRandSize": 0.65,
+      "lnRandLife": 0.3,
+      "lnRandPos": 0.1,
+      "lnFlashSize": 41,
+      "lnFlashTime": 0.25,
+      "lnFlashCurve": 1.5,
+      "lnFlashOffset": 0.8,
+      "lnFlashDisc": 7.6,
+      "lnSmokeSpeed": 1.15,
+      "lnSmokeGrow": 2.2,
+      "lnSmokeRandSpeed": 0.3,
+      "lnSmokeRandSize": 0.9,
+      "lnSmokeRandLife": 0.55,
+      "lnSmokeRandPos": 0.2,
+      "power": 1,
+      "lnType": "target",
+      "lnGlow": 0,
+      "lnGlowOp": 0.35,
+      "lnStartOp": 1,
+      "lnRise": 0,
+      "lnFlicker": 0,
+      "lnFlickerAmt": 0.5,
+      "lnSizeEnd": 0.6,
+      "l2Count": 0,
+      "l2Spread": 6,
+      "l2Dist": 80,
+      "l2Speed": 1,
+      "l2Fade": 3,
+      "l2Size": 0.35,
+      "l2Bright": 1.2,
+      "l2Color": "#ff2a1a",
+      "l2RandSpeed": 0.2,
+      "l2RandDist": 0.15,
+      "l2RandSize": 0.3,
+      "l2RandLife": 0.3,
+      "l2RandPos": 0.1,
+      "l2Type": "target",
+      "l2Glow": 0,
+      "l2GlowOp": 0.35,
+      "l2StartOp": 1,
+      "l2Rise": 0,
+      "l2Flicker": 0,
+      "l2FlickerAmt": 0.5,
+      "l2SizeEnd": 0.6,
+      "lnSmokeDur": 0,
+      "lnSmokeDelay": 0,
+      "lnSmokeSpreadType": "target",
+      "plLight": 1,
+      "plRadius": 13,
+      "plColor": "#ff8093",
+      "plFlicker": 0.15,
+      "plFlickerRate": 12,
+      "missRays": 12,
+      "missSpread": 7,
+      "ast": {
+        "S": {
+          "flashSize": 0.8,
+          "flashLight": 0.6,
+          "heatPeak": 1.6,
+          "heatRise": 0.12,
+          "heatFade": 40,
+          "haloSize": 1,
+          "haloGlow": 1
+        }
+      },
+      "ctFlash": 0,
+      "ctFlashSize": 41,
+      "ctFlashTime": 0.25,
+      "ctFlashCurve": 1.5,
+      "ctFlashOffset": 0.8,
+      "ctFlashDisc": 7.6,
+      "ctFlashColor": "#ff4a2a"
+    },
+    "M": {
+      "name": "Medium salvo",
+      "v": 90,
+      "cd": 2.6,
+      "volley": 3,
+      "band": [
+        72,
+        2020
+      ],
+      "hit": 0.3,
+      "coreRadius": 0.203,
+      "coreLen": 2.43,
+      "haloSize": 5.535,
+      "haloOffset": 0.486,
+      "haloOpacity": 0.9,
+      "muzzle": 1,
+      "ribTail": 2.43,
+      "ribWidth": 0.675,
+      "ribTaper": 0.3,
+      "ribOpacity": 0.6,
+      "ribCurve": 1.2,
+      "ribL": 2,
+      "ribFade": 6,
+      "contactCount": 26,
+      "contactSize": 3,
+      "contactForce": 1.5,
+      "contactSpread": 0.9,
+      "contactLift": 0.35,
+      "contactDrag": 1.2,
+      "contactLife": 1.35,
+      "contactFlash": 1.2,
+      "b1Count": 70,
+      "b1Spread": 12,
+      "b1Speed": 8.8,
+      "b1Life": 2.76,
+      "b1Size": 0.4,
+      "b1Bright": 0.9,
+      "b2Count": 30,
+      "b2Spread": 28,
+      "b2Speed": 28,
+      "b2Life": 1.2,
+      "b2Size": 0.4,
+      "b2Bright": 1.2,
+      "exitRate": 18,
+      "exitDur": 4,
+      "exitSmokeSize": 2.25,
+      "exitLife": 2.5,
+      "exitOpacity": 0.35,
+      "exitDrag": 0.9,
+      "exitLift": 0.3,
+      "dmgSize": 0.675,
+      "heatSize": 0.9,
+      "heatTime": 16,
+      "exitFlash": 4,
+      "core": "#eaffe6",
+      "halo": "#5dff85",
+      "tint": "#5dff85",
+      "b2": "#d4ffdc",
+      "heat": "#ff2a00",
+      "lnCount": 0,
+      "lnSpread": 6,
+      "lnDist": 80,
+      "lnFade": 3,
+      "lnSize": 0.35,
+      "lnBright": 1.2,
+      "lnColor": "#ff2a1a",
+      "lnFlash": 0,
+      "lnFlashColor": "#ff4a2a",
+      "lnSmokeCount": 0,
+      "lnSmokeSpread": 5,
+      "lnSmokeSize": 1.6,
+      "lnSmokeFade": 5,
+      "lnSmokeOpacity": 0.4,
+      "lnSmokeDist": 80,
+      "lnRandDist": 0.15,
+      "lnSmokeRandDist": 0.1,
+      "lnSpeed": 1,
+      "lnRandSpeed": 0.2,
+      "lnRandSize": 0.3,
+      "lnRandLife": 0.3,
+      "lnRandPos": 0.1,
+      "lnFlashSize": 10,
+      "lnFlashTime": 0.12,
+      "lnFlashCurve": 1.5,
+      "lnFlashOffset": 0.8,
+      "lnFlashDisc": 0,
+      "lnSmokeSpeed": 1,
+      "lnSmokeGrow": 2.2,
+      "lnSmokeRandSpeed": 0.1,
+      "lnSmokeRandSize": 0.3,
+      "lnSmokeRandLife": 0.2,
+      "lnSmokeRandPos": 0.2,
+      "power": 2,
+      "lnType": "target",
+      "lnGlow": 0,
+      "lnGlowOp": 0.35,
+      "lnStartOp": 1,
+      "lnRise": 0,
+      "lnFlicker": 0,
+      "lnFlickerAmt": 0.5,
+      "lnSizeEnd": 0.6,
+      "l2Count": 0,
+      "l2Spread": 6,
+      "l2Dist": 80,
+      "l2Speed": 1,
+      "l2Fade": 3,
+      "l2Size": 0.35,
+      "l2Bright": 1.2,
+      "l2Color": "#ff2a1a",
+      "l2RandSpeed": 0.2,
+      "l2RandDist": 0.15,
+      "l2RandSize": 0.3,
+      "l2RandLife": 0.3,
+      "l2RandPos": 0.1,
+      "l2Type": "target",
+      "l2Glow": 0,
+      "l2GlowOp": 0.35,
+      "l2StartOp": 1,
+      "l2Rise": 0,
+      "l2Flicker": 0,
+      "l2FlickerAmt": 0.5,
+      "l2SizeEnd": 0.6,
+      "lnSmokeDur": 0,
+      "lnSmokeDelay": 0,
+      "lnSmokeSpreadType": "target",
+      "plLight": 1,
+      "plRadius": 28,
+      "plColor": "#5dff85",
+      "plFlicker": 0.15,
+      "plFlickerRate": 12,
+      "missRays": 12,
+      "missSpread": 7,
+      "ast": {
+        "S": {
+          "flashSize": 1.2,
+          "flashLight": 0.6,
+          "heatPeak": 1.6,
+          "heatRise": 0.12,
+          "heatFade": 40,
+          "haloSize": 1,
+          "haloGlow": 1
+        }
+      },
+      "ctFlash": 0,
+      "ctFlashSize": 10,
+      "ctFlashTime": 0.12,
+      "ctFlashCurve": 1.5,
+      "ctFlashOffset": 0.8,
+      "ctFlashDisc": 0,
+      "ctFlashColor": "#ff4a2a"
+    },
+    "H": {
+      "name": "Heavy plasma",
+      "v": 275,
+      "cd": 4,
+      "volley": 1,
+      "band": [
+        30,
+        600
+      ],
+      "hit": 0.3,
+      "coreRadius": 0.1,
+      "coreLen": 0.9,
+      "haloSize": 3,
+      "haloOffset": 0.5,
+      "haloOpacity": 0.75,
+      "muzzle": 1,
+      "ribTail": 0.1,
+      "ribWidth": 0.9,
+      "ribTaper": 0.5,
+      "ribOpacity": 0.35,
+      "ribCurve": 1.2,
+      "ribL": 10,
+      "ribFade": 9,
+      "contactCount": 26,
+      "contactSize": 4.8,
+      "contactForce": 1.5,
+      "contactSpread": 0.9,
+      "contactLift": 0.35,
+      "contactDrag": 1.2,
+      "contactLife": 1.35,
+      "contactFlash": 1.2,
+      "b1Count": 70,
+      "b1Spread": 12,
+      "b1Speed": 8.8,
+      "b1Life": 2.76,
+      "b1Size": 0.4,
+      "b1Bright": 0.9,
+      "b2Count": 30,
+      "b2Spread": 28,
+      "b2Speed": 28,
+      "b2Life": 1.2,
+      "b2Size": 0.4,
+      "b2Bright": 1.2,
+      "exitRate": 18,
+      "exitDur": 4,
+      "exitSmokeSize": 3.6,
+      "exitLife": 2.5,
+      "exitOpacity": 0.35,
+      "exitDrag": 0.9,
+      "exitLift": 0.3,
+      "dmgSize": 1.08,
+      "heatSize": 1.44,
+      "heatTime": 16,
+      "exitFlash": 4,
+      "core": "#e4f0ff",
+      "halo": "#4d9dff",
+      "tint": "#b7c8fb",
+      "b2": "#cfe4ff",
+      "heat": "#2a6bff",
+      "lnCount": 0,
+      "lnSpread": 6,
+      "lnDist": 80,
+      "lnFade": 3,
+      "lnSize": 0.35,
+      "lnBright": 1.2,
+      "lnColor": "#ff2a1a",
+      "lnFlash": 2.8,
+      "lnFlashColor": "#ffffff",
+      "lnSmokeCount": 25,
+      "lnSmokeSpread": 25,
+      "lnSmokeSize": 3,
+      "lnSmokeFade": 5,
+      "lnSmokeOpacity": 0.4,
+      "lnSmokeDist": 65,
+      "lnRandDist": 0.15,
+      "lnSmokeRandDist": 0.1,
+      "lnSpeed": 1,
+      "lnRandSpeed": 0.2,
+      "lnRandSize": 0.3,
+      "lnRandLife": 0.3,
+      "lnRandPos": 0.1,
+      "lnFlashSize": 11,
+      "lnFlashTime": 0.66,
+      "lnFlashCurve": 1.5,
+      "lnFlashOffset": 0.8,
+      "lnFlashDisc": 5.22,
+      "lnSmokeSpeed": 0.75,
+      "lnSmokeGrow": 1.5,
+      "lnSmokeRandSpeed": 0.7,
+      "lnSmokeRandSize": 0.2,
+      "lnSmokeRandLife": 0.2,
+      "lnSmokeRandPos": 0.2,
+      "power": 2.3,
+      "lnType": "target",
+      "lnGlow": 0,
+      "lnGlowOp": 0.35,
+      "lnStartOp": 1,
+      "lnRise": 0,
+      "lnFlicker": 0,
+      "lnFlickerAmt": 0.5,
+      "lnSizeEnd": 0.6,
+      "l2Count": 0,
+      "l2Spread": 6,
+      "l2Dist": 80,
+      "l2Speed": 1,
+      "l2Fade": 3,
+      "l2Size": 0.35,
+      "l2Bright": 1.2,
+      "l2Color": "#ff2a1a",
+      "l2RandSpeed": 0.2,
+      "l2RandDist": 0.15,
+      "l2RandSize": 0.3,
+      "l2RandLife": 0.3,
+      "l2RandPos": 0.1,
+      "l2Type": "target",
+      "l2Glow": 0,
+      "l2GlowOp": 0.35,
+      "l2StartOp": 1,
+      "l2Rise": 0,
+      "l2Flicker": 0,
+      "l2FlickerAmt": 0.5,
+      "l2SizeEnd": 0.6,
+      "lnSmokeDur": 0,
+      "lnSmokeDelay": 0,
+      "lnSmokeSpreadType": "target",
+      "plLight": 1,
+      "plRadius": 15,
+      "plColor": "#4d9dff",
+      "plFlicker": 0.15,
+      "plFlickerRate": 12,
+      "missRays": 41,
+      "missSpread": 7,
+      "ast": {
+        "S": {
+          "flashSize": 1.92,
+          "flashLight": 0.6,
+          "heatPeak": 1.6,
+          "heatRise": 0.12,
+          "heatFade": 40,
+          "haloSize": 1,
+          "haloGlow": 1
+        }
+      },
+      "ctFlash": 0,
+      "ctFlashSize": 11,
+      "ctFlashTime": 0.66,
+      "ctFlashCurve": 1.5,
+      "ctFlashOffset": 0.8,
+      "ctFlashDisc": 5.22,
+      "ctFlashColor": "#ffffff"
+    },
+    "X": {
+      "name": "Lance",
+      "v": 600,
+      "cd": 6,
+      "volley": 1,
+      "band": [
+        540,
+        4500
+      ],
+      "hit": 0.3,
+      "coreRadius": 0.09,
+      "coreLen": 4.32,
+      "haloSize": 1.476,
+      "haloOffset": 0.864,
+      "haloOpacity": 0.9,
+      "muzzle": 1,
+      "ribTail": 4.32,
+      "ribWidth": 0.18,
+      "ribTaper": 0.3,
+      "ribOpacity": 0.6,
+      "ribCurve": 1.2,
+      "ribL": 3,
+      "ribFade": 6,
+      "contactCount": 26,
+      "contactSize": 4,
+      "contactForce": 1.5,
+      "contactSpread": 0.9,
+      "contactLift": 0.35,
+      "contactDrag": 1.2,
+      "contactLife": 1.35,
+      "contactFlash": 1.2,
+      "b1Count": 70,
+      "b1Spread": 12,
+      "b1Speed": 8.8,
+      "b1Life": 2.76,
+      "b1Size": 0.4,
+      "b1Bright": 0.9,
+      "b2Count": 30,
+      "b2Spread": 28,
+      "b2Speed": 28,
+      "b2Life": 1.2,
+      "b2Size": 0.4,
+      "b2Bright": 1.2,
+      "exitRate": 18,
+      "exitDur": 4,
+      "exitSmokeSize": 3,
+      "exitLife": 2.5,
+      "exitOpacity": 0.35,
+      "exitDrag": 0.9,
+      "exitLift": 0.3,
+      "dmgSize": 0.9,
+      "heatSize": 1.2,
+      "heatTime": 16,
+      "exitFlash": 4,
+      "core": "#ffffff",
+      "halo": "#c07bff",
+      "tint": "#c07bff",
+      "b2": "#ffffff",
+      "heat": "#c07bff",
+      "lnCount": 0,
+      "lnSpread": 6,
+      "lnDist": 80,
+      "lnFade": 3,
+      "lnSize": 0.35,
+      "lnBright": 1.2,
+      "lnColor": "#ff2a1a",
+      "lnFlash": 0,
+      "lnFlashColor": "#ff4a2a",
+      "lnSmokeCount": 0,
+      "lnSmokeSpread": 5,
+      "lnSmokeSize": 1.6,
+      "lnSmokeFade": 5,
+      "lnSmokeOpacity": 0.4,
+      "lnSmokeDist": 80,
+      "lnRandDist": 0.15,
+      "lnSmokeRandDist": 0.1,
+      "lnSpeed": 1,
+      "lnRandSpeed": 0.2,
+      "lnRandSize": 0.3,
+      "lnRandLife": 0.3,
+      "lnRandPos": 0.1,
+      "lnFlashSize": 10,
+      "lnFlashTime": 0.12,
+      "lnFlashCurve": 1.5,
+      "lnFlashOffset": 0.8,
+      "lnFlashDisc": 0,
+      "lnSmokeSpeed": 1,
+      "lnSmokeGrow": 2.2,
+      "lnSmokeRandSpeed": 0.1,
+      "lnSmokeRandSize": 0.3,
+      "lnSmokeRandLife": 0.2,
+      "lnSmokeRandPos": 0.2,
+      "power": 3,
+      "lnType": "target",
+      "lnGlow": 0,
+      "lnGlowOp": 0.35,
+      "lnStartOp": 1,
+      "lnRise": 0,
+      "lnFlicker": 0,
+      "lnFlickerAmt": 0.5,
+      "lnSizeEnd": 0.6,
+      "l2Count": 0,
+      "l2Spread": 6,
+      "l2Dist": 80,
+      "l2Speed": 1,
+      "l2Fade": 3,
+      "l2Size": 0.35,
+      "l2Bright": 1.2,
+      "l2Color": "#ff2a1a",
+      "l2RandSpeed": 0.2,
+      "l2RandDist": 0.15,
+      "l2RandSize": 0.3,
+      "l2RandLife": 0.3,
+      "l2RandPos": 0.1,
+      "l2Type": "target",
+      "l2Glow": 0,
+      "l2GlowOp": 0.35,
+      "l2StartOp": 1,
+      "l2Rise": 0,
+      "l2Flicker": 0,
+      "l2FlickerAmt": 0.5,
+      "l2SizeEnd": 0.6,
+      "lnSmokeDur": 0,
+      "lnSmokeDelay": 0,
+      "lnSmokeSpreadType": "target",
+      "plLight": 1,
+      "plRadius": 7,
+      "plColor": "#c07bff",
+      "plFlicker": 0.15,
+      "plFlickerRate": 12,
+      "missRays": 12,
+      "missSpread": 7,
+      "ast": {
+        "S": {
+          "flashSize": 1.6,
+          "flashLight": 0.6,
+          "heatPeak": 1.6,
+          "heatRise": 0.12,
+          "heatFade": 40,
+          "haloSize": 1,
+          "haloGlow": 1
+        }
+      },
+      "ctFlash": 0,
+      "ctFlashSize": 10,
+      "ctFlashTime": 0.12,
+      "ctFlashCurve": 1.5,
+      "ctFlashOffset": 0.8,
+      "ctFlashDisc": 0,
+      "ctFlashColor": "#ff4a2a"
+    },
+    "A": {
+      "name": "Always Hit",
+      "v": 225,
+      "cd": 6.7,
+      "volley": 1,
+      "band": [
+        32,
+        3130
+      ],
+      "hit": 1,
+      "coreRadius": 0.15,
+      "coreLen": 1.8,
+      "haloSize": 4.1,
+      "haloOffset": 0.36,
+      "haloOpacity": 0.9,
+      "muzzle": 1,
+      "ribTail": 1.8,
+      "ribWidth": 0.5,
+      "ribTaper": 0.3,
+      "ribOpacity": 0.24,
+      "ribCurve": 1.2,
+      "ribL": 10,
+      "ribFade": 8,
+      "contactCount": 26,
+      "contactSize": 2,
+      "contactForce": 1.5,
+      "contactSpread": 0.9,
+      "contactLift": 0.35,
+      "contactDrag": 1.2,
+      "contactLife": 1.35,
+      "contactFlash": 1.2,
+      "b1Count": 70,
+      "b1Spread": 12,
+      "b1Speed": 8.8,
+      "b1Life": 2.76,
+      "b1Size": 0.4,
+      "b1Bright": 0.9,
+      "b2Count": 30,
+      "b2Spread": 28,
+      "b2Speed": 28,
+      "b2Life": 1.2,
+      "b2Size": 0.4,
+      "b2Bright": 1.2,
+      "exitRate": 18,
+      "exitDur": 4,
+      "exitSmokeSize": 1.5,
+      "exitLife": 2.5,
+      "exitOpacity": 0.35,
+      "exitDrag": 0.9,
+      "exitLift": 0.3,
+      "dmgSize": 0.45,
+      "heatSize": 0.6,
+      "heatTime": 16,
+      "exitFlash": 4,
+      "core": "#f3e6ff",
+      "halo": "#a855ff",
+      "tint": "#a855ff",
+      "b2": "#e9d4ff",
+      "heat": "#9b30ff",
+      "lnCount": 0,
+      "lnSpread": 6,
+      "lnDist": 30,
+      "lnFade": 3,
+      "lnSize": 0.19,
+      "lnBright": 1.2,
+      "lnColor": "#b04dff",
+      "lnFlash": 4.4,
+      "lnFlashColor": "#a855ff",
+      "lnSmokeCount": 26,
+      "lnSmokeSpread": 5,
+      "lnSmokeSize": 1.6,
+      "lnSmokeFade": 5,
+      "lnSmokeOpacity": 0.65,
+      "lnSmokeDist": 25,
+      "lnRandDist": 0.9,
+      "lnSmokeRandDist": 1,
+      "lnSpeed": 0.5,
+      "lnRandSpeed": 0.55,
+      "lnRandSize": 0.65,
+      "lnRandLife": 0.3,
+      "lnRandPos": 0.1,
+      "lnFlashSize": 41,
+      "lnFlashTime": 0.25,
+      "lnFlashCurve": 1.5,
+      "lnFlashOffset": 0.8,
+      "lnFlashDisc": 7.6,
+      "lnSmokeSpeed": 1.15,
+      "lnSmokeGrow": 2.2,
+      "lnSmokeRandSpeed": 0.3,
+      "lnSmokeRandSize": 0.9,
+      "lnSmokeRandLife": 0.55,
+      "lnSmokeRandPos": 0.2,
+      "power": 1,
+      "lnType": "target",
+      "lnGlow": 0,
+      "lnGlowOp": 0.35,
+      "lnStartOp": 1,
+      "lnRise": 0,
+      "lnFlicker": 0,
+      "lnFlickerAmt": 0.5,
+      "lnSizeEnd": 0.6,
+      "l2Count": 0,
+      "l2Spread": 6,
+      "l2Dist": 80,
+      "l2Speed": 1,
+      "l2Fade": 3,
+      "l2Size": 0.35,
+      "l2Bright": 1.2,
+      "l2Color": "#ff2a1a",
+      "l2RandSpeed": 0.2,
+      "l2RandDist": 0.15,
+      "l2RandSize": 0.3,
+      "l2RandLife": 0.3,
+      "l2RandPos": 0.1,
+      "l2Type": "target",
+      "l2Glow": 0,
+      "l2GlowOp": 0.35,
+      "l2StartOp": 1,
+      "l2Rise": 0,
+      "l2Flicker": 0,
+      "l2FlickerAmt": 0.5,
+      "l2SizeEnd": 0.6,
+      "lnSmokeDur": 0,
+      "lnSmokeDelay": 0,
+      "lnSmokeSpreadType": "target",
+      "plLight": 1,
+      "plRadius": 21,
+      "plColor": "#a855ff",
+      "plFlicker": 0.15,
+      "plFlickerRate": 12,
+      "missRays": 12,
+      "missSpread": 7,
+      "ast": {
+        "S": {
+          "flashSize": 0.8,
+          "flashLight": 0.6,
+          "heatPeak": 1.6,
+          "heatRise": 0.12,
+          "heatFade": 40,
+          "haloSize": 1,
+          "haloGlow": 1
+        }
+      },
+      "ctFlash": 0,
+      "ctFlashSize": 41,
+      "ctFlashTime": 0.25,
+      "ctFlashCurve": 1.5,
+      "ctFlashOffset": 0.8,
+      "ctFlashDisc": 7.6,
+      "ctFlashColor": "#a855ff"
+    },
+    "B": {
+      "name": "Beam",
+      "beam": true,
+      "cd": 5,
+      "band": [
+        60,
+        300
+      ],
+      "hit": 0.3,
+      "warm": 4.4,
+      "pen": 5.5,
+      "burst": 14,
+      "beamCore": 0.1,
+      "beamGlow": 0.45,
+      "beamGlowOp": 0.35,
+      "beamContact": 3.6,
+      "beamLight": 5,
+      "sparkRate": 60,
+      "sparkSpread": 22,
+      "sparkSpeed": 9,
+      "sparkLife": 3,
+      "sparkSize": 0.25,
+      "beamFade": 1.5,
+      "contactCount": 26,
+      "contactSize": 3,
+      "contactForce": 1.5,
+      "contactSpread": 0.9,
+      "contactLift": 0.35,
+      "contactDrag": 1.2,
+      "contactLife": 1.35,
+      "contactFlash": 1.2,
+      "b1Count": 70,
+      "b1Spread": 12,
+      "b1Speed": 8.8,
+      "b1Life": 2.76,
+      "b1Size": 0.4,
+      "b1Bright": 0.9,
+      "b2Count": 30,
+      "b2Spread": 28,
+      "b2Speed": 28,
+      "b2Life": 1.2,
+      "b2Size": 0.4,
+      "b2Bright": 1.2,
+      "exitRate": 18,
+      "exitDur": 4,
+      "exitSmokeSize": 2.25,
+      "exitLife": 2.5,
+      "exitOpacity": 0.35,
+      "exitDrag": 0.9,
+      "exitLift": 0.3,
+      "dmgSize": 0.675,
+      "heatSize": 0.9,
+      "heatTime": 16,
+      "exitFlash": 4,
+      "core": "#fff4ec",
+      "halo": "#ff4a3a",
+      "tint": "#ff6a4d",
+      "b2": "#ffe0d4",
+      "heat": "#ff2a00",
+      "power": 3,
+      "lnType": "target",
+      "lnGlow": 0,
+      "lnGlowOp": 0.35,
+      "lnStartOp": 1,
+      "lnRise": 0,
+      "lnFlicker": 0,
+      "lnFlickerAmt": 0.5,
+      "lnSizeEnd": 0.6,
+      "l2Count": 0,
+      "l2Spread": 6,
+      "l2Dist": 80,
+      "l2Speed": 1,
+      "l2Fade": 3,
+      "l2Size": 0.35,
+      "l2Bright": 1.2,
+      "l2Color": "#ff2a1a",
+      "l2RandSpeed": 0.2,
+      "l2RandDist": 0.15,
+      "l2RandSize": 0.3,
+      "l2RandLife": 0.3,
+      "l2RandPos": 0.1,
+      "l2Type": "target",
+      "l2Glow": 0,
+      "l2GlowOp": 0.35,
+      "l2StartOp": 1,
+      "l2Rise": 0,
+      "l2Flicker": 0,
+      "l2FlickerAmt": 0.5,
+      "l2SizeEnd": 0.6,
+      "lnSmokeDur": 0,
+      "lnSmokeDelay": 0,
+      "lnSmokeSpreadType": "target"
+    },
+    "R": {
+      "name": "Riptide Accelerator",
+      "v": 595,
+      "cd": 2.6,
+      "volley": 1,
+      "band": [
+        144,
+        4530
+      ],
+      "hit": 0.45,
+      "coreRadius": 0.3,
+      "coreLen": 2,
+      "haloSize": 6,
+      "haloOffset": 0.648,
+      "haloOpacity": 0.7,
+      "muzzle": 1,
+      "ribTail": 3.24,
+      "ribWidth": 0.9,
+      "ribTaper": 0.3,
+      "ribOpacity": 0.32,
+      "ribCurve": 1.7,
+      "ribL": 10,
+      "ribFade": 12.5,
+      "contactCount": 26,
+      "contactSize": 4.8,
+      "contactForce": 1.5,
+      "contactSpread": 0.9,
+      "contactLift": 0.35,
+      "contactDrag": 1.2,
+      "contactLife": 1.35,
+      "contactFlash": 1.2,
+      "b1Count": 70,
+      "b1Spread": 12,
+      "b1Speed": 8.8,
+      "b1Life": 7.3,
+      "b1Size": 0.4,
+      "b1Bright": 0.9,
+      "b2Count": 30,
+      "b2Spread": 28,
+      "b2Speed": 28,
+      "b2Life": 5.3,
+      "b2Size": 0.4,
+      "b2Bright": 1.2,
+      "exitRate": 18,
+      "exitDur": 4,
+      "exitSmokeSize": 3.6,
+      "exitLife": 2.5,
+      "exitOpacity": 0.35,
+      "exitDrag": 0.9,
+      "exitLift": 0.3,
+      "dmgSize": 1.08,
+      "heatSize": 1.44,
+      "heatTime": 16,
+      "exitFlash": 4,
+      "core": "#e4f0ff",
+      "halo": "#4d9dff",
+      "tint": "#b7c8fb",
+      "b2": "#00ffff",
+      "heat": "#2a6bff",
+      "lnCount": 7,
+      "lnSpread": 6,
+      "lnDist": 45,
+      "lnFade": 5,
+      "lnSize": 1.75,
+      "lnBright": 1.3,
+      "lnColor": "#19e6ff",
+      "lnFlash": 2,
+      "lnFlashColor": "#8fc8ff",
+      "lnSmokeCount": 50,
+      "lnSmokeSpread": 4.6,
+      "lnSmokeSize": 4,
+      "lnSmokeFade": 5,
+      "lnSmokeOpacity": 0.52,
+      "lnSmokeDist": 22,
+      "lnRandDist": 0.15,
+      "lnSmokeRandDist": 0.1,
+      "lnSpeed": 0.8,
+      "lnRandSpeed": 0.2,
+      "lnRandSize": 0.3,
+      "lnRandLife": 0.3,
+      "lnRandPos": 0.1,
+      "lnFlashSize": 72,
+      "lnFlashTime": 0.84,
+      "lnFlashCurve": 1.6,
+      "lnFlashOffset": 0.8,
+      "lnFlashDisc": 25,
+      "lnSmokeSpeed": 0.03,
+      "lnSmokeGrow": 1.1,
+      "lnSmokeRandSpeed": 0.1,
+      "lnSmokeRandSize": 0.33,
+      "lnSmokeRandLife": 0.4,
+      "lnSmokeRandPos": 0.4,
+      "power": 5,
+      "riptide": true,
+      "lnSmokeSpreadType": "path",
+      "lnSmokeDur": 12,
+      "lnSmokeDelay": 1,
+      "lnType": "path",
+      "lnGlow": 1.5,
+      "lnGlowOp": 0.3,
+      "lnStartOp": 0.06,
+      "lnRise": 1.5,
+      "lnSizeEnd": 1,
+      "l2Type": "path",
+      "l2Count": 35,
+      "l2Spread": 5,
+      "l2Dist": 125,
+      "l2Speed": 0.6,
+      "l2Fade": 9,
+      "l2Size": 0.75,
+      "l2Bright": 1.1,
+      "l2Color": "#9fd8ff",
+      "l2Glow": 1,
+      "l2GlowOp": 0.3,
+      "l2StartOp": 0.05,
+      "l2Rise": 1.5,
+      "l2Flicker": 0.8,
+      "l2FlickerAmt": 0.6,
+      "l2SizeEnd": 1,
+      "rtPreTime": 11,
+      "rtShape": "ball",
+      "rtCoreR": 0.25,
+      "rtHaloMax": 4,
+      "rtHaloOp": 0.9,
+      "rtColA": "#00ffff",
+      "rtColB": "#ffffff",
+      "rtLensInterval": 0.37,
+      "rtLensLife": 1.4,
+      "rtLensRadius": 9,
+      "rtLensStrength": 0.3,
+      "rtLensAccel": 0.33,
+      "rtLensFade": 0.7,
+      "rtDynColor": "#6dffd2",
+      "rtDynMin": 2,
+      "rtDynMax": 6,
+      "rtDynRate": 0.3,
+      "rtDynOp": 0.55,
+      "lnFlicker": 0,
+      "lnFlickerAmt": 0.5,
+      "l2RandSpeed": 0.5,
+      "l2RandDist": 0.55,
+      "l2RandSize": 0.5,
+      "l2RandLife": 0.3,
+      "l2RandPos": 0.1,
+      "plLight": 1,
+      "plRadius": 30,
+      "plColor": "#4d9dff",
+      "plFlicker": 0.15,
+      "plFlickerRate": 12,
+      "missRays": 35,
+      "missSpread": 7,
+      "ast": {
+        "S": {
+          "flashSize": 1.92,
+          "flashLight": 0.6,
+          "heatPeak": 1.6,
+          "heatRise": 0.12,
+          "heatFade": 40,
+          "haloSize": 1,
+          "haloGlow": 1
+        }
+      },
+      "ctFlash": 2,
+      "ctFlashSize": 33.5,
+      "ctFlashTime": 0.43,
+      "ctFlashCurve": 1.6,
+      "ctFlashOffset": 0.8,
+      "ctFlashDisc": 17,
+      "ctFlashColor": "#61ffca",
+      "exLife": 2
+    },
+    "C1": {
+      "name": "Cannon 1",
+      "v": 275,
+      "cd": 4,
+      "volley": 1,
+      "band": [
+        30,
+        600
+      ],
+      "hit": 0.3,
+      "coreRadius": 0.1,
+      "coreLen": 0.9,
+      "haloSize": 3,
+      "haloOffset": 0.5,
+      "haloOpacity": 0.6,
+      "muzzle": 1,
+      "ribTail": 0.1,
+      "ribWidth": 0.9,
+      "ribTaper": 0.5,
+      "ribOpacity": 0.35,
+      "ribCurve": 1.2,
+      "ribL": 10,
+      "ribFade": 5,
+      "contactCount": 26,
+      "contactSize": 4.8,
+      "contactForce": 1.5,
+      "contactSpread": 0.9,
+      "contactLift": 0.35,
+      "contactDrag": 1.2,
+      "contactLife": 1.35,
+      "contactFlash": 1.2,
+      "b1Count": 70,
+      "b1Spread": 12,
+      "b1Speed": 8.8,
+      "b1Life": 2.76,
+      "b1Size": 0.4,
+      "b1Bright": 0.9,
+      "b2Count": 30,
+      "b2Spread": 28,
+      "b2Speed": 28,
+      "b2Life": 1.2,
+      "b2Size": 0.4,
+      "b2Bright": 1.2,
+      "exitRate": 18,
+      "exitDur": 4,
+      "exitSmokeSize": 3.6,
+      "exitLife": 2.5,
+      "exitOpacity": 0.35,
+      "exitDrag": 0.9,
+      "exitLift": 0.3,
+      "dmgSize": 1.08,
+      "heatSize": 1.44,
+      "heatTime": 16,
+      "exitFlash": 4,
+      "core": "#e4f0ff",
+      "halo": "#4d9dff",
+      "tint": "#b7c8fb",
+      "b2": "#cfe4ff",
+      "heat": "#2a6bff",
+      "lnCount": 0,
+      "lnSpread": 6,
+      "lnDist": 80,
+      "lnFade": 3,
+      "lnSize": 0.35,
+      "lnBright": 1.2,
+      "lnColor": "#ff2a1a",
+      "lnFlash": 4.4,
+      "lnFlashColor": "#471c9c",
+      "lnSmokeCount": 75,
+      "lnSmokeSpread": 7,
+      "lnSmokeSize": 2,
+      "lnSmokeFade": 5,
+      "lnSmokeOpacity": 0.45,
+      "lnSmokeDist": 18,
+      "lnRandDist": 0.15,
+      "lnSmokeRandDist": 0.75,
+      "lnSpeed": 1,
+      "lnRandSpeed": 0.2,
+      "lnRandSize": 0.3,
+      "lnRandLife": 0.3,
+      "lnRandPos": 0.1,
+      "lnFlashSize": 41,
+      "lnFlashTime": 0.25,
+      "lnFlashCurve": 1.5,
+      "lnFlashOffset": 0.8,
+      "lnFlashDisc": 7.6,
+      "lnSmokeSpeed": 1.09,
+      "lnSmokeGrow": 2.25,
+      "lnSmokeRandSpeed": 0.55,
+      "lnSmokeRandSize": 0.9,
+      "lnSmokeRandLife": 0.7,
+      "lnSmokeRandPos": 0.2,
+      "power": 2.3,
+      "lnType": "target",
+      "lnGlow": 0,
+      "lnGlowOp": 0.35,
+      "lnStartOp": 1,
+      "lnRise": 0,
+      "lnFlicker": 0,
+      "lnFlickerAmt": 0.5,
+      "lnSizeEnd": 0.6,
+      "l2Count": 0,
+      "l2Spread": 6,
+      "l2Dist": 80,
+      "l2Speed": 1,
+      "l2Fade": 3,
+      "l2Size": 0.35,
+      "l2Bright": 1.2,
+      "l2Color": "#ff2a1a",
+      "l2RandSpeed": 0.2,
+      "l2RandDist": 0.15,
+      "l2RandSize": 0.3,
+      "l2RandLife": 0.3,
+      "l2RandPos": 0.1,
+      "l2Type": "target",
+      "l2Glow": 0,
+      "l2GlowOp": 0.35,
+      "l2StartOp": 1,
+      "l2Rise": 0,
+      "l2Flicker": 0,
+      "l2FlickerAmt": 0.5,
+      "l2SizeEnd": 0.6,
+      "lnSmokeDur": 0,
+      "lnSmokeDelay": 0,
+      "lnSmokeSpreadType": "target",
+      "plLight": 1,
+      "plRadius": 15,
+      "plColor": "#4d9dff",
+      "plFlicker": 0.15,
+      "plFlickerRate": 12,
+      "missRays": 12,
+      "missSpread": 7,
+      "ast": {
+        "S": {
+          "flashSize": 1.92,
+          "flashLight": 0.6,
+          "heatPeak": 1.6,
+          "heatRise": 0.12,
+          "heatFade": 40,
+          "haloSize": 1,
+          "haloGlow": 1
+        }
+      },
+      "ctFlash": 0,
+      "ctFlashSize": 11,
+      "ctFlashTime": 0.66,
+      "ctFlashCurve": 1.5,
+      "ctFlashOffset": 0.8,
+      "ctFlashDisc": 5.22,
+      "ctFlashColor": "#ffffff"
+    },
+    "C2": {
+      "name": "Cannon 2",
+      "v": 275,
+      "cd": 4,
+      "volley": 1,
+      "band": [
+        30,
+        600
+      ],
+      "hit": 1,
+      "coreRadius": 0.1,
+      "coreLen": 0.9,
+      "haloSize": 4,
+      "haloOffset": 0.5,
+      "haloOpacity": 0.75,
+      "muzzle": 1,
+      "ribTail": 0.1,
+      "ribWidth": 0.9,
+      "ribTaper": 0.5,
+      "ribOpacity": 0.35,
+      "ribCurve": 1.2,
+      "ribL": 10,
+      "ribFade": 6,
+      "contactCount": 26,
+      "contactSize": 4.8,
+      "contactForce": 1.5,
+      "contactSpread": 0.9,
+      "contactLift": 0.35,
+      "contactDrag": 1.2,
+      "contactLife": 1.35,
+      "contactFlash": 1.2,
+      "b1Count": 70,
+      "b1Spread": 12,
+      "b1Speed": 8.8,
+      "b1Life": 7.6,
+      "b1Size": 0.4,
+      "b1Bright": 0.9,
+      "b2Count": 30,
+      "b2Spread": 14,
+      "b2Speed": 22.2,
+      "b2Life": 2.9,
+      "b2Size": 0.4,
+      "b2Bright": 1.2,
+      "exitRate": 24,
+      "exitDur": 8,
+      "exitSmokeSize": 2.05,
+      "exitLife": 10,
+      "exitOpacity": 0.65,
+      "exitDrag": 0,
+      "exitLift": 0.05,
+      "dmgSize": 1.08,
+      "heatSize": 1.44,
+      "heatTime": 16,
+      "exitFlash": 4,
+      "core": "#ffffff",
+      "halo": "#94ff30",
+      "tint": "#ffff00",
+      "b2": "#cfe4ff",
+      "heat": "#ff0000",
+      "lnCount": 0,
+      "lnSpread": 6,
+      "lnDist": 80,
+      "lnFade": 3,
+      "lnSize": 0.35,
+      "lnBright": 1.2,
+      "lnColor": "#ff2a1a",
+      "lnFlash": 2.8,
+      "lnFlashColor": "#ffffff",
+      "lnSmokeCount": 70,
+      "lnSmokeSpread": 20,
+      "lnSmokeSize": 5,
+      "lnSmokeFade": 5,
+      "lnSmokeOpacity": 0.4,
+      "lnSmokeDist": 20,
+      "lnRandDist": 0.15,
+      "lnSmokeRandDist": 0.55,
+      "lnSpeed": 1,
+      "lnRandSpeed": 0.2,
+      "lnRandSize": 0.3,
+      "lnRandLife": 0.3,
+      "lnRandPos": 0.1,
+      "lnFlashSize": 11,
+      "lnFlashTime": 0.66,
+      "lnFlashCurve": 1.5,
+      "lnFlashOffset": 0.8,
+      "lnFlashDisc": 5.22,
+      "lnSmokeSpeed": 0.4,
+      "lnSmokeGrow": 1.5,
+      "lnSmokeRandSpeed": 0.7,
+      "lnSmokeRandSize": 0.2,
+      "lnSmokeRandLife": 0.2,
+      "lnSmokeRandPos": 0.2,
+      "power": 2.3,
+      "lnType": "target",
+      "lnGlow": 0,
+      "lnGlowOp": 0.35,
+      "lnStartOp": 1,
+      "lnRise": 0,
+      "lnFlicker": 0,
+      "lnFlickerAmt": 0.5,
+      "lnSizeEnd": 0.6,
+      "l2Count": 0,
+      "l2Spread": 6,
+      "l2Dist": 80,
+      "l2Speed": 1,
+      "l2Fade": 3,
+      "l2Size": 0.35,
+      "l2Bright": 1.2,
+      "l2Color": "#ff2a1a",
+      "l2RandSpeed": 0.2,
+      "l2RandDist": 0.15,
+      "l2RandSize": 0.3,
+      "l2RandLife": 0.3,
+      "l2RandPos": 0.1,
+      "l2Type": "target",
+      "l2Glow": 0,
+      "l2GlowOp": 0.35,
+      "l2StartOp": 1,
+      "l2Rise": 0,
+      "l2Flicker": 0,
+      "l2FlickerAmt": 0.5,
+      "l2SizeEnd": 0.6,
+      "lnSmokeDur": 0,
+      "lnSmokeDelay": 0,
+      "lnSmokeSpreadType": "target",
+      "plLight": 1,
+      "plRadius": 15,
+      "plColor": "#4d9dff",
+      "plFlicker": 0.15,
+      "plFlickerRate": 12,
+      "missRays": 19,
+      "missSpread": 8,
+      "ast": {
+        "S": {
+          "flashSize": 1.92,
+          "flashLight": 0.6,
+          "heatPeak": 1.6,
+          "heatRise": 0.12,
+          "heatFade": 40,
+          "haloSize": 1,
+          "haloGlow": 1
+        }
+      },
+      "ctFlash": 0,
+      "ctFlashSize": 11,
+      "ctFlashTime": 0.66,
+      "ctFlashCurve": 1.5,
+      "ctFlashOffset": 0.8,
+      "ctFlashDisc": 5.22,
+      "ctFlashColor": "#ffffff"
+    },
+    "C3": {
+      "name": "Cannon 3",
+      "v": 275,
+      "cd": 4,
+      "volley": 1,
+      "band": [
+        30,
+        600
+      ],
+      "hit": 0.3,
+      "coreRadius": 0.1,
+      "coreLen": 0.9,
+      "haloSize": 3,
+      "haloOffset": 0.5,
+      "haloOpacity": 0.75,
+      "muzzle": 1,
+      "ribTail": 0.1,
+      "ribWidth": 0.9,
+      "ribTaper": 0.5,
+      "ribOpacity": 0.35,
+      "ribCurve": 1.2,
+      "ribL": 10,
+      "ribFade": 9,
+      "contactCount": 26,
+      "contactSize": 4.8,
+      "contactForce": 1.5,
+      "contactSpread": 0.9,
+      "contactLift": 0.35,
+      "contactDrag": 1.2,
+      "contactLife": 1.35,
+      "contactFlash": 1.2,
+      "b1Count": 70,
+      "b1Spread": 12,
+      "b1Speed": 8.8,
+      "b1Life": 2.76,
+      "b1Size": 0.4,
+      "b1Bright": 0.9,
+      "b2Count": 30,
+      "b2Spread": 28,
+      "b2Speed": 28,
+      "b2Life": 1.2,
+      "b2Size": 0.4,
+      "b2Bright": 1.2,
+      "exitRate": 18,
+      "exitDur": 4,
+      "exitSmokeSize": 3.6,
+      "exitLife": 2.5,
+      "exitOpacity": 0.35,
+      "exitDrag": 0.9,
+      "exitLift": 0.3,
+      "dmgSize": 1.08,
+      "heatSize": 1.44,
+      "heatTime": 16,
+      "exitFlash": 4,
+      "core": "#e4f0ff",
+      "halo": "#4d9dff",
+      "tint": "#b7c8fb",
+      "b2": "#cfe4ff",
+      "heat": "#2a6bff",
+      "lnCount": 0,
+      "lnSpread": 6,
+      "lnDist": 80,
+      "lnFade": 3,
+      "lnSize": 0.35,
+      "lnBright": 1.2,
+      "lnColor": "#ff2a1a",
+      "lnFlash": 2.8,
+      "lnFlashColor": "#ffffff",
+      "lnSmokeCount": 25,
+      "lnSmokeSpread": 25,
+      "lnSmokeSize": 3,
+      "lnSmokeFade": 5,
+      "lnSmokeOpacity": 0.4,
+      "lnSmokeDist": 65,
+      "lnRandDist": 0.15,
+      "lnSmokeRandDist": 0.1,
+      "lnSpeed": 1,
+      "lnRandSpeed": 0.2,
+      "lnRandSize": 0.3,
+      "lnRandLife": 0.3,
+      "lnRandPos": 0.1,
+      "lnFlashSize": 11,
+      "lnFlashTime": 0.66,
+      "lnFlashCurve": 1.5,
+      "lnFlashOffset": 0.8,
+      "lnFlashDisc": 5.22,
+      "lnSmokeSpeed": 0.75,
+      "lnSmokeGrow": 1.5,
+      "lnSmokeRandSpeed": 0.7,
+      "lnSmokeRandSize": 0.2,
+      "lnSmokeRandLife": 0.2,
+      "lnSmokeRandPos": 0.2,
+      "power": 2.3,
+      "lnType": "target",
+      "lnGlow": 0,
+      "lnGlowOp": 0.35,
+      "lnStartOp": 1,
+      "lnRise": 0,
+      "lnFlicker": 0,
+      "lnFlickerAmt": 0.5,
+      "lnSizeEnd": 0.6,
+      "l2Count": 0,
+      "l2Spread": 6,
+      "l2Dist": 80,
+      "l2Speed": 1,
+      "l2Fade": 3,
+      "l2Size": 0.35,
+      "l2Bright": 1.2,
+      "l2Color": "#ff2a1a",
+      "l2RandSpeed": 0.2,
+      "l2RandDist": 0.15,
+      "l2RandSize": 0.3,
+      "l2RandLife": 0.3,
+      "l2RandPos": 0.1,
+      "l2Type": "target",
+      "l2Glow": 0,
+      "l2GlowOp": 0.35,
+      "l2StartOp": 1,
+      "l2Rise": 0,
+      "l2Flicker": 0,
+      "l2FlickerAmt": 0.5,
+      "l2SizeEnd": 0.6,
+      "lnSmokeDur": 0,
+      "lnSmokeDelay": 0,
+      "lnSmokeSpreadType": "target",
+      "plLight": 1,
+      "plRadius": 15,
+      "plColor": "#4d9dff",
+      "plFlicker": 0.15,
+      "plFlickerRate": 12,
+      "missRays": 12,
+      "missSpread": 7,
+      "ast": {
+        "S": {
+          "flashSize": 1.92,
+          "flashLight": 0.6,
+          "heatPeak": 1.6,
+          "heatRise": 0.12,
+          "heatFade": 40,
+          "haloSize": 1,
+          "haloGlow": 1
+        }
+      },
+      "ctFlash": 0,
+      "ctFlashSize": 11,
+      "ctFlashTime": 0.66,
+      "ctFlashCurve": 1.5,
+      "ctFlashOffset": 0.8,
+      "ctFlashDisc": 5.22,
+      "ctFlashColor": "#ffffff"
+    }
+  }
+}
+</script>
+<!-- ================== END OF PROJECTILE SETTINGS ================== -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -581,20 +2065,24 @@ const shipSpeed = od => 3.0 * Math.pow(od / 6, -0.25);      // cruise speed, big
 const shipTurn = od => 20 * Math.pow(od / 6, -0.5) * Math.PI / 180;
 const shipAccel = od => shipSpeed(od) / (3 + 0.4 * Math.sqrt(od));
 const HIT_CHANCE = 0.3;
-// Weapon defaults: the exported projectile settings (scaling-arena-projectiles.json). L / M / H / X / A / B, then the Riptide Accelerator (a projectile weapon built on the Heavy plasma body:
+// Weapon defaults: shipped in the projectile-settings JSON block (the exported scaling-arena-projectiles.json). L / M / H / X / A / B, then the Riptide Accelerator (a projectile weapon built on the Heavy plasma body:
 // pre-launch phase with a forming, heating core inside expanding heat-wave lens spheres, then the shot with its standard halo plus a pulsing dynamic halo) and Cannon 1-3 (placeholders for future weapon models).
-const WEAPONS = {
-  L: {"name": "Light cannon", "v": 225, "cd": 6.7, "volley": 4, "band": [32, 3130], "hit": 0.49, "coreRadius": 0.05, "coreLen": 0.5, "haloSize": 2.53, "haloOffset": 0.3, "haloOpacity": 0.6, "muzzle": 1, "ribTail": 0.2, "ribWidth": 0.5, "ribTaper": 0.3, "ribOpacity": 0.24, "ribCurve": 1.2, "ribL": 10, "ribFade": 8, "contactCount": 26, "contactSize": 2, "contactForce": 1.5, "contactSpread": 0.9, "contactLift": 0.35, "contactDrag": 1.2, "contactLife": 1.35, "contactFlash": 1.2, "b1Count": 70, "b1Spread": 12, "b1Speed": 8.8, "b1Life": 2.76, "b1Size": 0.4, "b1Bright": 0.9, "b2Count": 30, "b2Spread": 28, "b2Speed": 28, "b2Life": 1.2, "b2Size": 0.4, "b2Bright": 1.2, "exitRate": 18, "exitDur": 4, "exitSmokeSize": 1.5, "exitLife": 2.5, "exitOpacity": 0.35, "exitDrag": 0.9, "exitLift": 0.3, "dmgSize": 0.45, "heatSize": 0.6, "heatTime": 16, "exitFlash": 4, "core": "#fff3d6", "halo": "#ff8093", "tint": "#ffa63d", "b2": "#fbe7cb", "heat": "#ff2a00", "lnCount": 0, "lnSpread": 6, "lnDist": 30, "lnFade": 3, "lnSize": 0.19, "lnBright": 1.2, "lnColor": "#ff2a1a", "lnFlash": 4.4, "lnFlashColor": "#ff4a2a", "lnSmokeCount": 26, "lnSmokeSpread": 5, "lnSmokeSize": 1.6, "lnSmokeFade": 5, "lnSmokeOpacity": 0.65, "lnSmokeDist": 25, "lnRandDist": 0.9, "lnSmokeRandDist": 1, "lnSpeed": 0.5, "lnRandSpeed": 0.55, "lnRandSize": 0.65, "lnRandLife": 0.3, "lnRandPos": 0.1, "lnFlashSize": 41, "lnFlashTime": 0.25, "lnFlashCurve": 1.5, "lnFlashOffset": 0.8, "lnFlashDisc": 7.6, "lnSmokeSpeed": 1.15, "lnSmokeGrow": 2.2, "lnSmokeRandSpeed": 0.3, "lnSmokeRandSize": 0.9, "lnSmokeRandLife": 0.55, "lnSmokeRandPos": 0.2, "power": 1, "lnType": "target", "lnGlow": 0, "lnGlowOp": 0.35, "lnStartOp": 1, "lnRise": 0, "lnFlicker": 0, "lnFlickerAmt": 0.5, "lnSizeEnd": 0.6, "l2Count": 0, "l2Spread": 6, "l2Dist": 80, "l2Speed": 1, "l2Fade": 3, "l2Size": 0.35, "l2Bright": 1.2, "l2Color": "#ff2a1a", "l2RandSpeed": 0.2, "l2RandDist": 0.15, "l2RandSize": 0.3, "l2RandLife": 0.3, "l2RandPos": 0.1, "l2Type": "target", "l2Glow": 0, "l2GlowOp": 0.35, "l2StartOp": 1, "l2Rise": 0, "l2Flicker": 0, "l2FlickerAmt": 0.5, "l2SizeEnd": 0.6, "lnSmokeDur": 0, "lnSmokeDelay": 0, "lnSmokeSpreadType": "target", "plLight": 1, "plRadius": 13, "plColor": "#ff8093", "plFlicker": 0.15, "plFlickerRate": 12, "missRays": 12, "missSpread": 7, "ast": {"S": {"flashSize": 0.8, "flashLight": 0.6, "heatPeak": 1.6, "heatRise": 0.12, "heatFade": 40, "haloSize": 1, "haloGlow": 1}}, "ctFlash": 0, "ctFlashSize": 41, "ctFlashTime": 0.25, "ctFlashCurve": 1.5, "ctFlashOffset": 0.8, "ctFlashDisc": 7.6, "ctFlashColor": "#ff4a2a"},
-  M: {"name": "Medium salvo", "v": 90, "cd": 2.6, "volley": 3, "band": [72, 2020], "hit": 0.3, "coreRadius": 0.203, "coreLen": 2.43, "haloSize": 5.535, "haloOffset": 0.486, "haloOpacity": 0.9, "muzzle": 1, "ribTail": 2.43, "ribWidth": 0.675, "ribTaper": 0.3, "ribOpacity": 0.6, "ribCurve": 1.2, "ribL": 2, "ribFade": 6, "contactCount": 26, "contactSize": 3, "contactForce": 1.5, "contactSpread": 0.9, "contactLift": 0.35, "contactDrag": 1.2, "contactLife": 1.35, "contactFlash": 1.2, "b1Count": 70, "b1Spread": 12, "b1Speed": 8.8, "b1Life": 2.76, "b1Size": 0.4, "b1Bright": 0.9, "b2Count": 30, "b2Spread": 28, "b2Speed": 28, "b2Life": 1.2, "b2Size": 0.4, "b2Bright": 1.2, "exitRate": 18, "exitDur": 4, "exitSmokeSize": 2.25, "exitLife": 2.5, "exitOpacity": 0.35, "exitDrag": 0.9, "exitLift": 0.3, "dmgSize": 0.675, "heatSize": 0.9, "heatTime": 16, "exitFlash": 4, "core": "#eaffe6", "halo": "#5dff85", "tint": "#5dff85", "b2": "#d4ffdc", "heat": "#ff2a00", "lnCount": 0, "lnSpread": 6, "lnDist": 80, "lnFade": 3, "lnSize": 0.35, "lnBright": 1.2, "lnColor": "#ff2a1a", "lnFlash": 0, "lnFlashColor": "#ff4a2a", "lnSmokeCount": 0, "lnSmokeSpread": 5, "lnSmokeSize": 1.6, "lnSmokeFade": 5, "lnSmokeOpacity": 0.4, "lnSmokeDist": 80, "lnRandDist": 0.15, "lnSmokeRandDist": 0.1, "lnSpeed": 1, "lnRandSpeed": 0.2, "lnRandSize": 0.3, "lnRandLife": 0.3, "lnRandPos": 0.1, "lnFlashSize": 10, "lnFlashTime": 0.12, "lnFlashCurve": 1.5, "lnFlashOffset": 0.8, "lnFlashDisc": 0, "lnSmokeSpeed": 1, "lnSmokeGrow": 2.2, "lnSmokeRandSpeed": 0.1, "lnSmokeRandSize": 0.3, "lnSmokeRandLife": 0.2, "lnSmokeRandPos": 0.2, "power": 2, "lnType": "target", "lnGlow": 0, "lnGlowOp": 0.35, "lnStartOp": 1, "lnRise": 0, "lnFlicker": 0, "lnFlickerAmt": 0.5, "lnSizeEnd": 0.6, "l2Count": 0, "l2Spread": 6, "l2Dist": 80, "l2Speed": 1, "l2Fade": 3, "l2Size": 0.35, "l2Bright": 1.2, "l2Color": "#ff2a1a", "l2RandSpeed": 0.2, "l2RandDist": 0.15, "l2RandSize": 0.3, "l2RandLife": 0.3, "l2RandPos": 0.1, "l2Type": "target", "l2Glow": 0, "l2GlowOp": 0.35, "l2StartOp": 1, "l2Rise": 0, "l2Flicker": 0, "l2FlickerAmt": 0.5, "l2SizeEnd": 0.6, "lnSmokeDur": 0, "lnSmokeDelay": 0, "lnSmokeSpreadType": "target", "plLight": 1, "plRadius": 28, "plColor": "#5dff85", "plFlicker": 0.15, "plFlickerRate": 12, "missRays": 12, "missSpread": 7, "ast": {"S": {"flashSize": 1.2, "flashLight": 0.6, "heatPeak": 1.6, "heatRise": 0.12, "heatFade": 40, "haloSize": 1, "haloGlow": 1}}, "ctFlash": 0, "ctFlashSize": 10, "ctFlashTime": 0.12, "ctFlashCurve": 1.5, "ctFlashOffset": 0.8, "ctFlashDisc": 0, "ctFlashColor": "#ff4a2a"},
-  H: {"name": "Heavy plasma", "v": 275, "cd": 4, "volley": 1, "band": [30, 600], "hit": 0.3, "coreRadius": 0.1, "coreLen": 0.9, "haloSize": 3, "haloOffset": 0.5, "haloOpacity": 0.75, "muzzle": 1, "ribTail": 0.1, "ribWidth": 0.9, "ribTaper": 0.5, "ribOpacity": 0.35, "ribCurve": 1.2, "ribL": 10, "ribFade": 9, "contactCount": 26, "contactSize": 4.8, "contactForce": 1.5, "contactSpread": 0.9, "contactLift": 0.35, "contactDrag": 1.2, "contactLife": 1.35, "contactFlash": 1.2, "b1Count": 70, "b1Spread": 12, "b1Speed": 8.8, "b1Life": 2.76, "b1Size": 0.4, "b1Bright": 0.9, "b2Count": 30, "b2Spread": 28, "b2Speed": 28, "b2Life": 1.2, "b2Size": 0.4, "b2Bright": 1.2, "exitRate": 18, "exitDur": 4, "exitSmokeSize": 3.6, "exitLife": 2.5, "exitOpacity": 0.35, "exitDrag": 0.9, "exitLift": 0.3, "dmgSize": 1.08, "heatSize": 1.44, "heatTime": 16, "exitFlash": 4, "core": "#e4f0ff", "halo": "#4d9dff", "tint": "#b7c8fb", "b2": "#cfe4ff", "heat": "#2a6bff", "lnCount": 0, "lnSpread": 6, "lnDist": 80, "lnFade": 3, "lnSize": 0.35, "lnBright": 1.2, "lnColor": "#ff2a1a", "lnFlash": 2.8, "lnFlashColor": "#ffffff", "lnSmokeCount": 25, "lnSmokeSpread": 25, "lnSmokeSize": 3, "lnSmokeFade": 5, "lnSmokeOpacity": 0.4, "lnSmokeDist": 65, "lnRandDist": 0.15, "lnSmokeRandDist": 0.1, "lnSpeed": 1, "lnRandSpeed": 0.2, "lnRandSize": 0.3, "lnRandLife": 0.3, "lnRandPos": 0.1, "lnFlashSize": 11, "lnFlashTime": 0.66, "lnFlashCurve": 1.5, "lnFlashOffset": 0.8, "lnFlashDisc": 5.22, "lnSmokeSpeed": 0.75, "lnSmokeGrow": 1.5, "lnSmokeRandSpeed": 0.7, "lnSmokeRandSize": 0.2, "lnSmokeRandLife": 0.2, "lnSmokeRandPos": 0.2, "power": 2.3, "lnType": "target", "lnGlow": 0, "lnGlowOp": 0.35, "lnStartOp": 1, "lnRise": 0, "lnFlicker": 0, "lnFlickerAmt": 0.5, "lnSizeEnd": 0.6, "l2Count": 0, "l2Spread": 6, "l2Dist": 80, "l2Speed": 1, "l2Fade": 3, "l2Size": 0.35, "l2Bright": 1.2, "l2Color": "#ff2a1a", "l2RandSpeed": 0.2, "l2RandDist": 0.15, "l2RandSize": 0.3, "l2RandLife": 0.3, "l2RandPos": 0.1, "l2Type": "target", "l2Glow": 0, "l2GlowOp": 0.35, "l2StartOp": 1, "l2Rise": 0, "l2Flicker": 0, "l2FlickerAmt": 0.5, "l2SizeEnd": 0.6, "lnSmokeDur": 0, "lnSmokeDelay": 0, "lnSmokeSpreadType": "target", "plLight": 1, "plRadius": 15, "plColor": "#4d9dff", "plFlicker": 0.15, "plFlickerRate": 12, "missRays": 41, "missSpread": 7, "ast": {"S": {"flashSize": 1.92, "flashLight": 0.6, "heatPeak": 1.6, "heatRise": 0.12, "heatFade": 40, "haloSize": 1, "haloGlow": 1}}, "ctFlash": 0, "ctFlashSize": 11, "ctFlashTime": 0.66, "ctFlashCurve": 1.5, "ctFlashOffset": 0.8, "ctFlashDisc": 5.22, "ctFlashColor": "#ffffff"},
-  X: {"name": "Lance", "v": 600, "cd": 6, "volley": 1, "band": [540, 4500], "hit": 0.3, "coreRadius": 0.09, "coreLen": 4.32, "haloSize": 1.476, "haloOffset": 0.864, "haloOpacity": 0.9, "muzzle": 1, "ribTail": 4.32, "ribWidth": 0.18, "ribTaper": 0.3, "ribOpacity": 0.6, "ribCurve": 1.2, "ribL": 3, "ribFade": 6, "contactCount": 26, "contactSize": 4, "contactForce": 1.5, "contactSpread": 0.9, "contactLift": 0.35, "contactDrag": 1.2, "contactLife": 1.35, "contactFlash": 1.2, "b1Count": 70, "b1Spread": 12, "b1Speed": 8.8, "b1Life": 2.76, "b1Size": 0.4, "b1Bright": 0.9, "b2Count": 30, "b2Spread": 28, "b2Speed": 28, "b2Life": 1.2, "b2Size": 0.4, "b2Bright": 1.2, "exitRate": 18, "exitDur": 4, "exitSmokeSize": 3, "exitLife": 2.5, "exitOpacity": 0.35, "exitDrag": 0.9, "exitLift": 0.3, "dmgSize": 0.9, "heatSize": 1.2, "heatTime": 16, "exitFlash": 4, "core": "#ffffff", "halo": "#c07bff", "tint": "#c07bff", "b2": "#ffffff", "heat": "#c07bff", "lnCount": 0, "lnSpread": 6, "lnDist": 80, "lnFade": 3, "lnSize": 0.35, "lnBright": 1.2, "lnColor": "#ff2a1a", "lnFlash": 0, "lnFlashColor": "#ff4a2a", "lnSmokeCount": 0, "lnSmokeSpread": 5, "lnSmokeSize": 1.6, "lnSmokeFade": 5, "lnSmokeOpacity": 0.4, "lnSmokeDist": 80, "lnRandDist": 0.15, "lnSmokeRandDist": 0.1, "lnSpeed": 1, "lnRandSpeed": 0.2, "lnRandSize": 0.3, "lnRandLife": 0.3, "lnRandPos": 0.1, "lnFlashSize": 10, "lnFlashTime": 0.12, "lnFlashCurve": 1.5, "lnFlashOffset": 0.8, "lnFlashDisc": 0, "lnSmokeSpeed": 1, "lnSmokeGrow": 2.2, "lnSmokeRandSpeed": 0.1, "lnSmokeRandSize": 0.3, "lnSmokeRandLife": 0.2, "lnSmokeRandPos": 0.2, "power": 3, "lnType": "target", "lnGlow": 0, "lnGlowOp": 0.35, "lnStartOp": 1, "lnRise": 0, "lnFlicker": 0, "lnFlickerAmt": 0.5, "lnSizeEnd": 0.6, "l2Count": 0, "l2Spread": 6, "l2Dist": 80, "l2Speed": 1, "l2Fade": 3, "l2Size": 0.35, "l2Bright": 1.2, "l2Color": "#ff2a1a", "l2RandSpeed": 0.2, "l2RandDist": 0.15, "l2RandSize": 0.3, "l2RandLife": 0.3, "l2RandPos": 0.1, "l2Type": "target", "l2Glow": 0, "l2GlowOp": 0.35, "l2StartOp": 1, "l2Rise": 0, "l2Flicker": 0, "l2FlickerAmt": 0.5, "l2SizeEnd": 0.6, "lnSmokeDur": 0, "lnSmokeDelay": 0, "lnSmokeSpreadType": "target", "plLight": 1, "plRadius": 7, "plColor": "#c07bff", "plFlicker": 0.15, "plFlickerRate": 12, "missRays": 12, "missSpread": 7, "ast": {"S": {"flashSize": 1.6, "flashLight": 0.6, "heatPeak": 1.6, "heatRise": 0.12, "heatFade": 40, "haloSize": 1, "haloGlow": 1}}, "ctFlash": 0, "ctFlashSize": 10, "ctFlashTime": 0.12, "ctFlashCurve": 1.5, "ctFlashOffset": 0.8, "ctFlashDisc": 0, "ctFlashColor": "#ff4a2a"},
-  A: {"name": "Always Hit", "v": 225, "cd": 6.7, "volley": 1, "band": [32, 3130], "hit": 1, "coreRadius": 0.15, "coreLen": 1.8, "haloSize": 4.1, "haloOffset": 0.36, "haloOpacity": 0.9, "muzzle": 1, "ribTail": 1.8, "ribWidth": 0.5, "ribTaper": 0.3, "ribOpacity": 0.24, "ribCurve": 1.2, "ribL": 10, "ribFade": 8, "contactCount": 26, "contactSize": 2, "contactForce": 1.5, "contactSpread": 0.9, "contactLift": 0.35, "contactDrag": 1.2, "contactLife": 1.35, "contactFlash": 1.2, "b1Count": 70, "b1Spread": 12, "b1Speed": 8.8, "b1Life": 2.76, "b1Size": 0.4, "b1Bright": 0.9, "b2Count": 30, "b2Spread": 28, "b2Speed": 28, "b2Life": 1.2, "b2Size": 0.4, "b2Bright": 1.2, "exitRate": 18, "exitDur": 4, "exitSmokeSize": 1.5, "exitLife": 2.5, "exitOpacity": 0.35, "exitDrag": 0.9, "exitLift": 0.3, "dmgSize": 0.45, "heatSize": 0.6, "heatTime": 16, "exitFlash": 4, "core": "#f3e6ff", "halo": "#a855ff", "tint": "#a855ff", "b2": "#e9d4ff", "heat": "#9b30ff", "lnCount": 0, "lnSpread": 6, "lnDist": 30, "lnFade": 3, "lnSize": 0.19, "lnBright": 1.2, "lnColor": "#b04dff", "lnFlash": 4.4, "lnFlashColor": "#a855ff", "lnSmokeCount": 26, "lnSmokeSpread": 5, "lnSmokeSize": 1.6, "lnSmokeFade": 5, "lnSmokeOpacity": 0.65, "lnSmokeDist": 25, "lnRandDist": 0.9, "lnSmokeRandDist": 1, "lnSpeed": 0.5, "lnRandSpeed": 0.55, "lnRandSize": 0.65, "lnRandLife": 0.3, "lnRandPos": 0.1, "lnFlashSize": 41, "lnFlashTime": 0.25, "lnFlashCurve": 1.5, "lnFlashOffset": 0.8, "lnFlashDisc": 7.6, "lnSmokeSpeed": 1.15, "lnSmokeGrow": 2.2, "lnSmokeRandSpeed": 0.3, "lnSmokeRandSize": 0.9, "lnSmokeRandLife": 0.55, "lnSmokeRandPos": 0.2, "power": 1, "lnType": "target", "lnGlow": 0, "lnGlowOp": 0.35, "lnStartOp": 1, "lnRise": 0, "lnFlicker": 0, "lnFlickerAmt": 0.5, "lnSizeEnd": 0.6, "l2Count": 0, "l2Spread": 6, "l2Dist": 80, "l2Speed": 1, "l2Fade": 3, "l2Size": 0.35, "l2Bright": 1.2, "l2Color": "#ff2a1a", "l2RandSpeed": 0.2, "l2RandDist": 0.15, "l2RandSize": 0.3, "l2RandLife": 0.3, "l2RandPos": 0.1, "l2Type": "target", "l2Glow": 0, "l2GlowOp": 0.35, "l2StartOp": 1, "l2Rise": 0, "l2Flicker": 0, "l2FlickerAmt": 0.5, "l2SizeEnd": 0.6, "lnSmokeDur": 0, "lnSmokeDelay": 0, "lnSmokeSpreadType": "target", "plLight": 1, "plRadius": 21, "plColor": "#a855ff", "plFlicker": 0.15, "plFlickerRate": 12, "missRays": 12, "missSpread": 7, "ast": {"S": {"flashSize": 0.8, "flashLight": 0.6, "heatPeak": 1.6, "heatRise": 0.12, "heatFade": 40, "haloSize": 1, "haloGlow": 1}}, "ctFlash": 0, "ctFlashSize": 41, "ctFlashTime": 0.25, "ctFlashCurve": 1.5, "ctFlashOffset": 0.8, "ctFlashDisc": 7.6, "ctFlashColor": "#a855ff"},
-  B: {"name": "Beam", "beam": true, "cd": 5, "band": [60, 300], "hit": 0.3, "warm": 4.4, "pen": 5.5, "burst": 14, "beamCore": 0.1, "beamGlow": 0.45, "beamGlowOp": 0.35, "beamContact": 3.6, "beamLight": 5, "sparkRate": 60, "sparkSpread": 22, "sparkSpeed": 9, "sparkLife": 3, "sparkSize": 0.25, "beamFade": 1.5, "contactCount": 26, "contactSize": 3, "contactForce": 1.5, "contactSpread": 0.9, "contactLift": 0.35, "contactDrag": 1.2, "contactLife": 1.35, "contactFlash": 1.2, "b1Count": 70, "b1Spread": 12, "b1Speed": 8.8, "b1Life": 2.76, "b1Size": 0.4, "b1Bright": 0.9, "b2Count": 30, "b2Spread": 28, "b2Speed": 28, "b2Life": 1.2, "b2Size": 0.4, "b2Bright": 1.2, "exitRate": 18, "exitDur": 4, "exitSmokeSize": 2.25, "exitLife": 2.5, "exitOpacity": 0.35, "exitDrag": 0.9, "exitLift": 0.3, "dmgSize": 0.675, "heatSize": 0.9, "heatTime": 16, "exitFlash": 4, "core": "#fff4ec", "halo": "#ff4a3a", "tint": "#ff6a4d", "b2": "#ffe0d4", "heat": "#ff2a00", "power": 3, "lnType": "target", "lnGlow": 0, "lnGlowOp": 0.35, "lnStartOp": 1, "lnRise": 0, "lnFlicker": 0, "lnFlickerAmt": 0.5, "lnSizeEnd": 0.6, "l2Count": 0, "l2Spread": 6, "l2Dist": 80, "l2Speed": 1, "l2Fade": 3, "l2Size": 0.35, "l2Bright": 1.2, "l2Color": "#ff2a1a", "l2RandSpeed": 0.2, "l2RandDist": 0.15, "l2RandSize": 0.3, "l2RandLife": 0.3, "l2RandPos": 0.1, "l2Type": "target", "l2Glow": 0, "l2GlowOp": 0.35, "l2StartOp": 1, "l2Rise": 0, "l2Flicker": 0, "l2FlickerAmt": 0.5, "l2SizeEnd": 0.6, "lnSmokeDur": 0, "lnSmokeDelay": 0, "lnSmokeSpreadType": "target"},
-  R: {"name": "Riptide Accelerator", "v": 595, "cd": 2.6, "volley": 1, "band": [144, 4530], "hit": 0.45, "coreRadius": 0.3, "coreLen": 2, "haloSize": 6, "haloOffset": 0.648, "haloOpacity": 0.7, "muzzle": 1, "ribTail": 3.24, "ribWidth": 0.9, "ribTaper": 0.3, "ribOpacity": 0.32, "ribCurve": 1.7, "ribL": 10, "ribFade": 12.5, "contactCount": 26, "contactSize": 4.8, "contactForce": 1.5, "contactSpread": 0.9, "contactLift": 0.35, "contactDrag": 1.2, "contactLife": 1.35, "contactFlash": 1.2, "b1Count": 70, "b1Spread": 12, "b1Speed": 8.8, "b1Life": 7.3, "b1Size": 0.4, "b1Bright": 0.9, "b2Count": 30, "b2Spread": 28, "b2Speed": 28, "b2Life": 5.3, "b2Size": 0.4, "b2Bright": 1.2, "exitRate": 18, "exitDur": 4, "exitSmokeSize": 3.6, "exitLife": 2.5, "exitOpacity": 0.35, "exitDrag": 0.9, "exitLift": 0.3, "dmgSize": 1.08, "heatSize": 1.44, "heatTime": 16, "exitFlash": 4, "core": "#e4f0ff", "halo": "#4d9dff", "tint": "#b7c8fb", "b2": "#00ffff", "heat": "#2a6bff", "lnCount": 7, "lnSpread": 6, "lnDist": 45, "lnFade": 5, "lnSize": 1.75, "lnBright": 1.3, "lnColor": "#19e6ff", "lnFlash": 2, "lnFlashColor": "#8fc8ff", "lnSmokeCount": 50, "lnSmokeSpread": 4.6, "lnSmokeSize": 4, "lnSmokeFade": 5, "lnSmokeOpacity": 0.52, "lnSmokeDist": 22, "lnRandDist": 0.15, "lnSmokeRandDist": 0.1, "lnSpeed": 0.8, "lnRandSpeed": 0.2, "lnRandSize": 0.3, "lnRandLife": 0.3, "lnRandPos": 0.1, "lnFlashSize": 72, "lnFlashTime": 0.84, "lnFlashCurve": 1.6, "lnFlashOffset": 0.8, "lnFlashDisc": 25, "lnSmokeSpeed": 0.03, "lnSmokeGrow": 1.1, "lnSmokeRandSpeed": 0.1, "lnSmokeRandSize": 0.33, "lnSmokeRandLife": 0.4, "lnSmokeRandPos": 0.4, "power": 5, "riptide": true, "lnSmokeSpreadType": "path", "lnSmokeDur": 12, "lnSmokeDelay": 1, "lnType": "path", "lnGlow": 1.5, "lnGlowOp": 0.3, "lnStartOp": 0.06, "lnRise": 1.5, "lnSizeEnd": 1, "l2Type": "path", "l2Count": 35, "l2Spread": 5, "l2Dist": 125, "l2Speed": 0.6, "l2Fade": 9, "l2Size": 0.75, "l2Bright": 1.1, "l2Color": "#9fd8ff", "l2Glow": 1, "l2GlowOp": 0.3, "l2StartOp": 0.05, "l2Rise": 1.5, "l2Flicker": 0.8, "l2FlickerAmt": 0.6, "l2SizeEnd": 1, "rtPreTime": 11, "rtShape": "ball", "rtCoreR": 0.25, "rtHaloMax": 4, "rtHaloOp": 0.9, "rtColA": "#00ffff", "rtColB": "#ffffff", "rtLensInterval": 0.37, "rtLensLife": 1.4, "rtLensRadius": 9, "rtLensStrength": 0.3, "rtLensAccel": 0.33, "rtLensFade": 0.7, "rtDynColor": "#6dffd2", "rtDynMin": 2, "rtDynMax": 6, "rtDynRate": 0.3, "rtDynOp": 0.55, "lnFlicker": 0, "lnFlickerAmt": 0.5, "l2RandSpeed": 0.5, "l2RandDist": 0.55, "l2RandSize": 0.5, "l2RandLife": 0.3, "l2RandPos": 0.1, "plLight": 1, "plRadius": 30, "plColor": "#4d9dff", "plFlicker": 0.15, "plFlickerRate": 12, "missRays": 35, "missSpread": 7, "ast": {"S": {"flashSize": 1.92, "flashLight": 0.6, "heatPeak": 1.6, "heatRise": 0.12, "heatFade": 40, "haloSize": 1, "haloGlow": 1}}, "ctFlash": 2, "ctFlashSize": 33.5, "ctFlashTime": 0.43, "ctFlashCurve": 1.6, "ctFlashOffset": 0.8, "ctFlashDisc": 17, "ctFlashColor": "#61ffca", "exLife": 2},
-  C1: {"name": "Cannon 1", "v": 275, "cd": 4, "volley": 1, "band": [30, 600], "hit": 0.3, "coreRadius": 0.1, "coreLen": 0.9, "haloSize": 3, "haloOffset": 0.5, "haloOpacity": 0.6, "muzzle": 1, "ribTail": 0.1, "ribWidth": 0.9, "ribTaper": 0.5, "ribOpacity": 0.35, "ribCurve": 1.2, "ribL": 10, "ribFade": 5, "contactCount": 26, "contactSize": 4.8, "contactForce": 1.5, "contactSpread": 0.9, "contactLift": 0.35, "contactDrag": 1.2, "contactLife": 1.35, "contactFlash": 1.2, "b1Count": 70, "b1Spread": 12, "b1Speed": 8.8, "b1Life": 2.76, "b1Size": 0.4, "b1Bright": 0.9, "b2Count": 30, "b2Spread": 28, "b2Speed": 28, "b2Life": 1.2, "b2Size": 0.4, "b2Bright": 1.2, "exitRate": 18, "exitDur": 4, "exitSmokeSize": 3.6, "exitLife": 2.5, "exitOpacity": 0.35, "exitDrag": 0.9, "exitLift": 0.3, "dmgSize": 1.08, "heatSize": 1.44, "heatTime": 16, "exitFlash": 4, "core": "#e4f0ff", "halo": "#4d9dff", "tint": "#b7c8fb", "b2": "#cfe4ff", "heat": "#2a6bff", "lnCount": 0, "lnSpread": 6, "lnDist": 80, "lnFade": 3, "lnSize": 0.35, "lnBright": 1.2, "lnColor": "#ff2a1a", "lnFlash": 4.4, "lnFlashColor": "#471c9c", "lnSmokeCount": 75, "lnSmokeSpread": 7, "lnSmokeSize": 2, "lnSmokeFade": 5, "lnSmokeOpacity": 0.45, "lnSmokeDist": 18, "lnRandDist": 0.15, "lnSmokeRandDist": 0.75, "lnSpeed": 1, "lnRandSpeed": 0.2, "lnRandSize": 0.3, "lnRandLife": 0.3, "lnRandPos": 0.1, "lnFlashSize": 41, "lnFlashTime": 0.25, "lnFlashCurve": 1.5, "lnFlashOffset": 0.8, "lnFlashDisc": 7.6, "lnSmokeSpeed": 1.09, "lnSmokeGrow": 2.25, "lnSmokeRandSpeed": 0.55, "lnSmokeRandSize": 0.9, "lnSmokeRandLife": 0.7, "lnSmokeRandPos": 0.2, "power": 2.3, "lnType": "target", "lnGlow": 0, "lnGlowOp": 0.35, "lnStartOp": 1, "lnRise": 0, "lnFlicker": 0, "lnFlickerAmt": 0.5, "lnSizeEnd": 0.6, "l2Count": 0, "l2Spread": 6, "l2Dist": 80, "l2Speed": 1, "l2Fade": 3, "l2Size": 0.35, "l2Bright": 1.2, "l2Color": "#ff2a1a", "l2RandSpeed": 0.2, "l2RandDist": 0.15, "l2RandSize": 0.3, "l2RandLife": 0.3, "l2RandPos": 0.1, "l2Type": "target", "l2Glow": 0, "l2GlowOp": 0.35, "l2StartOp": 1, "l2Rise": 0, "l2Flicker": 0, "l2FlickerAmt": 0.5, "l2SizeEnd": 0.6, "lnSmokeDur": 0, "lnSmokeDelay": 0, "lnSmokeSpreadType": "target", "plLight": 1, "plRadius": 15, "plColor": "#4d9dff", "plFlicker": 0.15, "plFlickerRate": 12, "missRays": 12, "missSpread": 7, "ast": {"S": {"flashSize": 1.92, "flashLight": 0.6, "heatPeak": 1.6, "heatRise": 0.12, "heatFade": 40, "haloSize": 1, "haloGlow": 1}}, "ctFlash": 0, "ctFlashSize": 11, "ctFlashTime": 0.66, "ctFlashCurve": 1.5, "ctFlashOffset": 0.8, "ctFlashDisc": 5.22, "ctFlashColor": "#ffffff"},
-  C2: {"name": "Cannon 2", "v": 275, "cd": 4, "volley": 1, "band": [30, 600], "hit": 1, "coreRadius": 0.1, "coreLen": 0.9, "haloSize": 4, "haloOffset": 0.5, "haloOpacity": 0.75, "muzzle": 1, "ribTail": 0.1, "ribWidth": 0.9, "ribTaper": 0.5, "ribOpacity": 0.35, "ribCurve": 1.2, "ribL": 10, "ribFade": 6, "contactCount": 26, "contactSize": 4.8, "contactForce": 1.5, "contactSpread": 0.9, "contactLift": 0.35, "contactDrag": 1.2, "contactLife": 1.35, "contactFlash": 1.2, "b1Count": 70, "b1Spread": 12, "b1Speed": 8.8, "b1Life": 7.6, "b1Size": 0.4, "b1Bright": 0.9, "b2Count": 30, "b2Spread": 14, "b2Speed": 22.2, "b2Life": 2.9, "b2Size": 0.4, "b2Bright": 1.2, "exitRate": 24, "exitDur": 8, "exitSmokeSize": 2.05, "exitLife": 10, "exitOpacity": 0.65, "exitDrag": 0, "exitLift": 0.05, "dmgSize": 1.08, "heatSize": 1.44, "heatTime": 16, "exitFlash": 4, "core": "#ffffff", "halo": "#94ff30", "tint": "#ffff00", "b2": "#cfe4ff", "heat": "#ff0000", "lnCount": 0, "lnSpread": 6, "lnDist": 80, "lnFade": 3, "lnSize": 0.35, "lnBright": 1.2, "lnColor": "#ff2a1a", "lnFlash": 2.8, "lnFlashColor": "#ffffff", "lnSmokeCount": 70, "lnSmokeSpread": 20, "lnSmokeSize": 5, "lnSmokeFade": 5, "lnSmokeOpacity": 0.4, "lnSmokeDist": 20, "lnRandDist": 0.15, "lnSmokeRandDist": 0.55, "lnSpeed": 1, "lnRandSpeed": 0.2, "lnRandSize": 0.3, "lnRandLife": 0.3, "lnRandPos": 0.1, "lnFlashSize": 11, "lnFlashTime": 0.66, "lnFlashCurve": 1.5, "lnFlashOffset": 0.8, "lnFlashDisc": 5.22, "lnSmokeSpeed": 0.4, "lnSmokeGrow": 1.5, "lnSmokeRandSpeed": 0.7, "lnSmokeRandSize": 0.2, "lnSmokeRandLife": 0.2, "lnSmokeRandPos": 0.2, "power": 2.3, "lnType": "target", "lnGlow": 0, "lnGlowOp": 0.35, "lnStartOp": 1, "lnRise": 0, "lnFlicker": 0, "lnFlickerAmt": 0.5, "lnSizeEnd": 0.6, "l2Count": 0, "l2Spread": 6, "l2Dist": 80, "l2Speed": 1, "l2Fade": 3, "l2Size": 0.35, "l2Bright": 1.2, "l2Color": "#ff2a1a", "l2RandSpeed": 0.2, "l2RandDist": 0.15, "l2RandSize": 0.3, "l2RandLife": 0.3, "l2RandPos": 0.1, "l2Type": "target", "l2Glow": 0, "l2GlowOp": 0.35, "l2StartOp": 1, "l2Rise": 0, "l2Flicker": 0, "l2FlickerAmt": 0.5, "l2SizeEnd": 0.6, "lnSmokeDur": 0, "lnSmokeDelay": 0, "lnSmokeSpreadType": "target", "plLight": 1, "plRadius": 15, "plColor": "#4d9dff", "plFlicker": 0.15, "plFlickerRate": 12, "missRays": 19, "missSpread": 8, "ast": {"S": {"flashSize": 1.92, "flashLight": 0.6, "heatPeak": 1.6, "heatRise": 0.12, "heatFade": 40, "haloSize": 1, "haloGlow": 1}}, "ctFlash": 0, "ctFlashSize": 11, "ctFlashTime": 0.66, "ctFlashCurve": 1.5, "ctFlashOffset": 0.8, "ctFlashDisc": 5.22, "ctFlashColor": "#ffffff"},
-  C3: {"name": "Cannon 3", "v": 275, "cd": 4, "volley": 1, "band": [30, 600], "hit": 0.3, "coreRadius": 0.1, "coreLen": 0.9, "haloSize": 3, "haloOffset": 0.5, "haloOpacity": 0.75, "muzzle": 1, "ribTail": 0.1, "ribWidth": 0.9, "ribTaper": 0.5, "ribOpacity": 0.35, "ribCurve": 1.2, "ribL": 10, "ribFade": 9, "contactCount": 26, "contactSize": 4.8, "contactForce": 1.5, "contactSpread": 0.9, "contactLift": 0.35, "contactDrag": 1.2, "contactLife": 1.35, "contactFlash": 1.2, "b1Count": 70, "b1Spread": 12, "b1Speed": 8.8, "b1Life": 2.76, "b1Size": 0.4, "b1Bright": 0.9, "b2Count": 30, "b2Spread": 28, "b2Speed": 28, "b2Life": 1.2, "b2Size": 0.4, "b2Bright": 1.2, "exitRate": 18, "exitDur": 4, "exitSmokeSize": 3.6, "exitLife": 2.5, "exitOpacity": 0.35, "exitDrag": 0.9, "exitLift": 0.3, "dmgSize": 1.08, "heatSize": 1.44, "heatTime": 16, "exitFlash": 4, "core": "#e4f0ff", "halo": "#4d9dff", "tint": "#b7c8fb", "b2": "#cfe4ff", "heat": "#2a6bff", "lnCount": 0, "lnSpread": 6, "lnDist": 80, "lnFade": 3, "lnSize": 0.35, "lnBright": 1.2, "lnColor": "#ff2a1a", "lnFlash": 2.8, "lnFlashColor": "#ffffff", "lnSmokeCount": 25, "lnSmokeSpread": 25, "lnSmokeSize": 3, "lnSmokeFade": 5, "lnSmokeOpacity": 0.4, "lnSmokeDist": 65, "lnRandDist": 0.15, "lnSmokeRandDist": 0.1, "lnSpeed": 1, "lnRandSpeed": 0.2, "lnRandSize": 0.3, "lnRandLife": 0.3, "lnRandPos": 0.1, "lnFlashSize": 11, "lnFlashTime": 0.66, "lnFlashCurve": 1.5, "lnFlashOffset": 0.8, "lnFlashDisc": 5.22, "lnSmokeSpeed": 0.75, "lnSmokeGrow": 1.5, "lnSmokeRandSpeed": 0.7, "lnSmokeRandSize": 0.2, "lnSmokeRandLife": 0.2, "lnSmokeRandPos": 0.2, "power": 2.3, "lnType": "target", "lnGlow": 0, "lnGlowOp": 0.35, "lnStartOp": 1, "lnRise": 0, "lnFlicker": 0, "lnFlickerAmt": 0.5, "lnSizeEnd": 0.6, "l2Count": 0, "l2Spread": 6, "l2Dist": 80, "l2Speed": 1, "l2Fade": 3, "l2Size": 0.35, "l2Bright": 1.2, "l2Color": "#ff2a1a", "l2RandSpeed": 0.2, "l2RandDist": 0.15, "l2RandSize": 0.3, "l2RandLife": 0.3, "l2RandPos": 0.1, "l2Type": "target", "l2Glow": 0, "l2GlowOp": 0.35, "l2StartOp": 1, "l2Rise": 0, "l2Flicker": 0, "l2FlickerAmt": 0.5, "l2SizeEnd": 0.6, "lnSmokeDur": 0, "lnSmokeDelay": 0, "lnSmokeSpreadType": "target", "plLight": 1, "plRadius": 15, "plColor": "#4d9dff", "plFlicker": 0.15, "plFlickerRate": 12, "missRays": 12, "missSpread": 7, "ast": {"S": {"flashSize": 1.92, "flashLight": 0.6, "heatPeak": 1.6, "heatRise": 0.12, "heatFade": 40, "haloSize": 1, "haloGlow": 1}}, "ctFlash": 0, "ctFlashSize": 11, "ctFlashTime": 0.66, "ctFlashCurve": 1.5, "ctFlashOffset": 0.8, "ctFlashDisc": 5.22, "ctFlashColor": "#ffffff"}
-};
+// Projectile settings are loaded from the <script type="application/json" id="projectile-settings"> block near the top of this document (the exported scaling-arena-projectiles.json).
+// There is no built-in copy: if that block is empty or invalid, the page stops with an error message.
+const PROJ_SEL_START = (() => {
+  let data;
+  try {
+    data = JSON.parse(document.getElementById('projectile-settings').textContent);
+    if (!data || typeof data.weapons !== 'object' || data.weapons === null || Array.isArray(data.weapons)) throw new Error('missing "weapons" object');
+  } catch (err) {
+    console.error('Projectile settings block could not be loaded:', err);
+    document.body.insertAdjacentHTML('afterbegin', '<div style="position:fixed;inset:0;z-index:99;background:#101722;color:#ffb0b0;padding:24px;font:14px sans-serif">Projectile settings JSON is empty or invalid (' + String(err.message).replace(/</g, '&lt;') + '). Paste a complete exported projectiles JSON into the "projectile-settings" block and reload.</div>');
+    throw err;
+  }
+  window.WEAPONS_LOADED = data.weapons;
+  return data.selectedWeapon;
+})();
+const WEAPONS = window.WEAPONS_LOADED;
 // Asteroid size classes (side length range in u, share of a field in %). Medium / large / extra asteroids take the weapon's normal hull impact (contact*, b1 / b2, exit*, heat* values);
 // only the Small class has its own profile per weapon (yellow flash + heat glow), editable in Projectiles.
 const AST_TYPES = [
@@ -621,8 +2109,11 @@ for (const k in WEAPONS) {
   if (w.lnSmokeDur === undefined) w.lnSmokeDur = 0;
   if (w.lnSmokeDelay === undefined) w.lnSmokeDelay = 0;
   if (w.lnSmokeSpreadType === undefined) w.lnSmokeSpreadType = 'target';
+  if (w.kMax === undefined) w.kMax = 0;          // highest κ this weapon may use for its flight, launch and impact effects (0 = only the global maximum)
   if (!w.beam) {      // projectile light emission (lights the smoke puffs around a flying shot): intensity, radius at kappa = 1, colour (halo colour), flicker depth / rate
     if (w.plLight === undefined) w.plLight = 1;
+    if (w.vMin === undefined) w.vMin = 0;          // lowest / highest effective flight speed after the visible-flight governor (0 = off)
+    if (w.vMax === undefined) w.vMax = 0;
     if (w.plRadius === undefined) w.plRadius = Math.round(Math.max(6, (w.haloSize || 3) * 5));
     if (w.plColor === undefined) w.plColor = w.halo || '#ffffff';
     if (w.plFlicker === undefined) w.plFlicker = 0.15;
@@ -848,8 +2339,8 @@ function ribVert(r, i, p, prev, next, w, c, a) {
 }
 function ribFinish(r, n) { for (const q in r.attrs) r.attrs[q].needsUpdate = true; r.geo.setDrawRange(0, Math.max(0, (n - 1) * 6)); }
 
-// ═════════════ KAPPA: screen-constant effect scale ═════════════
-let kappaS = 1, WfS = 74;
+// ═════════════ KAPPA: distance-based effect scale ═════════════
+let kappaS = 1, kappaD = 50;
 const _gp = new V3();
 const fwdVec = () => { const cp = Math.cos(pitch); return new V3(-Math.sin(yaw) * cp, Math.sin(pitch), -Math.cos(yaw) * cp); };
 function viewCentre() {
@@ -860,17 +2351,26 @@ function viewCentre() {
   if (d.y < -0.02) { const k = (HOVER - camera.position.y) / d.y; return _gp.copy(camera.position).addScaledVector(d, k); }
   return _gp.set(MAP_W / 2, HOVER, MAP_H / 2);
 }
-// κ = how much halos, projectile cores, ribbons and impact effects are enlarged so they stay readable when the camera is zoomed out.
-// auto: κ = (visible view width / ref) ^ power, limited to [min, max] and smoothed over `smooth` seconds. fixed: κ is the `fixed` value whatever the zoom.
-const KCFG = { auto: true, fixed: 1, ref: 74, power: 0.75, min: 0.8, max: 14, smooth: 0.5 }, KDEF = Object.assign({}, KCFG);
-function updateKappa(dt) {
-  const dist = Math.max(5, camera.position.distanceTo(viewCentre()));
-  const Wf = 2 * dist * Math.tan(camera.fov * Math.PI / 360) * camera.aspect;
+// κ = how much halos, projectile cores, ribbons and impact effects are enlarged so they stay readable when the camera is far away.
+// auto: κ = (distance camera -> effect / refDist) ^ power, limited to [min, max]. fixed: κ is the `fixed` value whatever the distance.
+// Every effect uses its own position (Kat); the window size and aspect play no part. `smooth` only smooths the HUD value.
+const KREF = { fov: 45, aspect: 16 / 9, px: 1080 };   // reference camera and screen for every angle / pixel conversion
+const GOV = { tMin: 0.8, tMax: 3 };                    // visible flight governor window in seconds
+const KCFG = { auto: true, fixed: 1, refDist: 50.24, fovComp: false, power: 0.75, min: 0.8, max: 14, smooth: 0.5 }, KDEF = Object.assign({}, KCFG);
+const KREF_TAN = Math.tan(KREF.fov * Math.PI / 360);
+const PX_ANGLE = 2 * KREF_TAN / KREF.px;               // world size of one reference pixel at distance 1
+function kFormula(d, cap) {                            // d = distance camera -> effect, cap = weapon kMax (0 / none = no cap)
   const lo = Math.max(0.01, Math.min(KCFG.min, KCFG.max)), hi = Math.max(lo, KCFG.max);
-  const kt = KCFG.auto ? clamp(Math.pow(Wf / Math.max(1e-3, KCFG.ref), KCFG.power), lo, hi) : Math.max(0.01, KCFG.fixed);
-  kappaS *= Math.pow(kt / kappaS, 1 - Math.exp(-dt / Math.max(1e-3, KCFG.smooth))); WfS = Wf;
+  const dEff = KCFG.fovComp ? d * Math.tan(camera.fov * Math.PI / 360) / KREF_TAN : d;
+  const k = KCFG.auto ? clamp(Math.pow(Math.max(5, dEff) / Math.max(1e-3, KCFG.refDist), KCFG.power), lo, hi) : Math.max(0.01, KCFG.fixed);
+  return cap > 0 ? Math.min(k, cap) : k;
 }
-const K = () => kappaS;
+const Kat = (pos, wp) => kFormula(camera.position.distanceTo(pos), wp ? wp.kMax : 0);
+const Lview = d => 2 * Math.max(5, d) * KREF_TAN * KREF.aspect;   // width of the reference view at distance d (ribbon length limit, beam reach)
+function updateKappa(dt) {                             // HUD only: κ at the view centre, smoothed
+  kappaD = Math.max(5, camera.position.distanceTo(viewCentre()));
+  kappaS *= Math.pow(kFormula(kappaD, 0) / kappaS, 1 - Math.exp(-dt / Math.max(1e-3, KCFG.smooth)));
+}
 
 // ═════════════ SHIPS ═════════════
 const ships = [];
@@ -941,12 +2441,12 @@ void main() {
 }
 function stepHighlight(dt) {
   hlClock += dt;
-  const cyc = Math.max(HL.interval, HL.dur), p = (hlClock % cyc) / HL.dur, active = HL.on && p < 1, pxK = 2 * Math.tan(camera.fov * Math.PI / 360) / innerHeight;
+  const cyc = Math.max(HL.interval, HL.dur), p = (hlClock % cyc) / HL.dur, active = HL.on && p < 1;
   for (const s of ships) {
     const u = s.hlU; if (!u) continue;
     if (!active || s.destroyed) { u.uHlStr.value = 0; s.hlGlow.visible = false; if (s.xray) for (const x of s.xray) x.visible = false; continue; }
     // a small craft is only a few pixels wide: the line width, the trailing glow and the bloom get a floor in screen pixels
-    const px = pxK * camera.position.distanceTo(s.group.position);
+    const px = PX_ANGLE * camera.position.distanceTo(s.group.position);
     const L = s.hlZ0 - s.hlZ1, w = Math.max(HL.width * L, HL.minPx * px, 0.01), tr = Math.max(HL.trail * L, HL.minPx * px * 2, 0.01), tot = L + w * 3 + tr, c = s.hlZ0 + w * 3 - p * tot;
     s.group.updateMatrixWorld(true); u.uHlInv.value.copy(s.group.matrixWorld).invert();
     u.uHlC.value = c; u.uHlW.value = w; u.uHlT.value = tr; u.uHlRim.value = HL.rim; u.uHlCol.value.set(HL.color); u.uHlStr.value = HL.strength;
@@ -1001,9 +2501,9 @@ function makeShield(s) {
   s.shield = { mesh, mat, u, lvl: 0, phase: Math.random() * 6.2832, rip: [], flashes: [] };
 }
 // outcome: 'absorb' (blue flash) or 'pen' (the shot got through: three green / yellow flashes); P = point on the sphere, power = projectile strength
-function shieldHit(tg, P, dirIn, power, outcome) {
+function shieldHit(tg, P, dirIn, power, outcome, wp) {
   const sh = tg.shield; if (!sh) return;
-  const pen = outcome === 'pen', k = K(), R = shieldR(tg), n = P.clone().sub(shipCenter(tg, new V3())).normalize();
+  const pen = outcome === 'pen', k = Kat(P, wp), R = shieldR(tg), n = P.clone().sub(shipCenter(tg, new V3())).normalize();
   const fx = SH.scaleOn ? clamp(power * SH.scaleRef / tg.Rb, SH.scaleMin, 1) : 1;   // contact effects shrink when the projectile is weak for the craft's size
   sh.lvl = 1;                                                                  // loses opacity, recovers slowly
   const dl = n.clone().applyQuaternion(tg.group.quaternion.clone().invert());
@@ -1040,7 +2540,7 @@ function shieldHit(tg, P, dirIn, power, outcome) {
 }
 function shieldProjectile(p, tIn) {            // a projectile reaches the shield sphere: it is absorbed, or it penetrates and flies on to the hull exactly as before (the direction is never changed)
   const tg = p.tg, wp = p.wp, P = p.start.clone().addScaledVector(p.dir, tIn), pen = Math.random() < shieldPen(tg);
-  shieldHit(tg, P, p.dir, wp.power || 0, pen ? 'pen' : 'absorb');
+  shieldHit(tg, P, p.dir, wp.power || 0, pen ? 'pen' : 'absorb', wp);
   if (!pen) { p.t = tIn; p.pos.copy(P); p.absorbed = true; }
 }
 function stepShields(dt) {
@@ -1213,7 +2713,6 @@ function stepShips(dt) {
 const trailCfg = { on: true, life: 6, bright: 1, width: 1, tail: 0.2, fade: 1.5, minPx: 2, color: 'engine' };
 const ENGINE_COLOR = new THREE.Color(0x6fd0ff), _tcol = new THREE.Color();
 function stepTrails(dt) {
-  const pxK = 2 * Math.tan(camera.fov * Math.PI / 360) / innerHeight;
   for (const s of ships) {
     const T = s.ribbon, r = T.rb, S = T.S; T.t += dt;
     const v = Math.hypot(s.vx, s.vz), emit = trailCfg.on && !s.destroyed && v > 0 && s.trail > 0 && s.engLevel > 0.003;
@@ -1231,7 +2730,7 @@ function stepTrails(dt) {
     for (let i = 0; i < n; i++) {
       const sm = i < S.length ? S[i] : null, p = sm ? sm.p : head, k = sm ? Math.min(1, (T.t - sm.t) / trailCfg.life) : 0;
       const prev = i > 0 ? S[i - 1].p : p, next = i + 1 < S.length ? S[i + 1].p : emit ? head : p;
-      const w = Math.max(half * (1 + (trailCfg.tail - 1) * k), 0.5 * trailCfg.minPx * pxK * camera.position.distanceTo(p));
+      const w = Math.max(half * (1 + (trailCfg.tail - 1) * k), 0.5 * trailCfg.minPx * PX_ANGLE * camera.position.distanceTo(p));
       ribVert(r, i, p, prev, next, w, _tcol, 0.8 * (sm ? sm.a : power) * Math.pow(1 - k, trailCfg.fade));
     }
     ribFinish(r, n);
@@ -1286,7 +2785,7 @@ function stepDamage(s, dt) {
 }
 // a hole (entry or exit) with an inner glow spot and a light ray along the shot line; hull-bound: lengths scale with the ship, with a camera floor
 function addHole(s, pL, nL, dirL, kind) {
-  const k = K(), sc = s.scl, ofs = 0.02 * (1 + s.OD / 20);
+  const k = Kat(toWorld(s, pL)), sc = s.scl, ofs = 0.02 * (1 + s.OD / 20);
   const g = new THREE.Group(); g.position.copy(pL).addScaledVector(nL, ofs); g.quaternion.setFromUnitVectors(_zq, dirL);
   const L = Math.max((kind === 'In' ? 2.5 : 6) * sc, 2 * k), w0 = Math.max((kind === 'In' ? 0.35 : 0.45) * sc, 0.3 * k) / 2, w1 = w0 * (kind === 'In' ? 2.5 : 3.6);
   const bright = kind === 'In' ? 0.6 : 1.1, meshes = [];
@@ -1317,7 +2816,7 @@ function stepSmoke(s, dt) {
   if (s.rx) return;                              // reactor bloom: no hull smoke
   if (s.damaged && s.smoker) {                  // smoke from the latest exit hole
     const e = s.smoker; e.acc += 6 * dt;
-    const nW = rotN(s, e.nL), pW = toWorld(s, e.pL), sc = s.scl, k = K(), size = Math.max(0.5 * sc, 0.6 * k);
+    const nW = rotN(s, e.nL), pW = toWorld(s, e.pL), sc = s.scl, k = Kat(pW), size = Math.max(0.5 * sc, 0.6 * k);
     while (e.acc >= 1) {
       e.acc -= 1;
       const v = rndVec().multiplyScalar(0.25 * sc); if (v.dot(nW) < 0) v.addScaledVector(nW, -2 * v.dot(nW)); v.addScaledVector(nW, 0.8 * sc * (0.55 + Math.random() * 0.9));
@@ -1328,11 +2827,11 @@ function stepSmoke(s, dt) {
     const e = s.exitSmokers[i]; e.age += dt;
     if (e.age >= e.dur) { s.exitSmokers.splice(i, 1); continue; }
     e.acc += e.rate * (1 - e.age / e.dur) * dt;
-    const nW = rotN(s, e.nL), pW = toWorld(s, e.pL);
+    const nW = rotN(s, e.nL), pW = toWorld(s, e.pL), k = Kat(pW, e.wp), size = e.wp.exitSmokeSize * k;
     while (e.acc >= 1) {
       e.acc -= 1;
-      const v = rndVec().multiplyScalar(0.35 * e.k); if (v.dot(nW) < 0) v.addScaledVector(nW, -2 * v.dot(nW)); v.addScaledVector(nW, e.k * (0.55 + Math.random() * 0.9));
-      spawn(pW.clone().addScaledVector(nW, 0.05).addScaledVector(rndVec(), 0.1 * e.k), v, e.size * 0.4, e.size * 1.9 * (0.74 + 0.53 * Math.random()), e.life * (0.7 + 0.3 * Math.random()), '#9aa0a8', false, e.op, e.drag, e.lift * e.k);
+      const v = rndVec().multiplyScalar(0.35 * k); if (v.dot(nW) < 0) v.addScaledVector(nW, -2 * v.dot(nW)); v.addScaledVector(nW, k * (0.55 + Math.random() * 0.9));
+      spawn(pW.clone().addScaledVector(nW, 0.05).addScaledVector(rndVec(), 0.1 * k), v, size * 0.4, size * 1.9 * (0.74 + 0.53 * Math.random()), e.life * (0.7 + 0.3 * Math.random()), '#9aa0a8', false, e.op, e.drag, e.lift * k);
     }
   }
 }
@@ -1364,7 +2863,7 @@ function hullContactFx(pW, nW, wp, k) {                          // contact smok
   contactLightFx(pW, nW, wp, k);
 }
 function entryFx(s, rb, wp, ownerCol, holeNow) {
-  const k = K(), pW = toWorld(s, rb.pInL), nW = rotN(s, rb.nInL);
+  const pW = toWorld(s, rb.pInL), k = Kat(pW, wp), nW = rotN(s, rb.nInL);
   hullContactFx(pW, nW, wp, k);
   const d = addDecals(s, rb.pInL, rb.nInL, rb.bIn, rb.aIn, wp.dmgSize * k, wp.heatSize * k, wp, holeNow);
   startDamage(s);
@@ -1390,10 +2889,10 @@ function hullExitFx(pW, nW, dirW, wp, k, rh) {                  // two spark bur
   spawn(pW.clone().addScaledVector(nW, 0.06 * k), new V3(), d4 * 0.3, d4 * 0.55, 0.6, '#fff2dc', true, 1, 0, 0);
 }
 function exitFx(s, rb, dirW, wp, holeNow) {
-  const k = K(), pW = toWorld(s, rb.pOutL), nW = rotN(s, rb.nOutL);
+  const pW = toWorld(s, rb.pOutL), k = Kat(pW, wp), nW = rotN(s, rb.nOutL);
   hullExitFx(pW, nW, dirW, wp, k, faceCap(s, rb.bOut, rb.aOut, wp.heatSize * k));
   const d = addDecals(s, rb.pOutL, rb.nOutL, rb.bOut, rb.aOut, wp.dmgSize * k, wp.heatSize * k, wp, holeNow);
-  s.exitSmokers.push({ pL: rb.pOutL.clone(), nL: rb.nOutL.clone(), age: 0, acc: 0, k, size: wp.exitSmokeSize * k, rate: wp.exitRate, dur: wp.exitDur, life: wp.exitLife, op: wp.exitOpacity, drag: wp.exitDrag, lift: wp.exitLift });
+  s.exitSmokers.push({ pL: rb.pOutL.clone(), nL: rb.nOutL.clone(), age: 0, acc: 0, wp, rate: wp.exitRate, dur: wp.exitDur, life: wp.exitLife, op: wp.exitOpacity, drag: wp.exitDrag, lift: wp.exitLift });
   return d;
 }
 function addHoles(s, rb, entry, exit) {                       // Damaged: glowing holes with rays + smoke from the latest exit hole
@@ -1504,15 +3003,17 @@ function pickCollateralMiss(sh, tg, wp, start, ftime, vEff, vNear, ext) {
   const dir = pool[Math.floor(Math.random() * pool.length)];          // ties: any of the best rays
   return { dir, total: Math.max(1, C.clone().sub(start).dot(dir)), count: best };
 }
+const clampV = (wp, v) => { let lo = wp.vMin > 0 ? wp.vMin : 0, hi = wp.vMax > 0 ? wp.vMax : Infinity; if (lo > hi) [lo, hi] = [hi, lo]; return clamp(v, lo, hi); };   // the weapon's hard speed limits (win over the governor)
 function fireProjectile(sh, tg, wp) {
   const start = muzzle(sh), { Dm, Dboth } = engagementGeom(sh, tg, start);
   const hit = Math.random() < wp.hit;
   let localPt = null, missU = null, missF = 1;
   if (hit) localPt = pickAimBox(tg);
   else { missU = missDir(start, shipCenter(tg, new V3())); missF = 1 + MISS.spread * Math.random(); }
-  const ext = Dm > Dboth && wp.v >= 600, Rv = Math.max(100, 9 * tg.OD) / 2, vNear = Rv / 1.2;
-  let vEff = wp.v; if (!ext) { const T0 = Dm / wp.v; vEff = T0 < 0.8 ? Dm / 0.8 : T0 > 3 ? Dm / 3 : wp.v; }   // visible flight governor 0.8..3.0 s
-  const ftime = tot => { if (!ext) return tot / vEff; let t = 0, rem = tot; if (rem > Rv) { t += (rem - Rv) / 600; rem = Rv; } return t + rem / vNear; };
+  const ext = Dm > Dboth && wp.v >= 600, Rv = Math.max(100, 9 * tg.OD) / 2, vNear = clampV(wp, Rv / 1.2), vFar = clampV(wp, 600);
+  let vEff = wp.v; if (!ext) { const T0 = Dm / wp.v; vEff = T0 < GOV.tMin ? Dm / GOV.tMin : T0 > GOV.tMax ? Dm / GOV.tMax : wp.v; }   // visible flight governor (GOV)
+  vEff = clampV(wp, vEff);                                   // then the weapon's speed limits; the lead prediction below uses ftime, so it stays correct
+  const ftime = tot => { if (!ext) return tot / vEff; let t = 0, rem = tot; if (rem > Rv) { t += (rem - Rv) / vFar; rem = Rv; } return t + rem / vNear; };
   let T = ftime(Dm), A = new V3(), total = Dm;
   for (let it = 0; it < 4; it++) {                         // lead the target
     const pr = predict(tg, T);
@@ -1522,17 +3023,19 @@ function fireProjectile(sh, tg, wp) {
   }
   let missRay = null;
   if (!hit) { missRay = pickCollateralMiss(sh, tg, wp, start, ftime, vEff, vNear, ext); if (missRay) total = missRay.total; }      // a miss flies the ray with the most collateral, else the old offset
-  const dir = missRay ? missRay.dir : A.clone().sub(start).normalize(), k = K();
+  const dir = missRay ? missRay.dir : A.clone().sub(start).normalize();
+  const kPt = start.clone().addScaledVector(dir, total * 0.5);      // flight visuals take κ from the midpoint of the shot path
   const core = new THREE.Mesh(coreGeo, new THREE.MeshBasicMaterial({ color: wp.core })); core.renderOrder = 20;
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: new THREE.Color(wp.halo).lerp(new THREE.Color(sh.col), 0.2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: wp.haloOpacity }));
   halo.renderOrder = 19; scene.add(core, halo);
   let halo2 = null;                                          // Riptide: a second, pulsing light green-blue halo
   if (wp.riptide) { halo2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: wp.rtDynColor, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: wp.rtDynOp })); halo2.renderOrder = 18; scene.add(halo2); }
-  const p = { sh, tg, wp, start, dir, t: 0, total, hit, localPt, ext, vEff, Rv, vNear, contact: false, exited: false, redir: false, pos: start.clone(), core, halo, halo2, age: 0, dead: false, plPh: Math.random() * 6.2832, collateral: missRay ? missRay.count : -1,
+  const p = { sh, tg, wp, start, dir, kPt, k: Kat(kPt, wp), t: 0, total, hit, localPt, ext, vEff, vFar, Rv, vNear, contact: false, exited: false, redir: false, pos: start.clone(), core, halo, halo2, age: 0, dead: false, plPh: Math.random() * 6.2832, collateral: missRay ? missRay.count : -1,
     rib: { rb: makeRibbon(160), S: [], clock: 0, last: -1, live: true, fade: wp.ribFade } };
   projectiles.push(p); lastPair = { sh, tg, t: performance.now() / 1000 };
   launchFx(p);
   // muzzle ring: a 1 s screen-constant marker at the launcher
+  const k = Kat(start, wp);
   spawn(start, new V3(), 0.9 * k * wp.muzzle, 1.1 * k * wp.muzzle, 1, wp.tint, true, 0.5, 0, 0);
 }
 // launch effects: played at the muzzle when a projectile is fired (all values are per weapon; 0 count / 0 flash = off)
@@ -1555,12 +3058,11 @@ function updateSmokeLights(t) {
     }
     if (SMOKE_LIT.flashes) for (const f of acFlashes) { const s2 = f.i / 6; if (s2 < 0.02) continue; c.push([f.pos.x, f.pos.y, f.pos.z, Math.max(2, f.dist), f.col.r, f.col.g, f.col.b, Math.min(s2, 4)]); }
     if (SMOKE_LIT.proj) {
-      const k = K();
       for (const p of projectiles) {
         if (p.dead || !(p.wp.plLight > 0)) continue;
         const wp = p.wp, fl = wp.plFlicker > 0 ? 1 - wp.plFlicker * (0.5 - 0.5 * Math.sin(6.2832 * wp.plFlickerRate * t + (p.plPh || 0))) : 1;
         _slc.set(wp.plColor);
-        c.push([p.pos.x, p.pos.y, p.pos.z, Math.max(1, wp.plRadius * k), _slc.r, _slc.g, _slc.b, wp.plLight * fl]);
+        c.push([p.pos.x, p.pos.y, p.pos.z, Math.max(1, wp.plRadius * Kat(p.kPt, wp)), _slc.r, _slc.g, _slc.b, wp.plLight * fl]);
       }
     }
     if (c.length > LIT_N) { c.sort((a, b) => b[7] * b[3] - a[7] * a[3]); c.length = LIT_N; }
@@ -1587,7 +3089,7 @@ function stepSmokeEmitters(dt) {
     const t0 = e.t; e.t += dt;                                              // e.t starts at -delay: nothing is emitted until it passes 0
     if (!e.started && e.t >= 0) { e.started = true; e.acc += 1; }
     e.acc += (Math.max(0, Math.min(e.t, dur)) - Math.max(0, Math.min(t0, dur))) * e.wp.lnSmokeCount / dur;
-    while (e.acc >= 1) { e.acc -= 1; launchSmokePuff(e.at, e.dir, e.wp, K()); }
+    while (e.acc >= 1) { e.acc -= 1; launchSmokePuff(e.at, e.dir, e.wp, Kat(e.at, e.wp)); }
     if (e.t >= dur) smokeEmitters.splice(i, 1);
   }
 }
@@ -1611,7 +3113,7 @@ function launchParticles(P, wp, at, dir, k, lifeMul = 1) {      // lifeMul stret
 }
 function launchFx(p) {
   const wp = p.wp; if (wp.beam) return;
-  const k = K(), at = p.start, dir = p.dir;
+  const at = p.start, dir = p.dir, k = Kat(at, wp);
   launchParticles('ln', wp, at, dir, k); launchParticles('l2', wp, at, dir, k);
   if (wp.lnSmokeCount > 0) {     // smoke cloud: all puffs at once, or (emission duration > 0 / path spread / delay) an emitter that stays on the launcher
     if (wp.lnSmokeDur > 0 || wp.lnSmokeDelay > 0 || wp.lnSmokeSpreadType === 'path') smokeEmitters.push({ sh: p.sh, wp, dir: dir.clone(), at: at.clone(), t: -wp.lnSmokeDelay, acc: 0, started: false });
@@ -1624,12 +3126,12 @@ function launchFx(p) {
     if (wp.lnFlashDisc > 0) { const d = wp.lnFlashDisc * k; spawn(fp, new V3(), d * 0.5, d, launchFlash.dur, wp.lnFlashColor, true, 1, 0, 0); spawn(fp, new V3(), d * 0.25, d * 0.5, launchFlash.dur * 0.7, '#fff2dc', true, 1, 0, 0); }
   }
 }
-function projSpeed(p) { if (!p.ext) return p.vEff; return (p.total - p.t) > p.Rv ? 600 : p.vNear; }
+function projSpeed(p) { if (!p.ext) return p.vEff; return (p.total - p.t) > p.Rv ? p.vFar : p.vNear; }
 function updateProjRibbon(p, dt) {
   const R = p.rib, S = R.S; R.clock += dt;
-  const wp = p.wp, k = K(), tailPos = p.pos.clone().addScaledVector(p.dir, -wp.ribTail * k);
+  const wp = p.wp, k = p.k, tailPos = p.pos.clone().addScaledVector(p.dir, -wp.ribTail * k);
   if (R.live && R.clock - R.last >= Math.max(0.03, R.fade / 120)) { S.push({ p: tailPos.clone(), t: R.clock }); R.last = R.clock; }
-  const lim = wp.ribL * WfS;
+  const lim = wp.ribL * Lview(camera.position.distanceTo(p.kPt));
   while (S.length && (R.clock - S[0].t > R.fade || (R.live && S[0].p.distanceTo(tailPos) > lim) || S.length > 150)) S.shift();
   const n = S.length + (R.live ? 1 : 0);
   if (n < 2) { R.rb.geo.setDrawRange(0, 0); return !R.live && S.length === 0; }
@@ -1643,9 +3145,8 @@ function updateProjRibbon(p, dt) {
 }
 const _shC = new V3(), _shO = new V3();
 function stepProjectiles(dt) {
-  const k = K();
   for (let i = projectiles.length - 1; i >= 0; i--) {
-    const p = projectiles[i], wp = p.wp, tg = p.tg;
+    const p = projectiles[i], wp = p.wp, tg = p.tg, k = p.k = Kat(p.kPt, wp);
     if (!p.dead) {
       const tPrev = p.t; p.t += projSpeed(p) * dt; p.pos.copy(p.start).addScaledVector(p.dir, p.t);
       if (fields.length) asteroidShot(p, tPrev, p.t);          // asteroids never stop a shot: they only add entry / exit effects
@@ -1730,12 +3231,13 @@ function placeBeamGlow(g, c, pW, nW, k, size, on, wp) {
   g.material.color.set(wp.halo); c.material.color.set(wp.core); g.material.opacity = c.material.opacity = Math.min(1, 1.2);
 }
 function stepBeams(dt) {
-  const k = K();
   for (let i = beams.length - 1; i >= 0; i--) {
     const b = beams[i], sh = b.sh, tg = b.tg, wp = b.wp;
     if (sh.destroyed || tg.destroyed || sh.attackTarget !== tg || !sh.attackMode) { endBeam(b, true); continue; }
     b.clock += dt;
     const M = muzzle(sh);
+    let aim = b.hit ? toWorld(tg, b.localPt) : shipCenter(tg, new V3()).add(b.offW);
+    const mid = M.clone().add(aim).multiplyScalar(0.5), k = Kat(mid, wp);      // beam visuals take κ from the midpoint muzzle -> aim point
     if (b.wt < b.warm) {                                              // warm-up: charge glow at the launcher
       b.wt += dt; const e = Math.pow(Math.min(1, b.wt / b.warm), 2);
       b.flare.visible = true; b.flare.position.copy(M); b.flare.scale.setScalar(Math.max(1e-3, 2.2 * k * e * (1 + 0.15 * Math.sin(b.clock * (10 + 30 * e)))));
@@ -1744,7 +3246,6 @@ function stepBeams(dt) {
     b.age += dt;
     const D = M.distanceTo(shipCenter(tg, new V3())) - tg.Rb;
     if (b.age >= wp.burst || D > wp.band[1] * 1.3) { endBeam(b); continue; }
-    let aim = b.hit ? toWorld(tg, b.localPt) : shipCenter(tg, new V3()).add(b.offW);
     let dir = aim.clone().sub(M).normalize(), rb = b.hit ? shipRay(M, dir, tg) : null;
     if (b.hit && !rb) { dir = shipCenter(tg, new V3()).sub(M).normalize(); rb = shipRay(M, dir, tg); }
     const radii = [wp.beamCore * k, wp.beamGlow * k, wp.beamGlow * k * 2.4], ramp = Math.min(1, b.age / 0.08) * (1 + 0.06 * Math.sin(b.age * 70));
@@ -1753,30 +3254,30 @@ function stepBeams(dt) {
     b.flare.visible = true; b.flare.position.copy(M); b.flare.scale.setScalar(2.2 * k * (1 + 0.1 * Math.sin(b.age * 40))); b.flare.material.opacity = 0.9; b.flare.material.color.set(wp.halo);
     let tS = null; const shd = tg.shield;                              // shield sphere on the beam's path
     if (shd && shieldUp(tg) && !tg.destroyed) { const Cc = shipCenter(tg, new V3()), R = shieldR(tg), oc = M.clone().sub(Cc), bq = oc.dot(dir), cq = oc.lengthSq() - R * R, disc = bq * bq - cq; if (cq > 0 && disc >= 0 && -bq - Math.sqrt(disc) > 0) tS = -bq - Math.sqrt(disc); }
-    if (tS !== null && b.shMode === undefined) { b.shMode = Math.random() < shieldPen(tg) ? 'pen' : 'block'; b.shT = 0; shieldHit(tg, M.clone().addScaledVector(dir, tS), dir, wp.power || 0, b.shMode === 'block' ? 'absorb' : 'pen'); }
+    if (tS !== null && b.shMode === undefined) { b.shMode = Math.random() < shieldPen(tg) ? 'pen' : 'block'; b.shT = 0; shieldHit(tg, M.clone().addScaledVector(dir, tS), dir, wp.power || 0, b.shMode === 'block' ? 'absorb' : 'pen', wp); }
     if (tS !== null && b.shMode === 'block') {                         // blocked: the beam stops at the shield and keeps splashing on it
       const pS = M.clone().addScaledVector(dir, tS), nS = pS.clone().sub(shipCenter(tg, new V3())).normalize();
-      b.shT += dt; if (b.shT >= 0.3) { b.shT = 0; shieldHit(tg, pS, dir, wp.power || 0, 'absorb'); }
+      b.shT += dt; if (b.shT >= 0.3) { b.shT = 0; shieldHit(tg, pS, dir, wp.power || 0, 'absorb', wp); }
       placeSeg(b.segs[0], M, pS, dir, radii, true); placeSeg(b.segs[1], M, M, dir, radii, false);
-      placeBeamGlow(b.glows[0], b.glows[1], pS, nS, k, wp.beamContact * k, true, wp); b.glows[2].visible = b.glows[3].visible = false;
+      const kS = Kat(pS, wp); placeBeamGlow(b.glows[0], b.glows[1], pS, nS, kS, wp.beamContact * kS, true, wp); b.glows[2].visible = b.glows[3].visible = false;
       continue;
     }
-    const far = 1.5 * WfS;
+    const far = 1.5 * Lview(camera.position.distanceTo(mid));
     if (rb) {
-      const pIn = M.clone().addScaledVector(dir, rb.tIn), pOut = M.clone().addScaledVector(dir, rb.tOut);
+      const pIn = M.clone().addScaledVector(dir, rb.tIn), pOut = M.clone().addScaledVector(dir, rb.tOut), kIn = Kat(pIn, wp), kOut = Kat(pOut, wp);
       if (!b.contact) { b.contact = true; b.entryD = entryFx(tg, rb, wp, sh.col, true); addHoles(tg, rb, true, false); }
       if (!b.pen && b.age >= wp.pen) { b.pen = true; b.exitD = exitFx(tg, rb, dir, wp, true); addHoles(tg, rb, false, true); }
       placeSeg(b.segs[0], M, pIn, dir, radii, true);
       placeSeg(b.segs[1], pOut, pOut.clone().addScaledVector(dir, far), dir, radii, b.pen);
-      placeBeamGlow(b.glows[0], b.glows[1], pIn, rotN(tg, rb.nInL), k, wp.beamContact * k, true, wp);
-      placeBeamGlow(b.glows[2], b.glows[3], pOut, rotN(tg, rb.nOutL), k, wp.beamContact * k, b.pen, wp);
-      if (b.contact) { fxLight.position.copy(pIn).addScaledVector(rotN(tg, rb.nInL), 0.8 * k); fxLight.color.set(wp.halo); fxLight.distance = 10 * k; flashI = Math.max(flashI, wp.beamLight * ramp); }
+      placeBeamGlow(b.glows[0], b.glows[1], pIn, rotN(tg, rb.nInL), kIn, wp.beamContact * kIn, true, wp);
+      placeBeamGlow(b.glows[2], b.glows[3], pOut, rotN(tg, rb.nOutL), kOut, wp.beamContact * kOut, b.pen, wp);
+      if (b.contact) { fxLight.position.copy(pIn).addScaledVector(rotN(tg, rb.nInL), 0.8 * kIn); fxLight.color.set(wp.halo); fxLight.distance = 10 * kIn; flashI = Math.max(flashI, wp.beamLight * ramp); }
       if (b.pen) {                                                    // continuous exit sparks
         b.spark += wp.sparkRate * dt; const tint = new THREE.Color(wp.halo), white = new THREE.Color(1, 1, 1), ns = rotN(tg, rb.nOutL);
         while (b.spark >= 1) { b.spark -= 1;
           const perp = rndVec(); perp.addScaledVector(dir, -perp.dot(dir)).normalize(); const ang = wp.sparkSpread * Math.PI / 180 * Math.random();
-          const v = dir.clone().multiplyScalar(Math.cos(ang)).addScaledVector(perp, Math.sin(ang)).multiplyScalar(wp.sparkSpeed * k * (0.55 + 0.45 * Math.random()));
-          spawn(pOut.clone().addScaledVector(rndVec(), 0.1 * k), v, wp.sparkSize * k, wp.sparkSize * 0.32 * k, wp.sparkLife * (0.6 + 0.4 * Math.random()), tint.clone().lerp(white, Math.random() * 0.5), true, 0.95, 0.5, 0); }
+          const v = dir.clone().multiplyScalar(Math.cos(ang)).addScaledVector(perp, Math.sin(ang)).multiplyScalar(wp.sparkSpeed * kOut * (0.55 + 0.45 * Math.random()));
+          spawn(pOut.clone().addScaledVector(rndVec(), 0.1 * kOut), v, wp.sparkSize * kOut, wp.sparkSize * 0.32 * kOut, wp.sparkLife * (0.6 + 0.4 * Math.random()), tint.clone().lerp(white, Math.random() * 0.5), true, 0.95, 0.5, 0); }
       }
     } else {
       placeSeg(b.segs[0], M, M.clone().addScaledVector(dir, Math.max(D + tg.Rb, 10) + far), dir, radii, true);
@@ -1810,12 +3311,11 @@ function endCharge(c) {                                    // also used for abor
   scene.remove(c.ball, c.halo, c.corona); c.ball.material.dispose(); c.halo.material.dispose(); c.corona.material.dispose();
 }
 function stepCharges(dt) {
-  const k = K();
   for (let i = charges.length - 1; i >= 0; i--) {
     const c = charges[i], sh = c.sh, tg = c.tg, wp = c.wp;
     if (sh.destroyed || sh.removed || tg.destroyed || tg.removed || sh.attackTarget !== tg || !sh.attackMode) { endCharge(c); continue; }
     c.t += dt; c.clock += dt;
-    const M = muzzle(sh);                                                               // (c.pos = the effect centre, set below once the core's orientation is known)
+    const M = muzzle(sh), k = Kat(M, wp);                                               // (c.pos = the effect centre, set below once the core's orientation is known)
     if (M.distanceTo(shipCenter(tg, new V3())) - tg.Rb > wp.band[1] * 1.3) { endCharge(c); continue; }
     // heat waves: a new lens sphere every rtLensInterval seconds, all centred on the forming core
     c.lensT += dt; const iv = Math.max(0.05, wp.rtLensInterval);   // no cap on the overlap: as long as the interval is shorter than the lifetime, new spheres appear inside older ones (up to LENS_MAX at once)
@@ -2051,6 +3551,11 @@ const PS = [
   ['Combat', true, '', [
     ['v', 'Speed', 'u/s', 5, 1200, 5, 'p'], ['volley', 'Volley size', '', 1, 10, 1, 'p'], ['cd', 'Cooldown', 's', 0.3, 15, 0.1],
     ['hit', 'Hit chance', '', 0, 1, 0.01], ['power', 'Shield impact power', '', 0, 10, 0.1], ['band0', 'Range min', 'u', 0, 6000, 10], ['band1', 'Range max', 'u', 10, 6000, 10]]],
+  ['Scaling and speed limits', false, '', [
+    ['kMax', 'Max κ for this weapon (0 = use the global max)', '', 0, 30, 0.1],
+    ['vMin', 'Min flight speed after the governor (0 = off)', 'u/s', 0, 1200, 5, 'p'],
+    ['vMax', 'Max flight speed after the governor (0 = off)', 'u/s', 0, 1200, 5, 'p']], null,
+    'Max κ caps the enlargement of everything this weapon shows (flight, launch and impact effects); the weapon cap wins even below the global minimum. The speed limits are applied after the 0.8 to 3 s visible-flight governor and are hard limits: a clamped shot can fly shorter than 0.8 s or longer than 3 s. If min is above max the two swap. The Speed setting above is unchanged; it is the input to the governor.'],
   ['Beam', true, 'b', [
     ['warm', 'Warm-up time', 's', 0, 10, 0.1], ['pen', 'Penetration delay', 's', 0, 15, 0.1], ['burst', 'Burst duration', 's', 0.5, 20, 0.1],
     ['beamFade', 'Fade-out after the burst', 's', 0.1, 8, 0.1], ['beamCore', 'Core radius', 'u', 0.02, 1, 0.01], ['beamGlow', 'Glow radius', 'u', 0.05, 3, 0.01],
@@ -2156,9 +3661,10 @@ function buildProj() {
   const h = document.createElement('h2'); h.textContent = w.name + (w.beam ? ' · beam' : w.riptide ? ' · charged projectile' : ' · projectile'); box.append(h);
   const gv = k => k === 'band0' ? w.band[0] : k === 'band1' ? w.band[1] : w[k];
   const sv = (k, v) => { if (k === 'band0') w.band[0] = v; else if (k === 'band1') w.band[1] = v; else w[k] = v; };
-  for (const [title, open, gs, rows, cond] of PS) {
+  for (const [title, open, gs, rows, cond, tip] of PS) {
     if ((gs === 'p' && w.beam) || (gs === 'b' && !w.beam) || (gs === 'a' && !w.riptide) || (cond && !cond(w))) continue;
     const d = document.createElement('details'); d.open = false; d.innerHTML = '<summary>' + title + '</summary>';
+    if (tip) { const tp = document.createElement('p'); tp.className = 'tip'; tp.textContent = tip; d.append(tp); }
     for (const r of rows) {
       const sc = r.length > 6 ? r[6] : '';
       if ((sc === 'p' && w.beam) || (sc === 'b' && !w.beam)) continue;
@@ -2174,7 +3680,7 @@ function buildProj() {
   box.append(rb);
 }
 for (const k of WKEYS) projSel.add(new Option(WEAPONS[k].name + (WEAPONS[k].beam ? ' (beam)' : WEAPONS[k].riptide ? ' (charged)' : ''), k));
-projSel.value = 'R'; buildProj();
+projSel.value = (PROJ_SEL_START in WEAPONS) ? PROJ_SEL_START : 'R'; buildProj();
 projSel.addEventListener('change', () => { buildProj(); projSel.blur(); });
 { const box = $('smokeLitCfg');
   const chk = (label, key) => { const l = document.createElement('label'); l.className = 'opt'; l.innerHTML = '<input type="checkbox"> ' + label; const i = l.querySelector('input'); i.checked = SMOKE_LIT[key]; i.addEventListener('change', () => { SMOKE_LIT[key] = i.checked; i.blur(); }); box.append(l); };
@@ -2500,19 +4006,21 @@ function stepAstSmokers(dt) {            // exit smoke that follows the rock it 
     if (e.ice) {                                                // vapor emitter: dense, thin streams in both directions along the shot line
       e.acc += ICE_FX.rate * (1 - 0.6 * sstep(0.75, 1, e.age / e.dur)) * dt;
       _amn.copy(e.ln).applyQuaternion(a.q); _amp.copy(e.lp).applyQuaternion(a.q).add(_amc.set(e.f.x + a.hx + a.ox, a.hy + a.oy, e.f.z + a.hz + a.oz));
+      const k = Kat(_amp, e.wp);
       while (e.acc >= 1) {
         e.acc -= 1; const F = ICE_FX, sg = Math.random() < 0.5 ? 1 : -1, sp0 = Math.min(F.speedMin, F.speedMax), sp1 = Math.max(F.speedMin, F.speedMax), l0 = Math.min(F.lifeMin, F.lifeMax), l1 = Math.max(F.lifeMin, F.lifeMax);
-        const v = rndVec().multiplyScalar(F.spread * e.k).addScaledVector(_amn, sg * e.k * (sp0 + Math.random() * (sp1 - sp0)));
-        spawn(_amp.clone().addScaledVector(rndVec(), 0.05 * e.k), v, F.size0 * e.k, F.size1 * e.k * (0.8 + 0.4 * Math.random()), Math.max(0.1, l0 + Math.random() * (l1 - l0)), '#e6f8ff', false, F.opacity, F.drag, F.lift * e.k, '#bfe6f5');
+        const v = rndVec().multiplyScalar(F.spread * k).addScaledVector(_amn, sg * k * (sp0 + Math.random() * (sp1 - sp0)));
+        spawn(_amp.clone().addScaledVector(rndVec(), 0.05 * k), v, F.size0 * k, F.size1 * k * (0.8 + 0.4 * Math.random()), Math.max(0.1, l0 + Math.random() * (l1 - l0)), '#e6f8ff', false, F.opacity, F.drag, F.lift * k, '#bfe6f5');
       }
       continue;
     }
     e.acc += e.rate * (1 - e.age / e.dur) * dt;
     _amn.copy(e.ln).applyQuaternion(a.q); _amp.copy(e.lp).applyQuaternion(a.q).add(_amc.set(e.f.x + a.hx + a.ox, a.hy + a.oy, e.f.z + a.hz + a.oz));
+    const k = Kat(_amp, e.wp), size = e.wp.exitSmokeSize * k;
     while (e.acc >= 1) {
       e.acc -= 1;
-      const v = rndVec().multiplyScalar(0.35 * e.k); if (v.dot(_amn) < 0) v.addScaledVector(_amn, -2 * v.dot(_amn)); v.addScaledVector(_amn, e.k * (0.55 + Math.random() * 0.9));
-      spawn(_amp.clone().addScaledVector(_amn, 0.05).addScaledVector(rndVec(), 0.1 * e.k), v, e.size * 0.4, e.size * 1.9 * (0.74 + 0.53 * Math.random()), e.life * (0.7 + 0.3 * Math.random()), '#9aa0a8', false, e.op, e.drag, e.lift * e.k);
+      const v = rndVec().multiplyScalar(0.35 * k); if (v.dot(_amn) < 0) v.addScaledVector(_amn, -2 * v.dot(_amn)); v.addScaledVector(_amn, k * (0.55 + Math.random() * 0.9));
+      spawn(_amp.clone().addScaledVector(_amn, 0.05).addScaledVector(rndVec(), 0.1 * k), v, size * 0.4, size * 1.9 * (0.74 + 0.53 * Math.random()), e.life * (0.7 + 0.3 * Math.random()), '#9aa0a8', false, e.op, e.drag, e.lift * k);
     }
   }
 }
@@ -2537,13 +4045,15 @@ function stepAstHeat(f, dt) {
   }
 }
 function astImpact(f, a, p, wp, r, enter, leave) {
-  const k = K(), dir = p.dir, tIn = Math.max(0, r.tIn);
+  const dir = p.dir, tIn = Math.max(0, r.tIn);
   const E = p.start.clone().addScaledVector(dir, tIn), X = p.start.clone().addScaledVector(dir, r.tOut);
+  const kE = Kat(E, wp), kX = Kat(X, wp);
   if (a.ice) {                               // ice: no contact fx, no scorch, no heating, the shot flies on. Two vapor emitters (entry and exit point) blow thin dense streams both ways along the shot line
     const ld = dir.clone().applyQuaternion(a.qi);
     for (const [on, pt] of [[enter, E], [leave, X]]) if (on) {
+      const k = pt === E ? kE : kX;
       const lp = new V3(pt.x - f.x - a.hx - a.ox, pt.y - a.hy - a.oy, pt.z - f.z - a.hz - a.oz).applyQuaternion(a.qi);
-      astSmokers.push({ ice: true, f, a, lp, ln: ld.clone(), age: 0, acc: 0, k, dur: Math.min(ICE_FX.durMin, ICE_FX.durMax) + Math.random() * Math.abs(ICE_FX.durMax - ICE_FX.durMin) });
+      astSmokers.push({ ice: true, f, a, lp, ln: ld.clone(), age: 0, acc: 0, wp, dur: Math.min(ICE_FX.durMin, ICE_FX.durMax) + Math.random() * Math.abs(ICE_FX.durMax - ICE_FX.durMin) });
       const nrm = AXV[on === enter && pt === E ? r.axIn : r.axOut].clone().multiplyScalar(pt === E ? r.sIn : r.sOut).applyQuaternion(a.q);
       const F = ICE_FX, sp0 = Math.min(F.shSpeedMin, F.shSpeedMax), sp1 = Math.max(F.shSpeedMin, F.shSpeedMax);
       for (let j = 0; j < F.shCount; j++) {           // white ice shards flying out in all directions, fading over their life time
@@ -2556,22 +4066,22 @@ function astImpact(f, a, p, wp, r, enter, leave) {
   if (a.t === 'S' || a.t === 'M') {          // small and medium rocks: one yellow flash + surface heating + halo; a medium rock also takes the weapon's hull impact below
     if (enter) {
       const P = wp.ast.S, m = a.t === 'M' ? 2 : 1, n = AXV[r.axIn].clone().multiplyScalar(r.sIn).applyQuaternion(a.q);      // m: medium size class factor vs small (1 / 0.5)
-      spawn(E.clone().addScaledVector(n, 0.08 * k), new V3(), P.flashSize * m * k, P.flashSize * m * k * 3.4, 0.2, AST_HEAT.flash, true, 1, 0, 0);      // the single yellow flash
-      if (P.flashLight > 0) flashAt(E.clone().addScaledVector(n, 0.7 * k), P.flashLight * m, k, AST_HEAT.flash);
-      if (a.t === 'S') contactLightFx(E, n, wp, k);      // a small rock has no hull impact below, so it gets the contact light flash here (medium and up get it from hullContactFx)
+      spawn(E.clone().addScaledVector(n, 0.08 * kE), new V3(), P.flashSize * m * kE, P.flashSize * m * kE * 3.4, 0.2, AST_HEAT.flash, true, 1, 0, 0);      // the single yellow flash
+      if (P.flashLight > 0) flashAt(E.clone().addScaledVector(n, 0.7 * kE), P.flashLight * m, kE, AST_HEAT.flash);
+      if (a.t === 'S') contactLightFx(E, n, wp, kE);      // a small rock has no hull impact below, so it gets the contact light flash here (medium and up get it from hullContactFx)
       heatAst(f, a, P);
     }
     if (a.t === 'S') return;
   }
   if (enter) {
     const n = AXV[r.axIn].clone().multiplyScalar(r.sIn).applyQuaternion(a.q);
-    hullContactFx(E, n, wp, k); addAstMark(f, a, E, r.axIn, r.sIn, wp, k);
+    hullContactFx(E, n, wp, kE); addAstMark(f, a, E, r.axIn, r.sIn, wp, kE);
   }
   if (leave) {
     const n = AXV[r.axOut].clone().multiplyScalar(r.sOut).applyQuaternion(a.q);
-    hullExitFx(X, n, dir, wp, k, astFaceCap(a, r.axOut, wp.heatSize * k));
-    const d = addAstMark(f, a, X, r.axOut, r.sOut, wp, k);
-    astSmokers.push({ f, a, lp: d.lp, ln: d.ln, age: 0, acc: 0, k, size: wp.exitSmokeSize * k, rate: wp.exitRate, dur: wp.exitDur, life: wp.exitLife, op: wp.exitOpacity, drag: wp.exitDrag, lift: wp.exitLift });
+    hullExitFx(X, n, dir, wp, kX, astFaceCap(a, r.axOut, wp.heatSize * kX));
+    const d = addAstMark(f, a, X, r.axOut, r.sOut, wp, kX);
+    astSmokers.push({ f, a, lp: d.lp, ln: d.ln, age: 0, acc: 0, wp, rate: wp.exitRate, dur: wp.exitDur, life: wp.exitLife, op: wp.exitOpacity, drag: wp.exitDrag, lift: wp.exitLift });
   }
 }
 
@@ -2677,10 +4187,10 @@ const GAS_FX = { glow: 1, glowRadius: 10, smokeDim: 1, shield: 1, engine: 1, eng
 const _gasL = new THREE.Color();
 const _gasE = new V3();
 function gasLights() {                       // light sources, 8 numbers each: x y z r g b radius kind (0 = point glow, 1 = shell: shield sphere, radius = sphere radius). Colour already holds the strength
-  const L = [], k = K();
+  const L = [];
   if (GAS_FX.glow > 0) for (const p of projectiles) {                // flying shots: head and tail
     if (p.dead || p.t <= 0) continue;
-    _gasL.set(p.wp.halo).multiplyScalar(GAS_FX.glow); const rad = Math.max(GAS_FX.glowRadius, GAS_FX.glowRadius * k), len = 10 * k;
+    const k = Kat(p.kPt, p.wp); _gasL.set(p.wp.halo).multiplyScalar(GAS_FX.glow); const rad = Math.max(GAS_FX.glowRadius, GAS_FX.glowRadius * k), len = 10 * k;
     for (let j = 0; j < 3; j++) L.push(p.pos.x - p.dir.x * len * j / 2, p.pos.y - p.dir.y * len * j / 2, p.pos.z - p.dir.z * len * j / 2, _gasL.r, _gasL.g, _gasL.b, rad * (1 - 0.2 * j), 0);
   }
   for (const sh of ships) {
@@ -3016,7 +4526,7 @@ function updateLens() {                                // every live sphere of e
   }
   for (const l of rtLenses) {                          // Riptide heat waves: radius follows the growth-acceleration setting, transparency rises until it is gone at max radius
     if (slot >= LENS_MAX) break;
-    const w = l.wp, kk = Math.min(1, l.t / Math.max(0.1, w.rtLensLife)), R = Math.max(1e-3, w.rtLensRadius * K() * (0.04 + 0.96 * rtGrow(kk, w.rtLensAccel)));
+    const w = l.wp, kk = Math.min(1, l.t / Math.max(0.1, w.rtLensLife)), R = Math.max(1e-3, w.rtLensRadius * Kat(l.center, w) * (0.04 + 0.96 * rtGrow(kk, w.rtLensAccel)));
     if (lensSlot(slot++, l.center, R, kk, w.rtLensStrength, w.rtLensFade)) any = true;
   }
   if (u) { u.uAspect.value = camera.aspect; u.uCount.value = slot; lensPass.enabled = any; }
@@ -3230,15 +4740,14 @@ function stepPieces(dt) {
 }
 // one running disintegration: emits pieces, dust and sparks at the sweep front
 const disList = [];
-function startDis(o) {      // o: { U, T, R, C, sample(da) -> world point, col, nPieces, nDust, pieceSize, dustCol, baseHalo, haloSize, delay }
+function startDis(o) {      // o: { U, T, R, C, at (object centre, for κ), sample(da) -> world point, col, nPieces, nDust, pieceSize, dustCol, baseHalo, haloSize, delay }
   o.t = -(o.delay || 0); o.hDone = 0; o.nHalo = Math.floor((o.baseHalo || 0) * clamp(DC.rxDzGlowShare / 0.18, 0, 4) * (DC.rxDzGlow > 0 ? 1 : 0) + Math.random()); disList.push(o);
 }
 const _dsv = new V3(), _dsd = new V3(), _hcol = new THREE.Color(), _bcol = new THREE.Color();
 function stepDis(dt) {
-  const k0 = K();
   for (let i = disList.length - 1; i >= 0; i--) {
     const o = disList[i]; o.t += dt; if (o.t < 0) continue;                 // a delayed one still waits
-    const u = Math.min(1, o.t / o.T); o.U.uDis.value = u;
+    const u = Math.min(1, o.t / o.T), k0 = Kat(o.at); o.U.uDis.value = u;
     o.U.uDisEdge.value = DC.rxDzEdge; o.U.uDisCol.value.set(DC.rxColor).lerp(RXW, 0.35); o.U.uDisTime.value = o.t; o.U.uDisGlow.value = DC.rxDzGlow; o.U.uDisShare.value = DC.rxDzGlowShare;
     _hcol.set(DC.rxColor).lerp(RXW, 0.3); _bcol.set(DC.rxColor);
     const cum = sstep(0, 1, u);                                        // share of the pieces / dust / sparks emitted so far
@@ -3282,7 +4791,7 @@ function vanishAst(f, a, C, opt) {
   const m = new THREE.Mesh(geo, mat); m.position.set(a.hx + a.ox, a.hy + a.oy, a.hz + a.oz); m.quaternion.copy(a.q); m.scale.copy(a.dims); m.renderOrder = 2; f.group.add(m);
   const R = a.rb, T = Math.max(0.1, DC.rxDzFade), G = { f, m, mat, v: new V3(a.vx, a.vy, a.vz) }; astGhosts.push(G);
   const dims = a.dims, q = a.q, fx = f.x, fz = f.z, base = ic.clone().multiplyScalar(0.8);
-  startDis({ U, T, R, C: C.clone(), col: base, dustCol: '#8b7e71', pieceSize: Math.max(dims.x, dims.y, dims.z) * 0.09, nPieces: sr(Math.min(16, 800 / nAll) * DC.rxDzPieces), nDust: sr(Math.min(40, 2500 / nAll) * DC.rxDzDust), baseHalo: Math.min(8, 300 / nAll), haloSize: Math.max(dims.x, dims.y, dims.z) * 0.55, delay: opt.delay || 0, pDone: 0, dDone: 0, sDone: 0,
+  startDis({ U, T, R, C: C.clone(), at: new V3(fx + a.hx + a.ox, a.hy + a.oy, fz + a.hz + a.oz), col: base, dustCol: '#8b7e71', pieceSize: Math.max(dims.x, dims.y, dims.z) * 0.09, nPieces: sr(Math.min(16, 800 / nAll) * DC.rxDzPieces), nDust: sr(Math.min(40, 2500 / nAll) * DC.rxDzDust), baseHalo: Math.min(8, 300 / nAll), haloSize: Math.max(dims.x, dims.y, dims.z) * 0.55, delay: opt.delay || 0, pDone: 0, dDone: 0, sDone: 0,
     sample: da => {                                         // a point inside the rock whose position along the sweep axis is about da
       let pt = null;
       for (let t = 0; t < 10; t++) {
@@ -3335,7 +4844,7 @@ function vanishShip(o, C) {
   for (const [m, dbl] of [[o.hullMat, true], [o.thrMat, true], [o.plateMat, false], [o.edgeMat, false]]) patchDissolve(m, U, dbl);
   const col = o.hullMat.color.clone().multiplyScalar(0.8), vol = parts.reduce((t, b) => t + b.h.x * b.h.y * b.h.z, 0);
   o.vanish = { U, hole: false };
-  startDis({ U, T: Math.max(0.1, DC.rxDzFade), R: o.Rb, C: C.clone(), col, dustCol: '#8d949c', pieceSize: o.Rb * 0.05, nPieces: Math.round(170 * DC.rxDzPieces), nDust: Math.round(240 * DC.rxDzDust), baseHalo: 36, haloSize: o.Rb * 0.22, pDone: 0, dDone: 0, sDone: 0,
+  startDis({ U, T: Math.max(0.1, DC.rxDzFade), R: o.Rb, C: C.clone(), at: shipCenter(o, new V3()), col, dustCol: '#8d949c', pieceSize: o.Rb * 0.05, nPieces: Math.round(170 * DC.rxDzPieces), nDust: Math.round(240 * DC.rxDzDust), baseHalo: 36, haloSize: o.Rb * 0.22, pDone: 0, dDone: 0, sDone: 0,
     sample: da => {
       let pt = null;
       for (let t = 0; t < 14; t++) {
@@ -3385,7 +4894,7 @@ function destroyShip(s) {
   s.group.visible = false; s.card.classList.add('dead'); syncBtns(s);
   const C0 = shipCenter(s, new V3());
   dangerZoneBlast(s, C0, 'explosion');
-  igniteBlast(s, C0, Math.max(DC.destSize * s.Rb, 2.4 * K()));      // the 2.4 κ floor keeps the blast readable from far away
+  igniteBlast(s, C0, Math.max(DC.destSize * s.Rb, 2.4 * Kat(C0)));      // the 2.4 κ floor keeps the blast readable from far away
 }
 function restoreShip(s) {             // put the ship back and switch every effect of its blast off
   endBlastsOf(s); clearWreck(s); clearFlyers(s); repairShip(s);
@@ -3487,7 +4996,7 @@ function rxVanish(s) {                 // the hull is gone: the ship counts as d
 function stepBloom(s, dt) {
   const R = s.rx; if (!R || R.done) return;
   R.t += dt;
-  const su = s.Rb / REF_SHIP, k0 = K();
+  const su = s.Rb / REF_SHIP, k0 = Kat(shipCenter(s, new V3()));
   R.k = Math.min(1, R.t / DC.rxBloomTime);
   const L = R.lvl = DC.rxStart + (1 - DC.rxStart) * Math.pow(R.k, 1.5);             // intensity 0..1: starts faint and keeps climbing
   const C = R.c = clamp((R.t - DC.rxBloomTime) / DC.rxConsumeTime, 0, 1);           // consumption 0..1: begins once the bloom is at full intensity
@@ -3522,7 +5031,7 @@ function stepBloom(s, dt) {
   const U = R.ball.mat.uniforms;
   if (R.t >= tE) {                                                                       // reactor explosion
     const maxR = Math.max(DC.rxBlastRadius * su, ballR * 1.5);
-    if (!R.ex) { R.ex = { t: 0, r0: ballR }; dangerZoneBlast(s, bp.clone(), 'bloom'); igniteBlast(s, bp.clone(), Math.max(DC.destSize * s.Rb, 2.4 * k0), maxR); }
+    if (!R.ex) { R.ex = { t: 0, r0: ballR }; dangerZoneBlast(s, bp.clone(), 'bloom'); igniteBlast(s, bp.clone(), Math.max(DC.destSize * s.Rb, 2.4 * Kat(bp)), maxR); }
     const ex = R.ex; ex.t += dt;
     const u = Math.min(1, ex.t / DC.rxBlastTime), eo = 1 - Math.pow(1 - u, 3);
     ballR = ex.r0 + (maxR - ex.r0) * (eo * eo * (3 - 2 * eo));                          // only ever grows: no implosion
@@ -4024,7 +5533,7 @@ function acExplode(s, p) {             // one burst point explodes: randomized s
   p.exploded = true; p.smokeT = 0; acDropGlow(s, p);
   if (p.decal) { p.decal.hold = false; p.decal = null; }
   if (AC.acRays) addHole(s, p.pL, p.nL, p.eL, 'Out');                       // big damage rays (the exit-hole kind) along the burst direction
-  const k = K(), pW = toWorld(s, p.pL), eW = rotN(s, p.eL);
+  const pW = toWorld(s, p.pL), k = Kat(pW), eW = rotN(s, p.eL);
   const R1 = Math.max(AC.acLensRadius * s.Rb, 1.2 * k) * acRr(AC.acLensRandRadius), time = Math.max(0.05, AC.acLensTime * acRr(AC.acLensRandTime)), R0 = 0.12 * R1 * acRr(AC.acLensRandStart);
   acLenses.push({ center: pW.clone().addScaledVector(eW, AC.acLensOffset * R1), t: -Math.random() * AC.acLensDelay, time, R0, R1, str: AC.acLensStrength });   // t < 0: waiting for its random start
   launchParticles('ln', ACX, pW, eW, k, ACX.exLife); launchParticles('l2', ACX, pW, eW, k, ACX.exLife);
@@ -4050,12 +5559,12 @@ const _acc = new THREE.Color();
 function stepAcc(s, dt) {
   const A = s.ac; if (!A || s.destroyed) return;
   A.t += dt;
-  const t = A.t, k = K(), g = Math.max(s.scl, 0.6 * k), t1 = A.t1, t2 = t1 + AC.acVaporTime;
+  const t = A.t, t1 = A.t1, t2 = t1 + AC.acVaporTime;
   if (A.phase < 1 && t >= t1) { A.phase = 1; if (A.dbg) { s.group.remove(A.dbg); A.dbg.geometry.dispose(); A.dbg.material.dispose(); A.dbg = null; } }
   for (const p of A.pts) {
-    if (!p.fired && t >= p.tb) acIgnite(s, p, k);                                                                                          // flash + heat spot + emitter, head to rear
+    if (!p.fired && t >= p.tb) acIgnite(s, p, Kat(toWorld(s, p.pL)));                                                                     // flash + heat spot + emitter, head to rear
     if (!p.fired) continue;
-    const pW = toWorld(s, p.pL), eW = rotN(s, p.eL);
+    const pW = toWorld(s, p.pL), eW = rotN(s, p.eL), g = Math.max(s.scl, 0.6 * Kat(pW));
     if (p.exploded) {                                                                                                                      // phase 4: the standard vapor stream keeps going for acSmokeTime
       if (p.smokeT < AC.acSmokeTime) {
         p.smokeT += dt; p.sacc += AC.acVapRate * AC.acRamp * dt;
@@ -4233,7 +5742,7 @@ $('uiTrOut').addEventListener('input', e => { const v = parseFloat(e.target.valu
 // κ settings panel (built from KCFG so the rows stay in sync with the defaults)
 {
   const box = $('kCfg'), ctl = {};
-  const sync = () => { for (const k in ctl) { const c = ctl[k]; if (c.chk) c.chk.checked = KCFG[k]; else { c.rng.value = KCFG[k]; c.num.value = +(+KCFG[k]).toFixed(3); } } for (const k of ['fixed']) ctl[k].wrap.hidden = KCFG.auto; for (const k of ['ref', 'power', 'min', 'max']) ctl[k].wrap.hidden = !KCFG.auto; };
+  const sync = () => { for (const k in ctl) { const c = ctl[k]; if (c.chk) c.chk.checked = KCFG[k]; else { c.rng.value = KCFG[k]; c.num.value = +(+KCFG[k]).toFixed(3); } } for (const k of ['fixed']) ctl[k].wrap.hidden = KCFG.auto; for (const k of ['refDist', 'fovComp', 'power', 'min', 'max']) ctl[k].wrap.hidden = !KCFG.auto; };
   const mk = (k, label, min, max, step) => {
     const wrap = document.createElement('div'), lb = document.createElement('label'), row = document.createElement('div'), rng = document.createElement('input'), num = document.createElement('input');
     lb.className = 'lbl'; lb.textContent = label; row.className = 'row'; row.style.gridTemplateColumns = '0 1fr 62px';
@@ -4243,14 +5752,17 @@ $('uiTrOut').addEventListener('input', e => { const v = parseFloat(e.target.valu
     row.append(document.createElement('span'), rng, num); wrap.append(lb, row); box.append(wrap); ctl[k] = { rng, num, wrap };
   };
   const am = document.createElement('label'); am.className = 'opt'; const ac = document.createElement('input'); ac.type = 'checkbox';
-  am.append(ac, ' Automatic (scale with zoom)'); box.append(am); ctl.auto = { chk: ac };
+  am.append(ac, ' Automatic (scale with distance)'); box.append(am); ctl.auto = { chk: ac };
   ac.addEventListener('change', () => { KCFG.auto = ac.checked; sync(); ac.blur(); });
   mk('fixed', 'Fixed κ', 0.1, 30, 0.05);
-  mk('ref', 'Reference view width (u): κ = 1 at this width', 10, 400, 1);
+  mk('refDist', 'Reference distance (u): κ = 1 at this distance', 5, 300, 0.01);
+  const fm = document.createElement('label'); fm.className = 'opt'; const fc = document.createElement('input'); fc.type = 'checkbox';
+  fm.append(fc, ' Compensate for FOV'); box.append(fm); ctl.fovComp = { chk: fc, wrap: fm };
+  fc.addEventListener('change', () => { KCFG.fovComp = fc.checked; fc.blur(); });
   mk('power', 'Scaling exponent (1 = linear, lower = gentler growth)', 0.2, 1.5, 0.05);
   mk('min', 'Minimum κ', 0.1, 5, 0.05);
   mk('max', 'Maximum κ', 1, 50, 0.5);
-  mk('smooth', 'Smoothing time (s)', 0, 3, 0.05);
+  mk('smooth', 'HUD smoothing time (s)', 0, 3, 0.05);
   $('kReset').addEventListener('click', e => { Object.assign(KCFG, KDEF); sync(); e.target.blur(); });
   sync();
 }
@@ -4381,7 +5893,7 @@ function tick(now) {
   infoT -= raw; if (infoT <= 0) { infoT = 0.25; for (const s of ships) if (s.statEl) { const tx = (s.damaged ? '⚠ DAMAGED · ' : '') + (s.destroyed ? 'destroyed' : s.status || 'idle'); if (s.statEl.textContent !== tx) s.statEl.textContent = tx; } }
   if (floorOn) { border.visible = true; border.material.opacity = 1; }
   else { const p = ((now - pulseStart) / 1000) % 30, op = p < 3 ? p / 3 : p < 6 ? 1 - (p - 3) / 3 : 0; border.visible = op > 0.001; border.material.opacity = op; }
-  hudEl.textContent = 'camera  x ' + camera.position.x.toFixed(0) + '  y ' + camera.position.y.toFixed(0) + '  z ' + camera.position.z.toFixed(0) + '  ·  ' + mode() + (tactical ? ' dist ' + Math.round(tac.dist) : '') + '  ·  κ ' + kappaS.toFixed(2) + '  W ' + Math.round(WfS);
+  hudEl.textContent = 'camera  x ' + camera.position.x.toFixed(0) + '  y ' + camera.position.y.toFixed(0) + '  z ' + camera.position.z.toFixed(0) + '  ·  ' + mode() + (tactical ? ' dist ' + Math.round(tac.dist) : '') + '  ·  κ ' + kappaS.toFixed(2) + '  d ' + Math.round(kappaD);
   const hh = renderer.getDrawingBufferSize(_v2).y * 0.5;
   const lensOn = updateLens();                                                   // distortion spheres: the lens pass only runs while one is alive
   if (bloomPass) { bloomPass.enabled = bloom.on; }
