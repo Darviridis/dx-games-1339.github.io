@@ -177,6 +177,7 @@
   <label class="opt"><input type="checkbox" id="bloomChk"> Bloom</label>
   <label class="opt"><input type="checkbox" id="floorChk" checked> Floor and grid</label>
   <label class="opt"><input type="checkbox" id="distLbl" checked> Distance labels</label>
+  <label class="opt"><input type="checkbox" id="dzChk"> Highlight craft danger zones</label>
   <div class="box" id="kBox">
     <h2>Effect scale (κ)</h2>
     <p class="tip">Enlarges halos, projectile cores, ribbons and impact effects as the camera zooms out. The HUD shows the current κ.</p>
@@ -204,6 +205,7 @@
         <button type="button" class="go" id="astSpawn">Spawn new field (at screen centre)</button>
         <button type="button" class="go" id="astApply">Apply settings to selected field</button>
         <button type="button" class="go" id="astReroll">Re-roll selected field (new random layout)</button>
+        <button type="button" class="go" id="astDisint">Disintegrate all asteroids in selected field</button>
       </div>
       <div class="box"><h2>Ships and asteroids</h2><p class="tip">A ship that touches an asteroid shoves it away; after a delay a rubber band pulls it back home.</p><div id="astPush"></div></div>
       <div id="astList"></div>
@@ -1920,8 +1922,7 @@ const DSPEC = [
     ['destMoveSizeRand', 'Size randomness (largest / smallest)', '×', 1, 10, 0.1, 7],
     ['destMoveTrail', 'Trail decay time', 's', 1, 30, 0.5, 3],
     ['destMoveTrailWidth', 'Trail width (lab units, scaled to the ship)', 'u', 0.02, 1, 0.01, 0.64]]],
-  ['Danger zones (explosion)', [
-    ['dzShow', 'Show the two danger zone rings on every craft', 'check', false],
+  ['Danger zones (radii: shared by Explode and Reactor Bloom; show them with Camera > Highlight craft danger zones)', [
     ['dzSmallMul', 'Small zone radius (× ship radius)', '×', 1, 10, 0.1, 3],
     ['dzLargeMul', 'Large zone radius (× ship radius)', '×', 2, 40, 0.5, 12]]],
   ['Small zone: damage', [
@@ -1992,7 +1993,16 @@ const RSPEC = [
     ['rxLensTime', 'Shock wave sphere time to reach its max radius', 's', 0.3, 6, 0.05, 2.2],
     ['rxRingRadius', 'Outer ring final radius (× max bloom sphere radius; takes the bloom colour)', '×', 0.5, 4, 0.05, 3.1],
     ['rxBlastTime', 'Expansion duration (the ball swells out to its full radius)', 's', 0.3, 15, 0.1, 8],
-    ['rxFadeTime', 'Fade-out time (the expanded ball turns gradually transparent)', 's', 0.5, 30, 0.5, 12]]]
+    ['rxFadeTime', 'Fade-out time (the expanded ball turns gradually transparent)', 's', 0.5, 30, 0.5, 12]]],
+  ['Danger zones (small zone: disintegration)', [
+    ['rxDzFade', 'Disintegration time (asteroids and crafts in the small zone; then they are removed for good)', 's', 0.5, 60, 0.5, 5],
+    ['rxDzEdge', 'Glow of the disintegration front (takes the bloom colour)', '', 0, 6, 0.1, 2.2],
+    ['rxDzCells', 'Piece size: how many pieces the object breaks into along its length', '', 2, 24, 1, 8],
+    ['rxDzPieces', 'Flying pieces amount (×)', '×', 0, 4, 0.1, 1],
+    ['rxDzDust', 'Dust amount (×)', '×', 0, 4, 0.1, 1],
+    ['rxDzSpeed', 'Pieces and dust drift speed (× object radius per second)', '×/s', 0.02, 3, 0.02, 0.35],
+    ['rxDzGlow', 'Blue glow of the random glowing pieces (emission + halo strength)', '', 0, 10, 0.1, 3.5],
+    ['rxDzGlowShare', 'Share of the pieces that glow (parts still attached and flying pieces)', '', 0, 1, 0.01, 0.18]]]
 ];
 {                                      // same row layout as the destruction panel (slider + number box)
   const box = $('rxCfg');
@@ -2015,7 +2025,7 @@ const RSPEC = [
     }
     box.append(d);
   }
-  { const d = document.createElement('details'); d.innerHTML = '<summary>Danger zones (placeholder)</summary><p class="tip">Placeholder: the reactor bloom explosion already calls the danger zone hook (dangerZoneBlast with kind bloom) but it has no effects on asteroids or other crafts yet. The zones themselves (radii, rings) are set under Explode > Danger zones.</p>'; box.append(d); }
+  { const d = document.createElement('details'); d.innerHTML = '<summary>Danger zones (big zone)</summary><p class="tip">Small zone: every asteroid and every other craft inside it disintegrates (a glowing front sweeps through it, it breaks into pieces that drift away and into dust) and is then removed from the map for good (settings above). Big zone: asteroids are pushed away exactly like the Destruction explosion, but without heating. The impulse values and the zone radii are set under Explode > Danger zones; Camera > Highlight craft danger zones draws the zones.</p>'; box.append(d); }
   const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'go'; rb.textContent = 'Reset reactor bloom settings';
   rb.addEventListener('click', () => { for (const k in rxInputs) { const i = rxInputs[k]; if (i.isB) i.inp.checked = i.def; else i.inp.value = i.def; DC[k] = i.isB || i.isC ? i.def : +i.def; i.show(); } rb.blur(); });
   box.append(rb);
@@ -2237,7 +2247,7 @@ function applyRockLook() {
 }
 
 function fillField(f) {
-  clearAstMarks(f);
+  clearAstMarks(f); clearGhosts(f);
   for (const t in f.meshes) { f.group.remove(f.meshes[t]); f.meshes[t].geometry.dispose(); f.meshes[t].dispose(); }
   for (const a of f.ast) killHalo(f, a);
   f.meshes = {}; f.ast = []; f.moving.clear(); f.hot.clear(); f.dispMax = 0; f.maxRb = 1;
@@ -2298,7 +2308,7 @@ function applyField(f, seedText) {
 function removeField(f) {
   if (selField === f) selField = null;
   for (const a of f.ast) killHalo(f, a);
-  clearAstMarks(f);
+  clearAstMarks(f); clearGhosts(f);
   for (const t in f.meshes) { f.meshes[t].geometry.dispose(); f.meshes[t].dispose(); }
   scene.remove(f.group); f.ring.material.dispose(); f.label.material.map.dispose(); f.label.material.dispose(); fields.splice(fields.indexOf(f), 1); f.card.remove();
 }
@@ -2616,6 +2626,7 @@ function astRow(parent, label, unit, min, max, step, get, set) {
   astRow(pb, 'Return pull (rubber band; higher = faster)', '1/s', 0.02, 3, 0.01, () => PUSH.rate, v => { PUSH.rate = Math.max(0.001, v); });
 }
 $('astSpawn').addEventListener('click', e => { const c = viewCentre(); spawnField(clamp(c.x, 0, MAP_W), clamp(c.z, 0, MAP_H)); toast('Spawned an asteroid field'); e.target.blur(); });
+$('astDisint').addEventListener('click', e => { if (selField) disintegrateField(selField); else toast('Select an asteroid field first'); e.target.blur(); });
 $('astApply').addEventListener('click', e => { if (selField) applyField(selField, AST_CFG.seed); else toast('Select an asteroid field first'); e.target.blur(); });
 $('astReroll').addEventListener('click', e => { if (selField) { AST_CFG.seed = ''; applyField(selField, ''); AST_CFG.seed = selField.seedUsed; astSyncs.forEach(fn => fn()); } else toast('Select an asteroid field first'); e.target.blur(); });
 
@@ -3100,7 +3111,8 @@ function stepBlasts(dt) {
 // Every craft has two spheres around its centre: a small one (DC.dzSmallMul × ship radius, default 3) and a large one (DC.dzLargeMul ×, default 12). When a craft is destroyed by
 // an explosion, everything touching the small sphere is damaged (asteroids of every size heat up, other crafts take random penetration rays like the Damaged state) and every
 // asteroid touching the large sphere gets an impulse away from the blast centre that lasts DC.dzPushTime seconds, after which the normal rubber band pulls it home.
-// Reactor bloom: placeholder for now (dangerZoneBloomPlaceholder), no effect yet.
+// Reactor bloom: the small sphere makes every asteroid and every other craft inside it disintegrate (pieces + dust) over DC.rxDzFade seconds and then vanish for good; the large sphere gives the
+// asteroids the same impulse as the explosion, without heat.
 const dzSmall = s => DC.dzSmallMul * s.Rb, dzLarge = s => DC.dzLargeMul * s.Rb;
 function dangerZoneRays(o, C) {         // random penetration rays from the blast centre through another craft: entry + exit hole, contact / exit fx, glowing holes, smoke; the craft is damaged
   const wp = WEAPONS.H || WEAPONS[WKEYS.find(k => !WEAPONS[k].beam)];
@@ -3118,35 +3130,249 @@ function dangerZoneRays(o, C) {         // random penetration rays from the blas
   }
 }
 function dangerZoneBlast(src, C, kind) {
-  if (kind === 'bloom') { dangerZoneBloomPlaceholder(src, C); return; }
+  const bloom = kind === 'bloom';                                   // reactor bloom: small zone = everything vanishes, big zone = the same impulse but no heat
   const rs = dzSmall(src), rl = dzLarge(src), heat = { heatPeak: DC.dzHeatPeak, heatRise: DC.dzHeatRise, heatFade: DC.dzHeatFade, haloSize: 1, haloGlow: 1 };
+  const goneShips = [], goneAst = [];
   for (const o of ships) {                                          // small zone: other crafts
     if (o === src || o.destroyed || o.removed) continue;
-    if (shipCenter(o, new V3()).distanceTo(C) - o.Rb <= rs) dangerZoneRays(o, C);
+    if (shipCenter(o, new V3()).distanceTo(C) - o.Rb <= rs) { if (bloom) goneShips.push(o); else dangerZoneRays(o, C); }
   }
   for (const f of fields) for (const a of f.ast) {
     const cx = f.x + a.hx + a.ox, cy = a.hy + a.oy, cz = f.z + a.hz + a.oz, dx = cx - C.x, dy = cy - C.y, dz = cz - C.z, d = Math.hypot(dx, dy, dz);
     if (d - a.rb > rl) continue;                                    // outside the large zone (and so outside the small one)
-    if (d - a.rb <= rs) heatAst(f, a, heat);                        // small zone: heats up, whatever the size class
-    const u = clamp(d / rl, 0, 1), v0 = DC.dzPushSpeed * src.Rb * (1 - (1 - DC.dzPushEdge) * u), T = Math.max(0.1, DC.dzPushTime);   // large zone: impulse, strongest at the centre
+    if (d - a.rb <= rs) { if (bloom) { goneAst.push([f, a]); continue; } heatAst(f, a, heat); }   // small zone: bloom = fades away for good, explosion = heats up (whatever the size class)
+    const u = clamp(d / rl, 0, 1), v0 = DC.dzPushSpeed * src.Rb * (1 - (1 - DC.dzPushEdge) * u), T = Math.max(0.1, DC.dzPushTime);   // large zone: impulse, strongest at the centre (no heating, also for the bloom)
     if (v0 <= 0) continue;
     const dir = d > 1e-4 ? new V3(dx / d, dy / d, dz / d) : new V3(0, 1, 0);
     a.bvx = dir.x * v0; a.bvy = dir.y * v0; a.bvz = dir.z * v0; a.bT = T; a.bt = T;
     a.bcap = Math.hypot(a.ox, a.oy, a.oz) + v0 * T * 0.5 * 1.15;    // the speed fades out linearly, so the rock travels v0 * T / 2
     f.moving.add(a);
   }
+  for (const [f, a] of goneAst) vanishAst(f, a, C);
+  for (const o of goneShips) vanishShip(o, C);
 }
-function dangerZoneBloomPlaceholder(src, C) {      // PLACEHOLDER: the reactor bloom's effects on the danger zones are not designed yet (the explosion above is the template)
+
+// ---- reactor bloom, small zone: DISINTEGRATION. A glowing front sweeps through the object along a random axis; blocky cells of its surface drop out ahead of it (shader dissolve),
+// the missing cells turn into flying pieces (tumbling cubes that shrink away) and dust puffs, and when the sweep is done the object is removed from the map for good. ----
+const DIS_GLSL_HEAD = 'uniform float uDis, uDisMin, uDisMax, uDisFreq, uDisSeed, uDisEdge, uDisTime, uDisGlow, uDisShare; uniform vec3 uDisAxis, uDisCol; varying vec3 vDisP;\n'
+  + 'float disH(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\n';
+const DIS_GLSL_CUT = `#include <clipping_planes_fragment>
+float disG = 0.0;
+if (uDis > 0.0) {
+  float dn = 0.7 * disH(floor(vDisP * uDisFreq + uDisSeed)) + 0.3 * disH(floor(vDisP * uDisFreq * 3.0 + uDisSeed));      // coarse blocks + fine grit
+  float da = clamp((dot(vDisP, uDisAxis) - uDisMin) / max(uDisMax - uDisMin, 1e-4), 0.0, 1.0);                           // position along the sweep axis
+  float dv = da * 0.5 + dn * 0.5, dp = uDis * 1.3;
+  if (dv < dp - 0.18) discard;                                                                                           // already gone
+  disG = 1.0 - clamp((dv - (dp - 0.18)) / 0.18, 0.0, 1.0);                                                               // hot rim of what is about to go
+}`;
+function patchDissolve(mat, U, dbl) {      // adds the dissolve to a material that may already have its own shader patch (the highlight line)
+  const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey();
+  mat.onBeforeCompile = (sh, r) => {
+    if (prev) prev(sh, r);
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDisP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDisP = transformed;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + DIS_GLSL_HEAD).replace('#include <clipping_planes_fragment>', DIS_GLSL_CUT)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+float disGc = disH(floor(vDisP * uDisFreq + uDisSeed) + vec3(3.1, 7.7, 1.3));                                            // some random cells (pieces of the object) glow blue, pulsing
+float disGl = step(1.0 - uDisShare, disGc) * (0.6 + 0.4 * sin(uDisTime * 7.0 + disGc * 40.0)) * smoothstep(0.0, 0.2, uDis);
+totalEmissiveRadiance += uDisCol * (disG * uDisEdge + disGl * uDisGlow);`);
+  };
+  mat.customProgramCacheKey = () => key + '|dissolve';
+  if (dbl) mat.side = THREE.DoubleSide;      // the hollowed-out inside shows its back faces
+  mat.needsUpdate = true;
 }
-// optional rings (Impact > Explode > Danger zones): two flat circles per craft at the zone radii
+function makeDisU(axis, mn, mx, freq) {
+  return { uDis: { value: 0 }, uDisMin: { value: mn }, uDisMax: { value: mx }, uDisFreq: { value: freq }, uDisSeed: { value: Math.random() * 50 }, uDisEdge: { value: DC.rxDzEdge }, uDisTime: { value: 0 }, uDisGlow: { value: DC.rxDzGlow }, uDisShare: { value: DC.rxDzGlowShare },
+    uDisAxis: { value: axis.clone() }, uDisCol: { value: new THREE.Color(DC.rxColor).lerp(RXW, 0.35) } };
+}
+// flying pieces: one shared instanced cube mesh; every piece tumbles, drifts outward and shrinks to nothing (a puff of dust where it ends)
+const PCS = { cap: 2400, n: 0, gl: new Float32Array(2400), pos: new Float32Array(2400 * 3), vel: new Float32Array(2400 * 3), ang: new Float32Array(2400 * 3), spin: new Float32Array(2400 * 3), sz: new Float32Array(2400), age: new Float32Array(2400), life: new Float32Array(2400), col: new Float32Array(2400 * 3) };
+PCS.geo = new THREE.BoxGeometry(1, 1, 1); PCS.ga = new THREE.InstancedBufferAttribute(new Float32Array(PCS.cap), 1); PCS.ga.setUsage(THREE.DynamicDrawUsage); PCS.geo.setAttribute('aGlow', PCS.ga);
+PCS.glowC = { value: new THREE.Color() };
+PCS.mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0.15 });
+PCS.mat.onBeforeCompile = sh => {          // per-piece blue emission (aGlow), like the asteroid heat glow
+  sh.uniforms.uGlowC = PCS.glowC;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aGlow;\nvarying float vGl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGl = aGlow;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uGlowC;\nvarying float vGl;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uGlowC * vGl;');
+};
+PCS.mesh = new THREE.InstancedMesh(PCS.geo, PCS.mat, PCS.cap);
+PCS.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); PCS.mesh.setColorAt(0, new THREE.Color()); PCS.mesh.instanceColor.setUsage(THREE.DynamicDrawUsage); PCS.mesh.count = 0; PCS.mesh.frustumCulled = false; scene.add(PCS.mesh);
+const _pe = new THREE.Euler(), _pq = new THREE.Quaternion(), _pm = new THREE.Matrix4(), _pp = new V3(), _ps = new V3();
+function addPiece(pos, vel, size, life, col, glow) {
+  if (PCS.n >= PCS.cap) return; const i = PCS.n++;
+  PCS.pos[i * 3] = pos.x; PCS.pos[i * 3 + 1] = pos.y; PCS.pos[i * 3 + 2] = pos.z; PCS.vel[i * 3] = vel.x; PCS.vel[i * 3 + 1] = vel.y; PCS.vel[i * 3 + 2] = vel.z;
+  PCS.ang[i * 3] = Math.random() * 6.28; PCS.ang[i * 3 + 1] = Math.random() * 6.28; PCS.ang[i * 3 + 2] = Math.random() * 6.28;
+  for (let k = 0; k < 3; k++) PCS.spin[i * 3 + k] = (Math.random() * 2 - 1) * 3;
+  PCS.gl[i] = glow ? 1 + Math.random() * 6.28 : 0; PCS.sz[i] = size; PCS.age[i] = 0; PCS.life[i] = life; PCS.col[i * 3] = col.r; PCS.col[i * 3 + 1] = col.g; PCS.col[i * 3 + 2] = col.b;
+}
+function stepPieces(dt) {
+  const m = PCS.mesh; let n = PCS.n;
+  for (let i = n - 1; i >= 0; i--) {
+    PCS.age[i] += dt;
+    if (PCS.age[i] >= PCS.life[i]) {                                   // a piece ends as a puff of dust
+      _pp.set(PCS.pos[i * 3], PCS.pos[i * 3 + 1], PCS.pos[i * 3 + 2]);
+      if (Math.random() < 0.6) spawn(_pp, _ps.set(PCS.vel[i * 3], PCS.vel[i * 3 + 1], PCS.vel[i * 3 + 2]).multiplyScalar(0.3), PCS.sz[i] * 0.8, PCS.sz[i] * 3.2, 1.6 + Math.random(), '#8f949a', false, 0.35, 1.2, 0.01, '#6f747a');
+      n--; if (i !== n) for (const [arr, w] of [[PCS.pos, 3], [PCS.vel, 3], [PCS.ang, 3], [PCS.spin, 3], [PCS.col, 3], [PCS.sz, 1], [PCS.age, 1], [PCS.life, 1], [PCS.gl, 1]]) for (let k = 0; k < w; k++) arr[i * w + k] = arr[n * w + k];
+      continue;
+    }
+    const dm = Math.exp(-0.7 * dt);
+    for (let k = 0; k < 3; k++) { PCS.vel[i * 3 + k] *= dm; PCS.pos[i * 3 + k] += PCS.vel[i * 3 + k] * dt; PCS.ang[i * 3 + k] += PCS.spin[i * 3 + k] * dt; }
+  }
+  PCS.n = n; m.count = n; if (!n) return;
+  const ca = m.instanceColor.array, ga = PCS.ga.array; PCS.glowC.value.set(DC.rxColor).lerp(RXW, 0.35);
+  for (let i = 0; i < n; i++) {
+    const u = PCS.age[i] / PCS.life[i], sc = PCS.sz[i] * (1 - sstep(0.5, 1, u));
+    ga[i] = PCS.gl[i] > 0 ? DC.rxDzGlow * (0.75 + 0.25 * Math.sin(PCS.age[i] * 9 + PCS.gl[i])) * (1 - sstep(0.6, 1, u)) : 0;
+    _pe.set(PCS.ang[i * 3], PCS.ang[i * 3 + 1], PCS.ang[i * 3 + 2]); _pq.setFromEuler(_pe); _pp.set(PCS.pos[i * 3], PCS.pos[i * 3 + 1], PCS.pos[i * 3 + 2]); _ps.set(sc, sc * 0.8, sc * 1.2);
+    m.setMatrixAt(i, _pm.compose(_pp, _pq, _ps)); ca[i * 3] = PCS.col[i * 3]; ca[i * 3 + 1] = PCS.col[i * 3 + 1]; ca[i * 3 + 2] = PCS.col[i * 3 + 2];
+  }
+  m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; PCS.ga.needsUpdate = true;
+}
+// one running disintegration: emits pieces, dust and sparks at the sweep front
+const disList = [];
+function startDis(o) {      // o: { U, T, R, C, sample(da) -> world point, col, nPieces, nDust, pieceSize, dustCol, baseHalo, haloSize, delay }
+  o.t = -(o.delay || 0); o.hDone = 0; o.nHalo = Math.floor((o.baseHalo || 0) * clamp(DC.rxDzGlowShare / 0.18, 0, 4) * (DC.rxDzGlow > 0 ? 1 : 0) + Math.random()); disList.push(o);
+}
+const _dsv = new V3(), _dsd = new V3(), _hcol = new THREE.Color(), _bcol = new THREE.Color();
+function stepDis(dt) {
+  const k0 = K();
+  for (let i = disList.length - 1; i >= 0; i--) {
+    const o = disList[i]; o.t += dt; if (o.t < 0) continue;                 // a delayed one still waits
+    const u = Math.min(1, o.t / o.T); o.U.uDis.value = u;
+    o.U.uDisEdge.value = DC.rxDzEdge; o.U.uDisCol.value.set(DC.rxColor).lerp(RXW, 0.35); o.U.uDisTime.value = o.t; o.U.uDisGlow.value = DC.rxDzGlow; o.U.uDisShare.value = DC.rxDzGlowShare;
+    _hcol.set(DC.rxColor).lerp(RXW, 0.3); _bcol.set(DC.rxColor);
+    const cum = sstep(0, 1, u);                                        // share of the pieces / dust / sparks emitted so far
+    const pAcc = o.nPieces * cum, dAcc = o.nDust * cum, sAcc = o.nPieces * 2.5 * cum, hAcc = o.nHalo * u, hop = Math.min(1, 0.3 * DC.rxDzGlow);
+    const front = () => clamp(2 * (1.3 * u - 0.09) - Math.random(), 0, 1);
+    while (o.pDone < pAcc || o.dDone < dAcc || o.sDone < sAcc || o.hDone < hAcc) {
+      let did = false;
+      if (o.pDone < pAcc) { o.pDone++; did = true; const p = o.sample(front());
+        _dsd.copy(p).sub(o.C); if (_dsd.lengthSq() < 1e-6) _dsd.copy(rndVec()); _dsd.normalize().multiplyScalar(0.6).addScaledVector(rndVec(), 0.55);
+        const vel = _dsd.clone().multiplyScalar(DC.rxDzSpeed * o.R * (0.5 + Math.random())), size = Math.max(o.pieceSize * (0.5 + Math.random()), 0.05 * k0), life = 2.2 + Math.random() * 2.2, glow = Math.random() < DC.rxDzGlowShare && DC.rxDzGlow > 0;
+        addPiece(p, vel, size, life, glow ? new THREE.Color(o.col).lerp(_bcol, 0.45) : o.col, glow);
+        if (glow) spawn(p, vel.clone(), Math.max(size * 8, 0.35 * k0), 0.05, life * 0.85, _hcol, true, hop, 0.7, 0, '#ffffff', 0, 0.15, 0, 0, 0, 3, 0.35);      // halo riding on the glowing piece
+        spawn(p, new V3(), o.pieceSize * 2.2, o.pieceSize * 0.4, 0.4, DC.rxColor, true, 0.9, 0, 0, '#ffffff'); }
+      if (o.dDone < dAcc) { o.dDone++; did = true; const p = o.sample(front());
+        _dsd.copy(p).sub(o.C); if (_dsd.lengthSq() < 1e-6) _dsd.copy(rndVec()); _dsd.normalize().multiplyScalar(0.5).addScaledVector(rndVec(), 0.7).multiplyScalar(DC.rxDzSpeed * o.R * (0.2 + 0.6 * Math.random()));
+        spawn(p, _dsd.clone(), Math.max(o.R * 0.04, 0.12 * k0), Math.max(o.R * (0.25 + 0.3 * Math.random()), 0.5 * k0), 2.2 + Math.random() * 2.8, o.dustCol, false, 0.5, 0.9, 0.02, '#5f646a'); }
+      if (o.sDone < sAcc) { o.sDone++; did = true; const p = o.sample(front());
+        _dsd.copy(rndVec()).multiplyScalar(DC.rxDzSpeed * o.R * (0.4 + Math.random()));
+        spawn(p, _dsd.clone(), Math.max(o.pieceSize * 0.7, 0.08 * k0), 0.02, 0.3 + Math.random() * 0.4, DC.rxColor, true, 1, 1.5, 0, '#ffffff'); }
+      if (o.hDone < hAcc) { o.hDone++; did = true; const fr = front(), p = o.sample(fr + Math.random() * (1 - fr));      // glowing parts still attached: a pulsing halo on a random spot ahead of the front
+        const hs = Math.max(o.haloSize * (0.6 + 0.8 * Math.random()), 0.3 * k0);
+        spawn(p, new V3(), hs, hs * 0.5, 0.6 + 0.8 * Math.random(), _hcol, true, hop, 0, 0, '#ffffff', 0, 0.4, 0, 0, 0, 0, 0); }
+      if (!did) break;
+    }
+    if (o.onStep) o.onStep(u);
+    if (u >= 1) { if (o.onEnd) o.onEnd(); disList.splice(i, 1); }
+  }
+}
+const astGhosts = []; let _ghostBox = null, _ghostIce = null;
+function vanishAst(f, a, C, opt) {
+  opt = opt || {}; const nAll = opt.n || 1, sr = x => Math.floor(x + Math.random());      // nAll: how many rocks go at once; the particle budget is shared between them
+  const mesh = f.meshes[a.mk], idx = a.i, last = mesh.count - 1, ic = new THREE.Color();
+  // 1. a stand-in takes the rock's place; its own material carries the dissolve
+  const mat = (a.ice ? iceMat : astMat).clone();
+  if (a.ice) ic.setHSL(0.5 + 0.03 * a.col, 0.15 + 0.6 * ((a.col * 5.7) % 1), 0.8 + 0.14 * ((a.col * 7.3) % 1)); else rockColor(ic, a.col);
+  mat.color.multiply(ic);
+  if (!a.ice && a.heat > 0) { mat.emissive = new THREE.Color(AST_HEAT.glow); mat.emissiveIntensity = a.heat * (a.hPk || 1); }
+  const axis = randDir(), cells = clamp(DC.rxDzCells, 2, 24), U = makeDisU(axis, -0.5 * (Math.abs(axis.x) + Math.abs(axis.y) + Math.abs(axis.z)), 0.5 * (Math.abs(axis.x) + Math.abs(axis.y) + Math.abs(axis.z)), cells * 0.5);   // unit box: cells across ~ cells/2 per unit
+  patchDissolve(mat, U, true); mat.userData.U = U;
+  const geo = a.ice ? (_ghostIce || (_ghostIce = makeIceGeo())) : (_ghostBox || (_ghostBox = new THREE.BoxGeometry(1, 1, 1)));
+  const m = new THREE.Mesh(geo, mat); m.position.set(a.hx + a.ox, a.hy + a.oy, a.hz + a.oz); m.quaternion.copy(a.q); m.scale.copy(a.dims); m.renderOrder = 2; f.group.add(m);
+  const R = a.rb, T = Math.max(0.1, DC.rxDzFade), G = { f, m, mat, v: new V3(a.vx, a.vy, a.vz) }; astGhosts.push(G);
+  const dims = a.dims, q = a.q, fx = f.x, fz = f.z, base = ic.clone().multiplyScalar(0.8);
+  startDis({ U, T, R, C: C.clone(), col: base, dustCol: '#8b7e71', pieceSize: Math.max(dims.x, dims.y, dims.z) * 0.09, nPieces: sr(Math.min(16, 800 / nAll) * DC.rxDzPieces), nDust: sr(Math.min(40, 2500 / nAll) * DC.rxDzDust), baseHalo: Math.min(8, 300 / nAll), haloSize: Math.max(dims.x, dims.y, dims.z) * 0.55, delay: opt.delay || 0, pDone: 0, dDone: 0, sDone: 0,
+    sample: da => {                                         // a point inside the rock whose position along the sweep axis is about da
+      let pt = null;
+      for (let t = 0; t < 10; t++) {
+        const lp = new V3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5), al = (lp.dot(axis) - U.uDisMin.value) / (U.uDisMax.value - U.uDisMin.value); pt = lp;
+        if (Math.abs(al - da) < 0.12) break;
+      }
+      return pt.multiply(dims).applyQuaternion(G.m.quaternion).add(G.m.position).add(f.group.position);
+    },
+    onEnd: () => { f.group.remove(G.m); G.mat.dispose(); const j = astGhosts.indexOf(G); if (j >= 0) astGhosts.splice(j, 1); } });
+  // 2. the rock itself leaves the simulation (no more shots, pushes, heat, marks or smoke)
+  killHalo(f, a); f.moving.delete(a); f.hot.delete(a);
+  if (a.marks) for (const d of a.marks.slice()) { const j = f.marks.indexOf(d); if (j >= 0) f.marks.splice(j, 1); disposeAstMark(f, d); }
+  for (let j = astSmokers.length - 1; j >= 0; j--) if (astSmokers[j].a === a) astSmokers.splice(j, 1);
+  // 3. free its instance slot: the last instance of the same mesh moves into it
+  const heat = mesh.userData.heat;
+  if (idx !== last) {
+    const b = f.ast.find(o => o.mk === a.mk && o.i === last);
+    if (b) { b.i = idx; setInst(f, b); const ca = mesh.instanceColor.array; ca[idx * 3] = ca[last * 3]; ca[idx * 3 + 1] = ca[last * 3 + 1]; ca[idx * 3 + 2] = ca[last * 3 + 2]; heat.array[idx] = heat.array[last]; }
+  }
+  heat.array[last] = 0; mesh.count = last;
+  mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; heat.needsUpdate = true;
+  f.ast.splice(f.ast.indexOf(a), 1);
+  if (!opt.quiet) { updateFieldCard(f); setText(f.label, f.name + '  ·  ' + f.ast.length + ' asteroids'); }
+}
+function disintegrateField(f) {          // every asteroid of the field at once (each one on its own, with a short random start delay); pieces / dust per rock are scaled down for big fields
+  const list = f.ast.slice(); if (!list.length) { toast('This field has no asteroids left'); return; }
+  for (const a of list) vanishAst(f, a, new V3(f.x + a.hx + a.ox, a.hy + a.oy, f.z + a.hz + a.oz), { n: list.length, delay: Math.random() * 1.2, quiet: true });
+  updateFieldCard(f); setText(f.label, f.name + '  ·  ' + f.ast.length + ' asteroids');
+  toast(list.length + ' asteroids disintegrating');
+}
+function clearGhosts(f) {
+  for (let i = astGhosts.length - 1; i >= 0; i--) if (astGhosts[i].f === f) {
+    const G = astGhosts[i]; f.group.remove(G.m); G.mat.dispose(); astGhosts.splice(i, 1);
+    for (let j = disList.length - 1; j >= 0; j--) if (disList[j].U === G.mat.userData.U) disList.splice(j, 1);
+  }
+}
+function vanishShip(o, C) {
+  if (o.vanish || o.destroyed || o.removed) return;
+  clearBloom(o); clearAcc(o);
+  o.destroyed = true; if (follow === o) setFollow(null);       // no more orders, targets, hits or shots while it disintegrates
+  stopShip(o); o.attackTarget = null; for (const x of ships) if (x.attackTarget === o) x.attackTarget = null;
+  if (o.beam) endBeam(o.beam, true); if (o.charge) endCharge(o.charge);
+  if (selected === o) select(null);
+  if (o.shield) o.shield.mesh.visible = false;
+  o.card.classList.add('dead'); o.card.style.pointerEvents = 'none'; o.status = 'disintegrating'; syncBtns(o);
+  const parts = o.boxes.concat([o.thr]), axis = randDir(); axis.y *= 0.3; axis.normalize();
+  let mn = 1e9, mx = -1e9;
+  for (const b of parts) for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) { const d = axis.x * (b.c.x + sx * b.h.x) + axis.y * (b.c.y + sy * b.h.y) + axis.z * (b.c.z + sz * b.h.z); mn = Math.min(mn, d); mx = Math.max(mx, d); }
+  const U = makeDisU(axis, mn, mx, clamp(DC.rxDzCells, 2, 24) / (2 * o.Rb));
+  for (const [m, dbl] of [[o.hullMat, true], [o.thrMat, true], [o.plateMat, false], [o.edgeMat, false]]) patchDissolve(m, U, dbl);
+  const col = o.hullMat.color.clone().multiplyScalar(0.8), vol = parts.reduce((t, b) => t + b.h.x * b.h.y * b.h.z, 0);
+  o.vanish = { U, hole: false };
+  startDis({ U, T: Math.max(0.1, DC.rxDzFade), R: o.Rb, C: C.clone(), col, dustCol: '#8d949c', pieceSize: o.Rb * 0.05, nPieces: Math.round(170 * DC.rxDzPieces), nDust: Math.round(240 * DC.rxDzDust), baseHalo: 36, haloSize: o.Rb * 0.22, pDone: 0, dDone: 0, sDone: 0,
+    sample: da => {
+      let pt = null;
+      for (let t = 0; t < 14; t++) {
+        let r = Math.random() * vol, b = parts[0]; for (const q of parts) { r -= q.h.x * q.h.y * q.h.z; if (r <= 0) { b = q; break; } }       // boxes picked by volume
+        const lp = new V3(b.c.x + (Math.random() * 2 - 1) * b.h.x, b.c.y + (Math.random() * 2 - 1) * b.h.y, b.c.z + (Math.random() * 2 - 1) * b.h.z); pt = lp;
+        if (Math.abs((lp.dot(axis) - mn) / (mx - mn) - da) < 0.1) break;
+      }
+      return toWorld(o, pt);
+    },
+    onStep: u => { if (u > 0.15) { for (const d of o.decals) { d.black.visible = false; if (d.heat) d.heat.visible = false; } for (const h of o.holes) h.g.visible = false; } },
+    onEnd: () => { if (!o.removed) removeShip(o); } });
+}
+function stepVanish(dt) {
+  for (const g of astGhosts) { g.m.position.addScaledVector(g.v, dt); g.v.multiplyScalar(Math.exp(-dt * 2.5)); }       // a rock that was moving keeps drifting for a moment
+  stepDis(dt); stepPieces(dt);
+}
+
+// optional highlight (Camera > Highlight craft danger zones): per craft a flat disc + ring at each zone radius
 const dzCircle = (() => { const pts = []; for (let i = 0; i < 96; i++) { const a = i / 96 * Math.PI * 2; pts.push(new V3(Math.cos(a), 0, Math.sin(a))); } return new THREE.BufferGeometry().setFromPoints(pts); })();
+const dzDisc = new THREE.CircleGeometry(1, 64).rotateX(-Math.PI / 2);
+const dzVis = { on: false };
 function stepDangerViz() {
   for (const s of ships) {
-    const on = DC.dzShow && !s.destroyed && !s.removed;
+    const R = s.rx, blooming = !!R && !R.done && !R.ex;           // a bloom keeps showing its zones (centred on the light ball) until the blast
+    const on = dzVis.on && !s.removed && !s.vanish && (!s.destroyed || blooming);
     if (!on) { if (s.dzViz) s.dzViz.forEach(l => { l.visible = false; }); continue; }
-    if (!s.dzViz) { s.dzViz = [0.7, 0.35].map(op => { const l = new THREE.LineLoop(dzCircle, new THREE.LineBasicMaterial({ color: s.col, transparent: true, opacity: op, depthWrite: false })); l.frustumCulled = false; l.renderOrder = 5; scene.add(l); return l; }); }
-    const c = shipCenter(s, _q);
-    s.dzViz.forEach((l, i) => { const R = i ? dzLarge(s) : dzSmall(s); l.visible = true; l.position.copy(c); l.scale.set(R, 1, R); });
+    if (!s.dzViz) {
+      s.dzViz = [];
+      for (const [op, fo] of [[0.9, 0.14], [0.5, 0.06]]) {         // small zone (strong), large zone (soft)
+        const ring = new THREE.LineLoop(dzCircle, new THREE.LineBasicMaterial({ color: s.col, transparent: true, opacity: op, depthWrite: false, depthTest: false }));
+        const fill = new THREE.Mesh(dzDisc, new THREE.MeshBasicMaterial({ color: s.col, transparent: true, opacity: fo, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
+        for (const o of [ring, fill]) { o.frustumCulled = false; o.renderOrder = 5; scene.add(o); }
+        s.dzViz.push(ring, fill);
+      }
+    }
+    const c = blooming ? _q.copy(R.bp) : shipCenter(s, _q);
+    s.dzViz.forEach((l, i) => { const r = i >> 1 ? dzLarge(s) : dzSmall(s); l.visible = true; l.position.copy(c); l.scale.set(r, 1, r); });
   }
 }
 
@@ -3989,6 +4215,7 @@ for (const it of [
 $('shOn').checked = SH.on; $('shOn').addEventListener('change', e => { SH.on = e.target.checked; e.target.blur(); });
 viewSel.addEventListener('change', e => { setView(); e.target.blur(); });
 $('engVar').addEventListener('change', e => { eng.dyaw = eng.dpitch = 0; e.target.blur(); });
+$('dzChk').addEventListener('change', e => { dzVis.on = e.target.checked; e.target.blur(); });
 $('bloomChk').addEventListener('change', e => { bloom.on = e.target.checked; e.target.blur(); });
 let shipLabelsOn = true, floorOn = true, pulseStart = 0, simSpeed = 1, paused = false, simClock = 0;
 function setPaused(v) { paused = v; const b = $('pauseBtn'); b.textContent = paused ? 'Resume' : 'Pause'; b.classList.toggle('on', paused); b.blur(); }
@@ -4087,7 +4314,7 @@ const EXPORTS = {
     ships: ships.map(s => ({ name: s.name, class: CLS_NAME[s.cls], cls: s.cls, formula: s.formula, cuboids: s.N, weapon: s.weapon, seed: s.seed, colour: s.col,
       x: +s.x.toFixed(2), z: +s.z.toFixed(2), yaw: +s.group.rotation.y.toFixed(4), speed: s.speed, accel: s.accel, trail: s.trail, shield: s.shieldOn, shieldPenetration: s.shieldPenPct, destroyed: s.destroyed })) }),
   camera: () => ({ view: viewSel.value, engagementVariant: $('engVar').value, fov: Object.assign({}, fovBy), cameraSpeed: speedMul, timeScale: simSpeed, kappa: Object.assign({}, KCFG),
-    shipLabels: shipLabelsOn, bloom: bloom.on, floorAndGrid: floorOn, distanceLabels: $('distLbl').checked, uiTransparency: uiTransp, smokeLighting: Object.assign({}, SMOKE_LIT) }),
+    shipLabels: shipLabelsOn, bloom: bloom.on, highlightDangerZones: dzVis.on, floorAndGrid: floorOn, distanceLabels: $('distLbl').checked, uiTransparency: uiTransp, smokeLighting: Object.assign({}, SMOKE_LIT) }),
   impact: () => {
     const destruction = {}, reactorBloom = {};
     for (const k in DC) (k in rxInputs ? reactorBloom : destruction)[k] = DC[k];
@@ -4125,7 +4352,7 @@ function tick(now) {
   if (sim) {
     stepProjectiles(dt); stepBeams(dt); stepCharges(dt); stepSmokeEmitters(dt);
     for (const s of ships) if (!s.destroyed) { stepDecals(s, dt); stepHoles(s, dt, t); stepSmoke(s, dt); }
-    stepTrails(dt); stepBlasts(dt); stepBlooms(dt); stepAccs(dt); for (const s of ships) { stepWreck(s, dt); stepFlyers(s, dt); }
+    stepTrails(dt); stepBlasts(dt); stepBlooms(dt); stepVanish(dt); stepAccs(dt); for (const s of ships) { stepWreck(s, dt); stepFlyers(s, dt); }
   }
   stepDangerViz();
   flashI *= Math.pow(0.002, dt); fxLight.intensity = flashI;
