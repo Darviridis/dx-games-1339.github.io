@@ -101,6 +101,7 @@
     <option value="impact">Impact effects</option><option value="projectiles">Projectiles</option>
   </select>
   <b>Scaling arena · 8000 × 8000</b><span class="sp"></span>
+  <button type="button" id="redrawBtn" title="Redraw: refresh every visual effect once (game time does not advance) and render a frame; useful while paused">Redraw</button>
   <button type="button" id="pauseBtn" title="Pause / resume game time (Space or P)">Pause</button>
   <label for="simSpeed">Time scale</label>
   <input type="range" id="simSpeed" min="0.05" max="2" step="0.05" value="1"><output id="simOut">1×</output>
@@ -2109,6 +2110,7 @@ for (const k in WEAPONS) {
   if (w.lnSmokeDur === undefined) w.lnSmokeDur = 0;
   if (w.lnSmokeDelay === undefined) w.lnSmokeDelay = 0;
   if (w.lnSmokeSpreadType === undefined) w.lnSmokeSpreadType = 'target';
+  if (w.kOverride === undefined) w.kOverride = 0;   // fixed κ for this weapon and every effect it spawns (0 = use the global settings)
   if (w.kMax === undefined) w.kMax = 0;          // highest κ this weapon may use for its flight, launch and impact effects (0 = only the global maximum)
   if (!w.beam) {      // projectile light emission (lights the smoke puffs around a flying shot): intensity, radius at kappa = 1, colour (halo colour), flicker depth / rate
     if (w.plLight === undefined) w.plLight = 1;
@@ -2191,6 +2193,11 @@ function textSprite(w, h, color, size) {
   const t = new THREE.CanvasTexture(c), m = new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, sizeAttenuation: false, fog: false });
   const sp = new THREE.Sprite(m); sp.renderOrder = 10; sp.userData = { c, t, w, h, color, size };
   return sp;
+}
+function setLineText(sp, text) {                 // text centred in its canvas on a dark plate, so a label laid over a line reads as part of it
+  const { c, t, w, h, color, size } = sp.userData, g = c.getContext('2d');
+  g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(10,14,22,0.88)'; g.beginPath(); g.roundRect ? g.roundRect(2, 2, w - 4, h - 4, 8) : g.rect(2, 2, w - 4, h - 4); g.fill();
+  g.font = '600 ' + size + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(text, w / 2, h / 2 + 1); t.needsUpdate = true;
 }
 function setText(sp, text) {
   const { c, t, w, h, color, size } = sp.userData, g = c.getContext('2d');
@@ -2365,7 +2372,7 @@ function kFormula(d, cap) {                            // d = distance camera ->
   const k = KCFG.auto ? clamp(Math.pow(Math.max(5, dEff) / Math.max(1e-3, KCFG.refDist), KCFG.power), lo, hi) : Math.max(0.01, KCFG.fixed);
   return cap > 0 ? Math.min(k, cap) : k;
 }
-const Kat = (pos, wp) => kFormula(camera.position.distanceTo(pos), wp ? wp.kMax : 0);
+const Kat = (pos, wp) => wp && wp.kOverride > 0 ? wp.kOverride : kFormula(camera.position.distanceTo(pos), wp ? wp.kMax : 0);   // the weapon's K override (> 0) replaces the distance formula (and its Max κ) for everything that weapon spawns
 const Lview = d => 2 * Math.max(5, d) * KREF_TAN * KREF.aspect;   // width of the reference view at distance d (ribbon length limit, beam reach)
 function updateKappa(dt) {                             // HUD only: κ at the view centre, smoothed
   kappaD = Math.max(5, camera.position.distanceTo(viewCentre()));
@@ -2612,6 +2619,7 @@ function createShip(o) {
   s.hlGlow.visible = false; s.hlGlow.renderOrder = 12; scene.add(s.hlGlow);
   s.atkLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(), new V3()]), new THREE.LineBasicMaterial({ color: 0xff5a5a, transparent: true, opacity: 0.85, depthTest: false }));
   s.atkLine.frustumCulled = false; s.atkLine.visible = false; s.atkLine.renderOrder = 8; scene.add(s.atkLine);
+  s.atkLbl = textSprite(192, 40, '#ffb0b0', 22); s.atkLbl.scale.set(0.12, 0.025, 1); s.atkLbl.center.set(0.5, 0.5); s.atkLbl.visible = false; s.atkLbl.userData.txt = ''; scene.add(s.atkLbl);      // distance label on the attack line
   s.reticle = new THREE.Sprite(new THREE.SpriteMaterial({ map: markerTex, color: 0xff5a5a, transparent: true, depthTest: false, sizeAttenuation: false, fog: false }));
   s.reticle.scale.set(0.045, 0.045, 1); s.reticle.visible = false; s.reticle.renderOrder = 9; scene.add(s.reticle);
   s.moveLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(), new V3()]), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.35, depthTest: false }));
@@ -2784,8 +2792,8 @@ function stepDamage(s, dt) {
   s.engLevel = Math.max(0, 1 - s.dmgT / (2.5 * s.hs));
 }
 // a hole (entry or exit) with an inner glow spot and a light ray along the shot line; hull-bound: lengths scale with the ship, with a camera floor
-function addHole(s, pL, nL, dirL, kind) {
-  const k = Kat(toWorld(s, pL)), sc = s.scl, ofs = 0.02 * (1 + s.OD / 20);
+function addHole(s, pL, nL, dirL, kind, wp) {
+  const k = Kat(toWorld(s, pL), wp), sc = s.scl, ofs = 0.02 * (1 + s.OD / 20);
   const g = new THREE.Group(); g.position.copy(pL).addScaledVector(nL, ofs); g.quaternion.setFromUnitVectors(_zq, dirL);
   const L = Math.max((kind === 'In' ? 2.5 : 6) * sc, 2 * k), w0 = Math.max((kind === 'In' ? 0.35 : 0.45) * sc, 0.3 * k) / 2, w1 = w0 * (kind === 'In' ? 2.5 : 3.6);
   const bright = kind === 'In' ? 0.6 : 1.1, meshes = [];
@@ -2816,7 +2824,7 @@ function stepSmoke(s, dt) {
   if (s.rx) return;                              // reactor bloom: no hull smoke
   if (s.damaged && s.smoker) {                  // smoke from the latest exit hole
     const e = s.smoker; e.acc += 6 * dt;
-    const nW = rotN(s, e.nL), pW = toWorld(s, e.pL), sc = s.scl, k = Kat(pW), size = Math.max(0.5 * sc, 0.6 * k);
+    const nW = rotN(s, e.nL), pW = toWorld(s, e.pL), sc = s.scl, k = Kat(pW, e.wp), size = Math.max(0.5 * sc, 0.6 * k);
     while (e.acc >= 1) {
       e.acc -= 1;
       const v = rndVec().multiplyScalar(0.25 * sc); if (v.dot(nW) < 0) v.addScaledVector(nW, -2 * v.dot(nW)); v.addScaledVector(nW, 0.8 * sc * (0.55 + Math.random() * 0.9));
@@ -2895,9 +2903,9 @@ function exitFx(s, rb, dirW, wp, holeNow) {
   s.exitSmokers.push({ pL: rb.pOutL.clone(), nL: rb.nOutL.clone(), age: 0, acc: 0, wp, rate: wp.exitRate, dur: wp.exitDur, life: wp.exitLife, op: wp.exitOpacity, drag: wp.exitDrag, lift: wp.exitLift });
   return d;
 }
-function addHoles(s, rb, entry, exit) {                       // Damaged: glowing holes with rays + smoke from the latest exit hole
-  if (entry) addHole(s, rb.pInL, rb.nInL, rb.dL.clone().negate(), 'In');
-  if (exit) { addHole(s, rb.pOutL, rb.nOutL, rb.dL.clone(), 'Out'); s.smoker = { pL: rb.pOutL.clone(), nL: rb.nOutL.clone(), acc: 0 }; }
+function addHoles(s, rb, entry, exit, wp) {                       // Damaged: glowing holes with rays + smoke from the latest exit hole
+  if (entry) addHole(s, rb.pInL, rb.nInL, rb.dL.clone().negate(), 'In', wp);
+  if (exit) { addHole(s, rb.pOutL, rb.nOutL, rb.dL.clone(), 'Out', wp); s.smoker = { pL: rb.pOutL.clone(), nL: rb.nOutL.clone(), acc: 0, wp }; }
 }
 
 // ═════════════ PROJECTILES ═════════════
@@ -3165,11 +3173,11 @@ function stepProjectiles(dt) {
           const A = toWorld(tg, p.localPt), d2 = A.sub(p.start); const len = d2.length(); p.dir.copy(d2).multiplyScalar(1 / len);
           rb = shipRay(p.start, p.dir, tg); if (!rb) p.hit = false;
         }
-        if (rb && p.t >= rb.tIn) { p.contact = true; p.rb = rb; p.entryDecal = entryFx(tg, rb, wp, p.sh.col, false); addHoles(tg, rb, true, false); }
+        if (rb && p.t >= rb.tIn) { p.contact = true; p.rb = rb; p.entryDecal = entryFx(tg, rb, wp, p.sh.col, false); addHoles(tg, rb, true, false, wp); }
       }
       if (p.contact && !p.exited) {
         const rb = shipRay(p.start, p.dir, tg); if (rb) p.rb = rb;
-        if (!rb || p.t >= p.rb.tOut) { p.exited = true; exitFx(tg, p.rb, p.dir, wp, false); addHoles(tg, p.rb, false, true); }
+        if (!rb || p.t >= p.rb.tOut) { p.exited = true; exitFx(tg, p.rb, p.dir, wp, false); addHoles(tg, p.rb, false, true, wp); }
       }
       p.core.position.copy(p.pos).addScaledVector(p.dir, -0.5 * wp.coreLen * k);
       p.core.quaternion.setFromUnitVectors(UP, p.dir);
@@ -3265,8 +3273,8 @@ function stepBeams(dt) {
     const far = 1.5 * Lview(camera.position.distanceTo(mid));
     if (rb) {
       const pIn = M.clone().addScaledVector(dir, rb.tIn), pOut = M.clone().addScaledVector(dir, rb.tOut), kIn = Kat(pIn, wp), kOut = Kat(pOut, wp);
-      if (!b.contact) { b.contact = true; b.entryD = entryFx(tg, rb, wp, sh.col, true); addHoles(tg, rb, true, false); }
-      if (!b.pen && b.age >= wp.pen) { b.pen = true; b.exitD = exitFx(tg, rb, dir, wp, true); addHoles(tg, rb, false, true); }
+      if (!b.contact) { b.contact = true; b.entryD = entryFx(tg, rb, wp, sh.col, true); addHoles(tg, rb, true, false, wp); }
+      if (!b.pen && b.age >= wp.pen) { b.pen = true; b.exitD = exitFx(tg, rb, dir, wp, true); addHoles(tg, rb, false, true, wp); }
       placeSeg(b.segs[0], M, pIn, dir, radii, true);
       placeSeg(b.segs[1], pOut, pOut.clone().addScaledVector(dir, far), dir, radii, b.pen);
       placeBeamGlow(b.glows[0], b.glows[1], pIn, rotN(tg, rb.nInL), kIn, wp.beamContact * kIn, true, wp);
@@ -3552,10 +3560,11 @@ const PS = [
     ['v', 'Speed', 'u/s', 5, 1200, 5, 'p'], ['volley', 'Volley size', '', 1, 10, 1, 'p'], ['cd', 'Cooldown', 's', 0.3, 15, 0.1],
     ['hit', 'Hit chance', '', 0, 1, 0.01], ['power', 'Shield impact power', '', 0, 10, 0.1], ['band0', 'Range min', 'u', 0, 6000, 10], ['band1', 'Range max', 'u', 10, 6000, 10]]],
   ['Scaling and speed limits', false, '', [
+    ['kOverride', 'K override (0 = use the global settings)', '', 0, 30, 0.1],
     ['kMax', 'Max κ for this weapon (0 = use the global max)', '', 0, 30, 0.1],
     ['vMin', 'Min flight speed after the governor (0 = off)', 'u/s', 0, 1200, 5, 'p'],
     ['vMax', 'Max flight speed after the governor (0 = off)', 'u/s', 0, 1200, 5, 'p']], null,
-    'Max κ caps the enlargement of everything this weapon shows (flight, launch and impact effects); the weapon cap wins even below the global minimum. The speed limits are applied after the 0.8 to 3 s visible-flight governor and are hard limits: a clamped shot can fly shorter than 0.8 s or longer than 3 s. If min is above max the two swap. The Speed setting above is unchanged; it is the input to the governor.'],
+    'K override: any value above 0 is used as κ for this weapon and every effect it spawns (flight, launch, impact, hull holes and hull smoke), whatever the camera distance; it wins over Max κ. Max κ caps the enlargement of everything this weapon shows (flight, launch and impact effects); the weapon cap wins even below the global minimum. The speed limits are applied after the 0.8 to 3 s visible-flight governor and are hard limits: a clamped shot can fly shorter than 0.8 s or longer than 3 s. If min is above max the two swap. The Speed setting above is unchanged; it is the input to the governor.'],
   ['Beam', true, 'b', [
     ['warm', 'Warm-up time', 's', 0, 10, 0.1], ['pen', 'Penetration delay', 's', 0, 15, 0.1], ['burst', 'Burst duration', 's', 0.5, 20, 0.1],
     ['beamFade', 'Fade-out after the burst', 's', 0.1, 8, 0.1], ['beamCore', 'Core radius', 'u', 0.02, 1, 0.01], ['beamGlow', 'Glow radius', 'u', 0.05, 3, 0.01],
@@ -4635,8 +4644,8 @@ function dangerZoneRays(o, C) {         // random penetration rays from the blas
       rb = shipRay(C, d, o);
     }
     if (!rb) continue;
-    entryFx(o, rb, wp, o.col, false); addHoles(o, rb, true, false);
-    exitFx(o, rb, d, wp, false); addHoles(o, rb, false, true);
+    entryFx(o, rb, wp, o.col, false); addHoles(o, rb, true, false, wp);
+    exitFx(o, rb, d, wp, false); addHoles(o, rb, false, true, wp);
   }
 }
 function dangerZoneBlast(src, C, kind) {
@@ -5659,7 +5668,7 @@ function removeShip(s) {
   for (const o of ships) if (o.attackTarget === s) o.attackTarget = null;
   s.removed = true; clearTarget(s); repairShip(s); endBlastsOf(s); clearWreck(s); clearFlyers(s);
   if (s.dzViz) { for (const l of s.dzViz) { scene.remove(l); l.material.dispose(); } s.dzViz = null; }
-  scene.remove(s.group, s.hlGlow, s.atkLine, s.reticle, s.moveLine, s.wreck.group); disposeRibbon(s.ribbon.rb); s.hullMat.dispose(); s.edgeMat.dispose(); s.thrMat.dispose(); s.xrayMat.dispose(); s.shield.mat.dispose(); for (const f of s.shield.flashes) f.spr.material.dispose();
+  scene.remove(s.group, s.hlGlow, s.atkLine, s.atkLbl, s.reticle, s.moveLine, s.wreck.group); s.atkLbl.material.map.dispose(); s.atkLbl.material.dispose(); disposeRibbon(s.ribbon.rb); s.hullMat.dispose(); s.edgeMat.dispose(); s.thrMat.dispose(); s.xrayMat.dispose(); s.shield.mat.dispose(); for (const f of s.shield.flashes) f.spr.material.dispose();
   ships.splice(ships.indexOf(s), 1); s.card.remove();
 }
 // spawn controls
@@ -5729,6 +5738,8 @@ $('bloomChk').addEventListener('change', e => { bloom.on = e.target.checked; e.t
 let shipLabelsOn = true, floorOn = true, pulseStart = 0, simSpeed = 1, paused = false, simClock = 0;
 function setPaused(v) { paused = v; const b = $('pauseBtn'); b.textContent = paused ? 'Resume' : 'Pause'; b.classList.toggle('on', paused); b.blur(); }
 $('pauseBtn').addEventListener('click', () => setPaused(!paused));
+let redrawOnce = false;      // Redraw button: the next frame also runs the visual update steps with dt = 0, so a paused scene picks up changed effect settings (nothing moves, no timers advance, no weapon fires)
+$('redrawBtn').addEventListener('click', e => { redrawOnce = true; e.target.blur(); });
 addEventListener('keydown', e => { if ((e.code === 'Space' || e.code === 'KeyP') && !e.repeat && !/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) { setPaused(!paused); e.preventDefault(); } });
 $('floorChk').addEventListener('change', e => { floorOn = e.target.checked; floor.visible = floorOn; pulseStart = performance.now(); e.target.blur(); });
 const syncFieldLabels = () => { for (const f of fields) f.label.visible = f.ring.visible = shipLabelsOn; };      // asteroid field names + circular outlines follow the ship-label switch
@@ -5844,10 +5855,11 @@ for (const el of panel.querySelectorAll('[data-sec]')) {
 
 // ═════════════ LOOP ═════════════
 let last = performance.now(), infoT = 0;
-const _v2 = new THREE.Vector2();
+const _v2 = new THREE.Vector2(), _lbA = new THREE.Vector3(), _lbB = new THREE.Vector3();
 function tick(now) {
   requestAnimationFrame(tick);
   const raw = Math.min((now - last) / 1000, 0.05); last = now;
+  const rd = redrawOnce; redrawOnce = false;
   const dt = paused ? 0 : raw * simSpeed, sim = dt > 0; if (!paused) simClock += raw; const t = simClock;      // paused: game time stands still, camera and rendering keep running
   moveCamera(raw);
   if (sim) {
@@ -5857,7 +5869,7 @@ function tick(now) {
     stepHighlight(dt);
     stepShields(dt);
     stepWeapons(dt);
-  }
+  } else if (rd) { stepFields(0); stepGas(0); stepHighlight(0); stepShields(0); }      // Redraw while paused: visual refresh only (no movement, no firing)
   if (engage) stepEngage(raw); else followShip();
   camera.updateMatrixWorld();
   updateKappa(raw);
@@ -5865,12 +5877,16 @@ function tick(now) {
     stepProjectiles(dt); stepBeams(dt); stepCharges(dt); stepSmokeEmitters(dt);
     for (const s of ships) if (!s.destroyed) { stepDecals(s, dt); stepHoles(s, dt, t); stepSmoke(s, dt); }
     stepTrails(dt); stepBlasts(dt); stepBlooms(dt); stepVanish(dt); stepAccs(dt); for (const s of ships) { stepWreck(s, dt); stepFlyers(s, dt); }
+  } else if (rd) {
+    stepProjectiles(0); stepBeams(0); stepCharges(0); stepSmokeEmitters(0);
+    for (const s of ships) if (!s.destroyed) { stepDecals(s, 0); stepHoles(s, 0, t); stepSmoke(s, 0); }
+    stepTrails(0); stepBlasts(0); stepBlooms(0); stepVanish(0); stepAccs(0); for (const s of ships) { stepWreck(s, 0); stepFlyers(s, 0); }
   }
   stepDangerViz();
   flashI *= Math.pow(0.002, dt); fxLight.intensity = flashI;
   contactFlash.t += dt; contactLight.intensity = contactFlash.t < contactFlash.dur ? contactFlash.amt * Math.pow(1 - contactFlash.t / contactFlash.dur, contactFlash.curve || 1) : 0;
   launchFlash.t += dt; launchLight.intensity = launchFlash.t < launchFlash.dur ? launchFlash.amt * Math.pow(1 - launchFlash.t / launchFlash.dur, launchFlash.curve || 1) : 0;
-  updateSmokeLights(t); if (sim) { poolNormal.step(dt); poolAdd.step(dt); }
+  updateSmokeLights(t); if (sim || rd) { poolNormal.step(dt); poolAdd.step(dt); }
   const alt = Math.abs(camera.position.y);
   grids.forEach((g, i) => { const [a, b] = fadeBand[i]; g.material.opacity = g.userData.base * (1 - clamp((alt - a) / (b - a), 0, 1)); g.visible = floorOn && g.material.opacity > 0.004; });
   const kf = Math.tan(camera.fov * Math.PI / 360) / Math.tan(Math.PI / 8);
@@ -5886,8 +5902,16 @@ function tick(now) {
     s.moveLine.material.opacity = 0.35 * uiA; s.atkLine.material.opacity = 0.85 * uiA; s.reticle.material.opacity = uiA;       // silhouette clamp: ring appears when the hull gets small on screen
     const mt = s.target; s.moveLine.visible = !!mt && shipLabelsOn;
     if (mt) { const a = s.moveLine.geometry.attributes.position; a.setXYZ(0, s.x, HOVER + s.cy, s.z); a.setXYZ(1, mt.x, 0.05, mt.z); a.needsUpdate = true; }
-    const tg = s.attackTarget; s.atkLine.visible = s.reticle.visible = !!tg && shipLabelsOn;
-    if (tg) { const a = s.atkLine.geometry.attributes.position; a.setXYZ(0, s.x, HOVER + s.cy, s.z); a.setXYZ(1, tg.x, HOVER + tg.cy, tg.z); a.needsUpdate = true; shipCenter(tg, s.reticle.position); }
+    const tg = s.attackTarget; s.atkLine.visible = s.reticle.visible = !!tg && shipLabelsOn; s.atkLbl.visible = !!tg && shipLabelsOn;
+    if (tg) { const a = s.atkLine.geometry.attributes.position; a.setXYZ(0, s.x, HOVER + s.cy, s.z); a.setXYZ(1, tg.x, HOVER + tg.cy, tg.z); a.needsUpdate = true; shipCenter(tg, s.reticle.position);
+      const dx = tg.x - s.x, dy = tg.cy - s.cy, dz = tg.z - s.z, dist = Math.round(Math.sqrt(dx * dx + dy * dy + dz * dz)), L = s.atkLbl;      // current length of the red line = distance between the two crafts
+      L.position.set((s.x + tg.x) / 2, HOVER + (s.cy + tg.cy) / 2, (s.z + tg.z) / 2); L.scale.set(0.12 * kf, 0.025 * kf, 1); L.material.opacity = uiA;     // exactly the midpoint of the line
+      const tx = dist + ' u'; if (L.userData.txt !== tx) { L.userData.txt = tx; setLineText(L, tx); }
+      // lay the text along the line like a line of text: screen angle of the line at its midpoint, kept upright (never upside down)
+      _lbA.copy(L.position).project(camera);
+      if (_lbA.z < 1) { const dl = Math.max(1e-3, Math.sqrt(dx * dx + dy * dy + dz * dz)), st = Math.max(0.01, dl * 0.01); _lbB.set(L.position.x + dx / dl * st, L.position.y + dy / dl * st, L.position.z + dz / dl * st).project(camera);
+        let ang = Math.atan2(_lbB.y - _lbA.y, (_lbB.x - _lbA.x) * camera.aspect); if (_lbB.z > 1) ang = L.material.rotation; if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI; L.material.rotation = ang; }
+      else L.visible = false; }
     showPos(s);
   }
   infoT -= raw; if (infoT <= 0) { infoT = 0.25; for (const s of ships) if (s.statEl) { const tx = (s.damaged ? '⚠ DAMAGED · ' : '') + (s.destroyed ? 'destroyed' : s.status || 'idle'); if (s.statEl.textContent !== tx) s.statEl.textContent = tx; } }
