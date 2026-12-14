@@ -39,9 +39,9 @@
   .name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .head button { padding: 3px 7px; }
   .head button.on, .acts button.on { background: #2f4a78; border-color: #6fb1ff; color: #fff; }
-  .pos { display: flex; align-items: center; gap: 6px; color: #93a0b6; font-size: 12px; margin-bottom: 2px; }
-  .ptxt { min-width: 0; font-size: 11px; letter-spacing: -0.2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-  .acts { margin-left: auto; display: flex; gap: 4px; }
+  .pos { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; color: #93a0b6; font-size: 12px; margin-bottom: 2px; }   /* wraps: the position / speed / camera-distance text gets its own full-width line above the action buttons, so the card grows taller instead of cutting the distance off */
+  .ptxt { flex: 1 0 100%; min-width: 0; font-size: 11px; letter-spacing: -0.2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .acts { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px; }
   .acts button { padding: 1px 6px; font-size: 11px; }
   .info { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 11px; color: #93a0b6; }
   .info select { width: auto; padding: 2px 4px; font-size: 11px; }
@@ -181,7 +181,7 @@
   <label class="opt"><input type="checkbox" id="dzChk"> Highlight craft danger zones</label>
   <div class="box" id="kBox">
     <h2>Effect scale (κ)</h2>
-    <p class="tip">Enlarges halos, projectile cores, ribbons and impact effects the farther they are from the camera. Each effect uses its own distance, independent of window size. The HUD shows κ and the distance at the view centre.</p>
+    <p class="tip">Enlarges halos, projectile cores, ribbons and impact effects (scaling exponent), and particles and smoke puffs (particle exponent), the farther they are from the camera. Each effect uses its own distance, independent of window size. The HUD shows κ and the distance at the view centre.</p>
     <div id="kCfg"></div>
     <button type="button" class="exp" id="kReset" style="margin-top:8px">Reset κ settings</button>
   </div>
@@ -229,7 +229,7 @@
     <select id="impactSel">
       <option value="dmg">Damaged</option><option value="deg">Degrade</option><option value="dest" selected>Destruction</option><option value="rx">Reactor Bloom</option><option value="acc">Accelerator critical</option>
     </select>
-    <div data-imp="dmg" hidden><div class="box"><h2>Damaged</h2><p class="tip">Placeholder: the effect works (hits slow the ship, kill its engines and leave glowing holes with smoke) but has no adjustable parameters yet.</p></div></div>
+    <div data-imp="dmg" hidden><div id="dmgCfg" class="box"><h2>Damaged</h2><p class="tip">The effect works (hits slow the ship, kill its engines and leave glowing holes with smoke); only the hole smoke speed and colour are adjustable so far.</p></div></div>
     <div data-imp="deg" hidden><div class="box"><h2>Degrade</h2><p class="tip">Placeholder: not implemented in the arena yet.</p></div></div>
     <div data-imp="dest"><div id="destCfg" class="box">
       <h2>Destruction (Explode button)</h2>
@@ -246,7 +246,8 @@
      To load new projectile settings: export JSON from Settings > Projectiles, copy the whole file,
      select EVERYTHING between the two <script> tags below (the line after the opening tag up to the line before </script>),
      paste over it and reload the page. Nothing else in this document needs to be touched. -->
-<script type="application/json" id="projectile-settings">{
+<script type="application/json" id="projectile-settings">
+{
   "selectedWeapon": "R",
   "weapons": {
     "L": {
@@ -402,7 +403,37 @@
       "kOverride": 0,
       "kMax": 0,
       "vMin": 0,
-      "vMax": 0
+      "vMax": 0,
+      "lnVT": 0,
+      "lnHold": 0,
+      "lnAcc": 0,
+      "lnCap": 0,
+      "l2VT": 0,
+      "l2Hold": 0,
+      "l2Acc": 0,
+      "l2Cap": 0,
+      "lnSmokeColor": "#aab0b8",
+      "lnSmokeColor2": "#6c717a",
+      "lnSmokeVT": 0,
+      "lnSmokeHold": 0,
+      "lnSmokeAcc": 0,
+      "lnSmokeCap": 0,
+      "contactVT": 0,
+      "contactHold": 0,
+      "contactAcc": 0,
+      "contactCap": 0,
+      "contactDist": 0,
+      "exitVT": 0,
+      "exitHold": 0,
+      "exitAcc": 0,
+      "exitCap": 0,
+      "exitDist": 0,
+      "exitSpeed": 1,
+      "lnSmokeColRand": 0.3,
+      "contactColor": "#959ba5",
+      "contactColRand": 0.3,
+      "exitColor": "#9aa0a8",
+      "exitColRand": 0.3
     },
     "M": {
       "name": "Medium salvo",
@@ -557,7 +588,37 @@
       "kOverride": 0,
       "kMax": 0,
       "vMin": 0,
-      "vMax": 0
+      "vMax": 0,
+      "lnVT": 0,
+      "lnHold": 0,
+      "lnAcc": 0,
+      "lnCap": 0,
+      "l2VT": 0,
+      "l2Hold": 0,
+      "l2Acc": 0,
+      "l2Cap": 0,
+      "lnSmokeColor": "#aab0b8",
+      "lnSmokeColor2": "#6c717a",
+      "lnSmokeVT": 0,
+      "lnSmokeHold": 0,
+      "lnSmokeAcc": 0,
+      "lnSmokeCap": 0,
+      "contactVT": 0,
+      "contactHold": 0,
+      "contactAcc": 0,
+      "contactCap": 0,
+      "contactDist": 0,
+      "exitVT": 0,
+      "exitHold": 0,
+      "exitAcc": 0,
+      "exitCap": 0,
+      "exitDist": 0,
+      "exitSpeed": 1,
+      "lnSmokeColRand": 0.3,
+      "contactColor": "#959ba5",
+      "contactColRand": 0.3,
+      "exitColor": "#9aa0a8",
+      "exitColRand": 0.3
     },
     "H": {
       "name": "Heavy plasma",
@@ -712,7 +773,37 @@
       "kOverride": 0,
       "kMax": 0,
       "vMin": 0,
-      "vMax": 0
+      "vMax": 0,
+      "lnVT": 0,
+      "lnHold": 0,
+      "lnAcc": 0,
+      "lnCap": 0,
+      "l2VT": 0,
+      "l2Hold": 0,
+      "l2Acc": 0,
+      "l2Cap": 0,
+      "lnSmokeColor": "#aab0b8",
+      "lnSmokeColor2": "#6c717a",
+      "lnSmokeVT": 0,
+      "lnSmokeHold": 0,
+      "lnSmokeAcc": 0,
+      "lnSmokeCap": 0,
+      "contactVT": 0,
+      "contactHold": 0,
+      "contactAcc": 0,
+      "contactCap": 0,
+      "contactDist": 0,
+      "exitVT": 0,
+      "exitHold": 0,
+      "exitAcc": 0,
+      "exitCap": 0,
+      "exitDist": 0,
+      "exitSpeed": 1,
+      "lnSmokeColRand": 0.3,
+      "contactColor": "#959ba5",
+      "contactColRand": 0.3,
+      "exitColor": "#9aa0a8",
+      "exitColRand": 0.3
     },
     "X": {
       "name": "Lance",
@@ -867,7 +958,37 @@
       "kOverride": 0,
       "kMax": 0,
       "vMin": 0,
-      "vMax": 0
+      "vMax": 0,
+      "lnVT": 0,
+      "lnHold": 0,
+      "lnAcc": 0,
+      "lnCap": 0,
+      "l2VT": 0,
+      "l2Hold": 0,
+      "l2Acc": 0,
+      "l2Cap": 0,
+      "lnSmokeColor": "#aab0b8",
+      "lnSmokeColor2": "#6c717a",
+      "lnSmokeVT": 0,
+      "lnSmokeHold": 0,
+      "lnSmokeAcc": 0,
+      "lnSmokeCap": 0,
+      "contactVT": 0,
+      "contactHold": 0,
+      "contactAcc": 0,
+      "contactCap": 0,
+      "contactDist": 0,
+      "exitVT": 0,
+      "exitHold": 0,
+      "exitAcc": 0,
+      "exitCap": 0,
+      "exitDist": 0,
+      "exitSpeed": 1,
+      "lnSmokeColRand": 0.3,
+      "contactColor": "#959ba5",
+      "contactColRand": 0.3,
+      "exitColor": "#9aa0a8",
+      "exitColRand": 0.3
     },
     "A": {
       "name": "Always Hit",
@@ -1022,7 +1143,37 @@
       "kOverride": 0,
       "kMax": 0,
       "vMin": 0,
-      "vMax": 0
+      "vMax": 0,
+      "lnVT": 0,
+      "lnHold": 0,
+      "lnAcc": 0,
+      "lnCap": 0,
+      "l2VT": 0,
+      "l2Hold": 0,
+      "l2Acc": 0,
+      "l2Cap": 0,
+      "lnSmokeColor": "#aab0b8",
+      "lnSmokeColor2": "#6c717a",
+      "lnSmokeVT": 0,
+      "lnSmokeHold": 0,
+      "lnSmokeAcc": 0,
+      "lnSmokeCap": 0,
+      "contactVT": 0,
+      "contactHold": 0,
+      "contactAcc": 0,
+      "contactCap": 0,
+      "contactDist": 0,
+      "exitVT": 0,
+      "exitHold": 0,
+      "exitAcc": 0,
+      "exitCap": 0,
+      "exitDist": 0,
+      "exitSpeed": 1,
+      "lnSmokeColRand": 0.3,
+      "contactColor": "#959ba5",
+      "contactColRand": 0.3,
+      "exitColor": "#9aa0a8",
+      "exitColRand": 0.3
     },
     "B": {
       "name": "Beam",
@@ -1117,7 +1268,37 @@
       "lnSmokeDelay": 0,
       "lnSmokeSpreadType": "target",
       "kOverride": 0,
-      "kMax": 0
+      "kMax": 0,
+      "lnVT": 0,
+      "lnHold": 0,
+      "lnAcc": 0,
+      "lnCap": 0,
+      "l2VT": 0,
+      "l2Hold": 0,
+      "l2Acc": 0,
+      "l2Cap": 0,
+      "lnSmokeColor": "#aab0b8",
+      "lnSmokeColor2": "#6c717a",
+      "lnSmokeVT": 0,
+      "lnSmokeHold": 0,
+      "lnSmokeAcc": 0,
+      "lnSmokeCap": 0,
+      "contactVT": 0,
+      "contactHold": 0,
+      "contactAcc": 0,
+      "contactCap": 0,
+      "contactDist": 0,
+      "exitVT": 0,
+      "exitHold": 0,
+      "exitAcc": 0,
+      "exitCap": 0,
+      "exitDist": 0,
+      "exitSpeed": 1,
+      "lnSmokeColRand": 0.3,
+      "contactColor": "#959ba5",
+      "contactColRand": 0.3,
+      "exitColor": "#9aa0a8",
+      "exitColRand": 0.3
     },
     "R": {
       "name": "Riptide Accelerator",
@@ -1128,7 +1309,7 @@
         144,
         4530
       ],
-      "hit": 0.45,
+      "hit": 0.57,
       "coreRadius": 0.1,
       "coreLen": 1,
       "haloSize": 6,
@@ -1187,11 +1368,11 @@
       "lnColor": "#19e6ff",
       "lnFlash": 2,
       "lnFlashColor": "#8fc8ff",
-      "lnSmokeCount": 50,
-      "lnSmokeSpread": 4.6,
-      "lnSmokeSize": 4,
-      "lnSmokeFade": 5,
-      "lnSmokeOpacity": 0.52,
+      "lnSmokeCount": 154,
+      "lnSmokeSpread": 1.45,
+      "lnSmokeSize": 8,
+      "lnSmokeFade": 2.4,
+      "lnSmokeOpacity": 0.15,
       "lnSmokeDist": 22,
       "lnRandDist": 0.15,
       "lnSmokeRandDist": 0.1,
@@ -1205,17 +1386,17 @@
       "lnFlashCurve": 1.6,
       "lnFlashOffset": 0.8,
       "lnFlashDisc": 25,
-      "lnSmokeSpeed": 0.03,
-      "lnSmokeGrow": 1.1,
+      "lnSmokeSpeed": 0.05,
+      "lnSmokeGrow": 0.9,
       "lnSmokeRandSpeed": 0.1,
-      "lnSmokeRandSize": 0.33,
-      "lnSmokeRandLife": 0.4,
-      "lnSmokeRandPos": 0.4,
+      "lnSmokeRandSize": 0.1,
+      "lnSmokeRandLife": 0.3,
+      "lnSmokeRandPos": 0.2,
       "power": 5,
       "riptide": true,
       "lnSmokeSpreadType": "path",
       "lnSmokeDur": 12,
-      "lnSmokeDelay": 1,
+      "lnSmokeDelay": 1.2,
       "lnType": "path",
       "lnGlow": 1.5,
       "lnGlowOp": 0.3,
@@ -1292,7 +1473,37 @@
       "kOverride": 0,
       "kMax": 0,
       "vMin": 200,
-      "vMax": 900
+      "vMax": 900,
+      "lnVT": 0.018,
+      "lnHold": 0,
+      "lnAcc": 0,
+      "lnCap": 0,
+      "l2VT": 0.02,
+      "l2Hold": 0,
+      "l2Acc": 0,
+      "l2Cap": 0,
+      "lnSmokeColor": "#ffffff",
+      "lnSmokeColor2": "#ffffff",
+      "lnSmokeVT": 0,
+      "lnSmokeHold": 0,
+      "lnSmokeAcc": 0,
+      "lnSmokeCap": 0,
+      "contactVT": 0,
+      "contactHold": 0,
+      "contactAcc": 0,
+      "contactCap": 0,
+      "contactDist": 0,
+      "exitVT": 0,
+      "exitHold": 0,
+      "exitAcc": 0,
+      "exitCap": 0,
+      "exitDist": 0,
+      "exitSpeed": 1,
+      "lnSmokeColRand": 0.3,
+      "contactColor": "#959ba5",
+      "contactColRand": 0.3,
+      "exitColor": "#9aa0a8",
+      "exitColRand": 0.3
     },
     "C1": {
       "name": "Cannon 1",
@@ -1447,7 +1658,37 @@
       "kOverride": 0,
       "kMax": 0,
       "vMin": 0,
-      "vMax": 0
+      "vMax": 0,
+      "lnVT": 0,
+      "lnHold": 0,
+      "lnAcc": 0,
+      "lnCap": 0,
+      "l2VT": 0,
+      "l2Hold": 0,
+      "l2Acc": 0,
+      "l2Cap": 0,
+      "lnSmokeColor": "#aab0b8",
+      "lnSmokeColor2": "#6c717a",
+      "lnSmokeVT": 0,
+      "lnSmokeHold": 0,
+      "lnSmokeAcc": 0,
+      "lnSmokeCap": 0,
+      "contactVT": 0,
+      "contactHold": 0,
+      "contactAcc": 0,
+      "contactCap": 0,
+      "contactDist": 0,
+      "exitVT": 0,
+      "exitHold": 0,
+      "exitAcc": 0,
+      "exitCap": 0,
+      "exitDist": 0,
+      "exitSpeed": 1,
+      "lnSmokeColRand": 0.3,
+      "contactColor": "#959ba5",
+      "contactColRand": 0.3,
+      "exitColor": "#9aa0a8",
+      "exitColRand": 0.3
     },
     "C2": {
       "name": "Cannon 2",
@@ -1517,14 +1758,14 @@
       "lnColor": "#ff2a1a",
       "lnFlash": 2.8,
       "lnFlashColor": "#ffffff",
-      "lnSmokeCount": 70,
-      "lnSmokeSpread": 20,
-      "lnSmokeSize": 5,
+      "lnSmokeCount": 78,
+      "lnSmokeSpread": 25,
+      "lnSmokeSize": 6.15,
       "lnSmokeFade": 5,
-      "lnSmokeOpacity": 0.4,
+      "lnSmokeOpacity": 0.1,
       "lnSmokeDist": 20,
       "lnRandDist": 0.15,
-      "lnSmokeRandDist": 0.55,
+      "lnSmokeRandDist": 0.7,
       "lnSpeed": 1,
       "lnRandSpeed": 0.2,
       "lnRandSize": 0.3,
@@ -1536,10 +1777,10 @@
       "lnFlashOffset": 0.8,
       "lnFlashDisc": 5.22,
       "lnSmokeSpeed": 0.4,
-      "lnSmokeGrow": 1.5,
-      "lnSmokeRandSpeed": 0.7,
+      "lnSmokeGrow": 1.33,
+      "lnSmokeRandSpeed": 0.5,
       "lnSmokeRandSize": 0.2,
-      "lnSmokeRandLife": 0.2,
+      "lnSmokeRandLife": 0.05,
       "lnSmokeRandPos": 0.2,
       "power": 2.3,
       "lnType": "target",
@@ -1602,7 +1843,37 @@
       "kOverride": 0,
       "kMax": 0,
       "vMin": 0,
-      "vMax": 0
+      "vMax": 0,
+      "lnVT": 0,
+      "lnHold": 0,
+      "lnAcc": 0,
+      "lnCap": 0,
+      "l2VT": 0,
+      "l2Hold": 0,
+      "l2Acc": 0,
+      "l2Cap": 0,
+      "lnSmokeColor": "#ffffff",
+      "lnSmokeColor2": "#8c8c8c",
+      "lnSmokeVT": 0.066,
+      "lnSmokeHold": 0,
+      "lnSmokeAcc": 0,
+      "lnSmokeCap": 0,
+      "contactVT": 0,
+      "contactHold": 0,
+      "contactAcc": 0,
+      "contactCap": 0,
+      "contactDist": 0,
+      "exitVT": 0,
+      "exitHold": 0,
+      "exitAcc": 0,
+      "exitCap": 0,
+      "exitDist": 0,
+      "exitSpeed": 1,
+      "lnSmokeColRand": 0.65,
+      "contactColor": "#959ba5",
+      "contactColRand": 0.3,
+      "exitColor": "#9aa0a8",
+      "exitColRand": 0.3
     },
     "C3": {
       "name": "Cannon 3",
@@ -1757,7 +2028,37 @@
       "kOverride": 0,
       "kMax": 0,
       "vMin": 0,
-      "vMax": 0
+      "vMax": 0,
+      "lnVT": 0,
+      "lnHold": 0,
+      "lnAcc": 0,
+      "lnCap": 0,
+      "l2VT": 0,
+      "l2Hold": 0,
+      "l2Acc": 0,
+      "l2Cap": 0,
+      "lnSmokeColor": "#aab0b8",
+      "lnSmokeColor2": "#6c717a",
+      "lnSmokeVT": 0,
+      "lnSmokeHold": 0,
+      "lnSmokeAcc": 0,
+      "lnSmokeCap": 0,
+      "contactVT": 0,
+      "contactHold": 0,
+      "contactAcc": 0,
+      "contactCap": 0,
+      "contactDist": 0,
+      "exitVT": 0,
+      "exitHold": 0,
+      "exitAcc": 0,
+      "exitCap": 0,
+      "exitDist": 0,
+      "exitSpeed": 1,
+      "lnSmokeColRand": 0.3,
+      "contactColor": "#959ba5",
+      "contactColRand": 0.3,
+      "exitColor": "#9aa0a8",
+      "exitColRand": 0.3
     }
   }
 }
@@ -2137,7 +2438,7 @@ function makeAstProfiles(w) {
 // New launch settings, all defaulting to the old behaviour: particle group 2 (same keys with the prefix l2, off), spread type 'target' (stop at the target distance),
 // no halo / flicker / fade-in floor, smoke emission duration 0 (one-shot cloud) and no smoke delay.
 const LN2 = { Count: 0, Spread: 6, Dist: 80, Speed: 1, Fade: 3, Size: 0.35, Bright: 1.2, Color: '#ff2a1a', RandSpeed: 0.2, RandDist: 0.15, RandSize: 0.3, RandLife: 0.3, RandPos: 0.1 };
-const LNX = { Type: 'target', Glow: 0, GlowOp: 0.35, StartOp: 1, Rise: 0, Flicker: 0, FlickerAmt: 0.5, SizeEnd: 0.6 };
+const LNX = { VT: 0, Hold: 0, Acc: 0, Cap: 0, Type: 'target', Glow: 0, GlowOp: 0.35, StartOp: 1, Rise: 0, Flicker: 0, FlickerAmt: 0.5, SizeEnd: 0.6 };
 for (const k in WEAPONS) {
   const w = WEAPONS[k];
   for (const P of ['ln', 'l2']) {
@@ -2147,6 +2448,15 @@ for (const k in WEAPONS) {
   if (w.lnSmokeDur === undefined) w.lnSmokeDur = 0;
   if (w.lnSmokeDelay === undefined) w.lnSmokeDelay = 0;
   if (w.lnSmokeSpreadType === undefined) w.lnSmokeSpreadType = 'target';
+  if (w.lnSmokeColor === undefined) w.lnSmokeColor = '#aab0b8';        // smoke puff colour at launch / at the end of its life (the former fixed greys)
+  if (w.lnSmokeColor2 === undefined) w.lnSmokeColor2 = '#6c717a';
+  for (const q of ['lnSmoke', 'contact', 'exit']) for (const [x, v] of [['VT', 0], ['Hold', 0], ['Acc', 0], ['Cap', 0], ...(q === 'lnSmoke' ? [] : [['Dist', 0]])]) if (w[q + x] === undefined) w[q + x] = v;   // speed profile after the target distance: all 0 = the original behaviour
+  if (w.exitSpeed === undefined) w.exitSpeed = 1;                      // exit smoke emission speed (× the default)
+  if (w.lnSmokeColRand === undefined) w.lnSmokeColRand = 0.3;       // smoke colour randomization range per emitter (± fraction of the set colour: brightness, saturation, hue); 0 = every puff has the plain colour
+  if (w.contactColor === undefined) w.contactColor = '#959ba5';
+  if (w.contactColRand === undefined) w.contactColRand = 0.3;
+  if (w.exitColor === undefined) w.exitColor = '#9aa0a8';
+  if (w.exitColRand === undefined) w.exitColRand = 0.3;
   if (w.kOverride === undefined) w.kOverride = 0;   // fixed κ for this weapon and every effect it spawns (0 = use the global settings)
   if (w.kMax === undefined) w.kMax = 0;          // highest κ this weapon may use for its flight, launch and impact effects (0 = only the global maximum)
   if (!w.beam) {      // projectile light emission (lights the smoke puffs around a flying shot): intensity, radius at kappa = 1, colour (halo colour), flicker depth / rate
@@ -2231,10 +2541,10 @@ function textSprite(w, h, color, size) {
   const sp = new THREE.Sprite(m); sp.renderOrder = 10; sp.userData = { c, t, w, h, color, size };
   return sp;
 }
-function setLineText(sp, text) {                 // text centred in its canvas on a dark plate, so a label laid over a line reads as part of it
+function setLineText(sp, text) {                 // plain text (no plate) centred horizontally with its baseline just above the bottom edge of the canvas: the sprite's bottom edge is anchored on the line, so the line acts as the text's grid line
   const { c, t, w, h, color, size } = sp.userData, g = c.getContext('2d');
-  g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(10,14,22,0.88)'; g.beginPath(); g.roundRect ? g.roundRect(2, 2, w - 4, h - 4, 8) : g.rect(2, 2, w - 4, h - 4); g.fill();
-  g.font = '600 ' + size + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(text, w / 2, h / 2 + 1); t.needsUpdate = true;
+  g.clearRect(0, 0, w, h);
+  g.font = '600 ' + size + 'px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = color; g.fillText(text, w / 2, h - 7); t.needsUpdate = true;
 }
 function setText(sp, text) {
   const { c, t, w, h, color, size } = sp.userData, g = c.getContext('2d');
@@ -2271,7 +2581,30 @@ const LOGD_F1 = '#include <common>\n#include <logdepthbuf_pars_fragment>\n', LOG
 
 // ═════════════ PARTICLES: instanced camera-facing quads (no GPU point-size cap) ═════════════
 const LIT_N = 12;      // dynamic lights the smoke shader can use at once (flashes + shots)
-const POOL_CAP = 9000, POOL_STRIDE = 26;          // px py pz | vx vy vz | s0 s1 life age | op drag rise | r g b | r1 g1 b1 | fi stopT hold | fo flickRate flickAmt flickPhase
+// ═════════════ PARTICLE SPEED PROFILE ═════════════
+// A puff with a target distance D and launch speed v0 flies in two phases along its launch direction:
+//  A) up to the target (time T): it keeps v0 for the first share h of D, then its speed changes smoothly (quadratic ease) so that it arrives with the speed vT = f x v0 exactly at distance D.
+//     f = 0 brakes to a stop at the target (the original law: distance = v0 T / 3); f = 1 and h = 0 is plain constant speed; f > 1 speeds up on the way.
+//  B) after the target: the speed starts at vT and changes by the acceleration a (negative slows down until it stops, positive speeds up until the limit cap, 0 keeps vT).
+// profDist(t) = distance flown after t seconds. motionPlan() turns (v0, D, settings) into the time T and the per-puff parameters stored in the pool.
+function profDist(t, T, t1, v0, vT, a, cap) {
+  if (t <= t1) return v0 * t;
+  const tau = T - t1; let S = v0 * t1;
+  if (t <= T) { const x = t - t1, q = 1 - x / tau; return S + vT * x + (v0 - vT) * tau / 3 * (1 - q * q * q); }
+  S += vT * tau + (v0 - vT) * tau / 3;
+  const x = t - T;
+  if (a < 0) { const xs = vT / -a; return S + (x <= xs ? vT * x + a * x * x / 2 : vT * xs / 2); }
+  if (a > 0 && cap > vT) { const xc = (cap - vT) / a; return S + (x <= xc ? vT * x + a * x * x / 2 : vT * xc + a * xc * xc / 2 + cap * (x - xc)); }
+  return S + vT * x + a * x * x / 2;
+}
+const motOf = (wp, P) => ({ f: Math.max(0, wp[P + 'VT'] ?? 0), h: Math.min(0.95, Math.max(0, wp[P + 'Hold'] ?? 0)), a: wp[P + 'Acc'] ?? 0, cap: Math.max(0, wp[P + 'Cap'] ?? 0) });   // settings with prefix P (missing keys = the original behaviour)
+const motG = m => m.h + 3 * (1 - m.h) / (1 + 2 * m.f);                                  // phase A lasts G x D / v0
+function motionPlan(v0, D, m) { const T = motG(m) * D / v0; return { T, mo: { t1: m.h * D / v0, vT: m.f * v0, acc: m.a * v0, cap: m.cap * v0 } }; }
+function profFor(v, wp, P, k) {          // emitters without a built-in target (contact / exit smoke): a target distance of 0 = off (plain drag / lift motion), otherwise the speed profile with the target D x kappa
+  const D = wp[P + 'Dist'] ?? 0; if (!(D > 0)) return [0, undefined];
+  const pl = motionPlan(Math.max(1e-3, v.length()), D * k, motOf(wp, P)); return [pl.T, pl.mo];
+}
+const POOL_CAP = 9000, POOL_STRIDE = 31;          // px py pz | vx vy vz | s0 s1 life age | op drag rise | r g b | r1 g1 b1 | fi stopT hold | fo flickRate flickAmt flickPhase | holdT speedAtTarget accel speedCap v0
 const _pc = new THREE.Color();
 class ParticlePool {
   constructor(additive, order) {
@@ -2298,7 +2631,7 @@ void main() {
     });
     this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.visible = false; this.mesh.renderOrder = order; scene.add(this.mesh);
   }
-  add(pos, vel, s0, s1, life, c0, op, drag, rise, c1, delay, fi, stopT, hold, fo, fr, fa, fp) {
+  add(pos, vel, s0, s1, life, c0, op, drag, rise, c1, delay, fi, stopT, hold, fo, fr, fa, fp, mo) {
     if (this.n >= POOL_CAP) return;
     const d = this.d, o = this.n++ * POOL_STRIDE;
     d[o] = pos.x; d[o + 1] = pos.y; d[o + 2] = pos.z; d[o + 3] = vel.x; d[o + 4] = vel.y; d[o + 5] = vel.z;
@@ -2306,6 +2639,8 @@ void main() {
     _pc.set(c0); d[o + 13] = _pc.r; d[o + 14] = _pc.g; d[o + 15] = _pc.b;
     _pc.set(c1 || c0); d[o + 16] = _pc.r; d[o + 17] = _pc.g; d[o + 18] = _pc.b; d[o + 19] = fi || 0; d[o + 20] = stopT || 0; d[o + 21] = hold || 0;
     d[o + 22] = fo || 0; d[o + 23] = fr || 0; d[o + 24] = fa || 0; d[o + 25] = fp === undefined ? Math.random() * 6.2832 : fp;   // fade-in start level, flicker rate (Hz) / depth / phase
+    // speed profile (used when stopT > 0, see profDist): constant-speed time, speed at the target, acceleration after it, speed limit, launch speed. mo = undefined -> brake to a stop at stopT (the original law)
+    d[o + 26] = mo ? mo.t1 : 0; d[o + 27] = mo ? mo.vT : 0; d[o + 28] = mo ? mo.acc : 0; d[o + 29] = mo ? mo.cap : 0; d[o + 30] = Math.hypot(vel.x, vel.y, vel.z);
   }
   step(dt) {
     const d = this.d; let n = this.n;
@@ -2314,10 +2649,10 @@ void main() {
       d[o + 9] += dt;
       if (d[o + 9] >= d[o + 8]) { n--; if (i !== n) d.copyWithin(o, n * POOL_STRIDE, (n + 1) * POOL_STRIDE); continue; }
       if (d[o + 9] < 0) continue;
-      if (d[o + 20] > 0) {   // stop law: speed falls as (1 - t/T)^2, so the travelled distance is exactly v0 T / 3
-        const T = d[o + 20], t0 = Math.max(0, d[o + 9] - dt), t1 = d[o + 9]; let f = 0, rr = 0;
-        if (t0 < T) { const a = 1 - t0 / T, b = Math.max(0, 1 - t1 / T); f = (T / 3) * (a - b * b * b / (a * a)); rr = (b / a) * (b / a); }
-        d[o] += d[o + 3] * f; d[o + 1] += d[o + 4] * f; d[o + 2] += d[o + 5] * f; d[o + 3] *= rr; d[o + 4] *= rr; d[o + 5] *= rr; continue;
+      if (d[o + 20] > 0) {   // speed profile (see profDist): the velocity stays the launch velocity, the position moves by the distance the profile covers in this step
+        const v0 = d[o + 30], t1 = d[o + 9], t0 = Math.max(0, t1 - dt);
+        const f = v0 > 1e-6 ? (profDist(t1, d[o + 20], d[o + 26], v0, d[o + 27], d[o + 28], d[o + 29]) - profDist(t0, d[o + 20], d[o + 26], v0, d[o + 27], d[o + 28], d[o + 29])) / v0 : 0;
+        d[o] += d[o + 3] * f; d[o + 1] += d[o + 4] * f; d[o + 2] += d[o + 5] * f; continue;
       }
       d[o] += d[o + 3] * dt; d[o + 1] += d[o + 4] * dt; d[o + 2] += d[o + 5] * dt;
       const damp = Math.max(0, 1 - d[o + 11] * dt);
@@ -2341,8 +2676,8 @@ void main() {
   }
 }
 const poolNormal = new ParticlePool(false, 1), poolAdd = new ParticlePool(true, 2);
-function spawn(pos, vel, s0, s1, life, color, additive, op, drag, rise, c1, delay, fi, stopT, hold, fo, fr, fa, fp) {
-  (additive ? poolAdd : poolNormal).add(pos, vel, s0, s1, life, color, op, drag, rise, c1, delay, fi, stopT, hold, fo, fr, fa, fp);
+function spawn(pos, vel, s0, s1, life, color, additive, op, drag, rise, c1, delay, fi, stopT, hold, fo, fr, fa, fp, mo) {
+  (additive ? poolAdd : poolNormal).add(pos, vel, s0, s1, life, color, op, drag, rise, c1, delay, fi, stopT, hold, fo, fr, fa, fp, mo);
 }
 function rndVec() { const v = new V3(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1); return v.lengthSq() > 1e-4 ? v.normalize() : v.set(0, 1, 0); }
 
@@ -2395,21 +2730,24 @@ function viewCentre() {
   if (d.y < -0.02) { const k = (HOVER - camera.position.y) / d.y; return _gp.copy(camera.position).addScaledVector(d, k); }
   return _gp.set(MAP_W / 2, HOVER, MAP_H / 2);
 }
+// Particle κ defaults (powerP, refDistP, minP, maxP) are fitted to hand-tuned values: K = 2 at 200 u, K = 3 at 500 u, K = 3 at 1000 u, floor 2.
+// K = (d / refDistP) ^ powerP through the two anchors (200, 2) and (500, 3): powerP = ln(3/2) / ln(500/200) = 0.4425, refDistP = 200 / 2 ^ (1 / powerP) = 41.76; minP = 2 and maxP = 3 clamp the ends.
 // κ = how much halos, projectile cores, ribbons and impact effects are enlarged so they stay readable when the camera is far away.
 // auto: κ = (distance camera -> effect / refDist) ^ power, limited to [min, max]. fixed: κ is the `fixed` value whatever the distance.
 // Every effect uses its own position (Kat); the window size and aspect play no part. `smooth` only smooths the HUD value.
 const KREF = { fov: 45, aspect: 16 / 9, px: 1080 };   // reference camera and screen for every angle / pixel conversion
 const GOV = { tMin: 0.8, tMax: 3 };                    // visible flight governor window in seconds
-const KCFG = { auto: true, fixed: 1, refDist: 50.24, fovComp: false, power: 0.75, min: 0.8, max: 14, smooth: 0.5 }, KDEF = Object.assign({}, KCFG);
+const KCFG = { auto: true, fixed: 1, refDist: 100, fovComp: false, power: 0.7, powerP: 0.4425, refDistP: 41.76, min: 0.8, max: 6, minP: 2, maxP: 3, smooth: 0.5 }, KDEF = Object.assign({}, KCFG);
 const KREF_TAN = Math.tan(KREF.fov * Math.PI / 360);
 const PX_ANGLE = 2 * KREF_TAN / KREF.px;               // world size of one reference pixel at distance 1
-function kFormula(d, cap) {                            // d = distance camera -> effect, cap = weapon kMax (0 / none = no cap)
-  const lo = Math.max(0.01, Math.min(KCFG.min, KCFG.max)), hi = Math.max(lo, KCFG.max);
+function kFormula(d, cap, pw = KCFG.power, mn = KCFG.min, mx = KCFG.max, ref = KCFG.refDist) {            // d = distance camera -> effect, cap = weapon kMax (0 / none = no cap), pw = scaling exponent (projectiles: power, particles / smoke: powerP)
+  const lo = Math.max(0.01, Math.min(mn, mx)), hi = Math.max(lo, mx);
   const dEff = KCFG.fovComp ? d * Math.tan(camera.fov * Math.PI / 360) / KREF_TAN : d;
-  const k = KCFG.auto ? clamp(Math.pow(Math.max(5, dEff) / Math.max(1e-3, KCFG.refDist), KCFG.power), lo, hi) : Math.max(0.01, KCFG.fixed);
+  const k = KCFG.auto ? clamp(Math.pow(Math.max(5, dEff) / Math.max(1e-3, ref), pw), lo, hi) : Math.max(0.01, KCFG.fixed);
   return cap > 0 ? Math.min(k, cap) : k;
 }
 const Kat = (pos, wp) => wp && wp.kOverride > 0 ? wp.kOverride : kFormula(camera.position.distanceTo(pos), wp ? wp.kMax : 0);   // the weapon's K override (> 0) replaces the distance formula (and its Max κ) for everything that weapon spawns
+const Kp = (pos, wp) => wp && wp.kOverride > 0 ? wp.kOverride : kFormula(camera.position.distanceTo(pos), wp ? wp.kMax : 0, KCFG.powerP, KCFG.minP, KCFG.maxP, KCFG.refDistP);   // κ for particles and smoke puffs: same formula as Kat but with its own exponent, minimum and maximum (powerP, minP, maxP)
 const Lview = d => 2 * Math.max(5, d) * KREF_TAN * KREF.aspect;   // width of the reference view at distance d (ribbon length limit, beam reach)
 function updateKappa(dt) {                             // HUD only: κ at the view centre, smoothed
   kappaD = Math.max(5, camera.position.distanceTo(viewCentre()));
@@ -2572,7 +2910,7 @@ function shieldHit(tg, P, dirIn, power, outcome, wp) {
     if (disc > 0) { mkSpr(SH[p + 'Color'], loc, disc, dur, delay, SH[p + 'Curve']); mkSpr('#fff2dc', loc.clone(), disc * 0.5, dur * 0.7, delay, SH[p + 'Curve']); }
   }
   if (power >= SH.strong) {                                                    // strong hit: glowing particles spread out over the shield and dissipate (blue if absorbed, orange and slow to fade if penetrated)
-    const cnt = Math.round(SH.pCount * clamp(power / Math.max(0.1, SH.strong), 1, 2.5)), sc = Math.max(k, 0.12 * tg.Rb) * fx, base = pen ? SH.ppColor : SH.pColor;
+    const cnt = Math.round(SH.pCount * clamp(power / Math.max(0.1, SH.strong), 1, 2.5)), sc = Math.max(Kp(P, wp), 0.12 * tg.Rb) * fx, base = pen ? SH.ppColor : SH.pColor;
     const c0 = new THREE.Color(base).lerp(new THREE.Color(1, 1, 1), 0.35), c1 = new THREE.Color(base).multiplyScalar(0.35), life0 = pen ? SH.ppLife : SH.pLife;
     for (let i = 0; i < cnt; i++) {
       const t = rndVec(); t.addScaledVector(n, -t.dot(n)).normalize();
@@ -2656,7 +2994,7 @@ function createShip(o) {
   s.hlGlow.visible = false; s.hlGlow.renderOrder = 12; scene.add(s.hlGlow);
   s.atkLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(), new V3()]), new THREE.LineBasicMaterial({ color: 0xff5a5a, transparent: true, opacity: 0.85, depthTest: false }));
   s.atkLine.frustumCulled = false; s.atkLine.visible = false; s.atkLine.renderOrder = 8; scene.add(s.atkLine);
-  s.atkLbl = textSprite(192, 40, '#ffb0b0', 22); s.atkLbl.scale.set(0.12, 0.025, 1); s.atkLbl.center.set(0.5, 0.5); s.atkLbl.visible = false; s.atkLbl.userData.txt = ''; scene.add(s.atkLbl);      // distance label on the attack line
+  s.atkLbl = textSprite(192, 40, '#ffb0b0', 22); s.atkLbl.scale.set(0.12, 0.025, 1); s.atkLbl.center.set(0.5, 0); s.atkLbl.visible = false; s.atkLbl.userData.txt = ''; scene.add(s.atkLbl);      // distance label on the attack line
   s.reticle = new THREE.Sprite(new THREE.SpriteMaterial({ map: markerTex, color: 0xff5a5a, transparent: true, depthTest: false, sizeAttenuation: false, fog: false }));
   s.reticle.scale.set(0.045, 0.045, 1); s.reticle.visible = false; s.reticle.renderOrder = 9; scene.add(s.reticle);
   s.moveLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(), new V3()]), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.35, depthTest: false }));
@@ -2857,26 +3195,29 @@ function stepHoles(s, dt, now) {
     h.glare.material.color.set('#ffb25c').multiplyScalar(Math.min(1.5, a * 0.5));
   }
 }
+const HULL_SMOKE = { colRand: 0.3, speed: 1 };      // colour randomization range of the smoke that leaves the latest exit hole of a damaged ship
 function stepSmoke(s, dt) {
   if (s.rx) return;                              // reactor bloom: no hull smoke
   if (s.damaged && s.smoker) {                  // smoke from the latest exit hole
     const e = s.smoker; e.acc += 6 * dt;
-    const nW = rotN(s, e.nL), pW = toWorld(s, e.pL), sc = s.scl, k = Kat(pW, e.wp), size = Math.max(0.5 * sc, 0.6 * k);
+    const nW = rotN(s, e.nL), pW = toWorld(s, e.pL), sc = s.scl, k = Kp(pW, e.wp), size = Math.max(0.5 * sc, 0.6 * k);
     while (e.acc >= 1) {
       e.acc -= 1;
-      const v = rndVec().multiplyScalar(0.25 * sc); if (v.dot(nW) < 0) v.addScaledVector(nW, -2 * v.dot(nW)); v.addScaledVector(nW, 0.8 * sc * (0.55 + Math.random() * 0.9));
-      spawn(pW.clone().addScaledVector(nW, 0.05 * sc).addScaledVector(rndVec(), 0.06 * sc), v, size * 0.4, size * 2.5 * (0.74 + 0.53 * Math.random()), 5 * (0.7 + 0.3 * Math.random()), '#5c6168', false, 0.35, 0.8, 0.35 * sc);
+      const v = rndVec().multiplyScalar(0.25 * sc); if (v.dot(nW) < 0) v.addScaledVector(nW, -2 * v.dot(nW)); v.addScaledVector(nW, 0.8 * sc * (0.55 + Math.random() * 0.9)); v.multiplyScalar(HULL_SMOKE.speed);
+      const _hc = smokeRand('#5c6168', null, HULL_SMOKE.colRand);
+      spawn(pW.clone().addScaledVector(nW, 0.05 * sc).addScaledVector(rndVec(), 0.06 * sc), v, size * 0.4, size * 2.5 * (0.74 + 0.53 * Math.random()), 5 * (0.7 + 0.3 * Math.random()), _hc[0], false, 0.35, 0.8, 0.35 * sc, _hc[1]);
     }
   }
   for (let i = s.exitSmokers.length - 1; i >= 0; i--) {
     const e = s.exitSmokers[i]; e.age += dt;
     if (e.age >= e.dur) { s.exitSmokers.splice(i, 1); continue; }
     e.acc += e.rate * (1 - e.age / e.dur) * dt;
-    const nW = rotN(s, e.nL), pW = toWorld(s, e.pL), k = Kat(pW, e.wp), size = e.wp.exitSmokeSize * k;
+    const nW = rotN(s, e.nL), pW = toWorld(s, e.pL), k = Kp(pW, e.wp), size = e.wp.exitSmokeSize * k;
     while (e.acc >= 1) {
       e.acc -= 1;
-      const v = rndVec().multiplyScalar(0.35 * k); if (v.dot(nW) < 0) v.addScaledVector(nW, -2 * v.dot(nW)); v.addScaledVector(nW, k * (0.55 + Math.random() * 0.9));
-      spawn(pW.clone().addScaledVector(nW, 0.05).addScaledVector(rndVec(), 0.1 * k), v, size * 0.4, size * 1.9 * (0.74 + 0.53 * Math.random()), e.life * (0.7 + 0.3 * Math.random()), '#9aa0a8', false, e.op, e.drag, e.lift * k);
+      const v = rndVec().multiplyScalar(0.35 * k); if (v.dot(nW) < 0) v.addScaledVector(nW, -2 * v.dot(nW)); v.addScaledVector(nW, k * (0.55 + Math.random() * 0.9)); v.multiplyScalar(e.wp.exitSpeed ?? 1);
+      const _ec = smokeRand(e.wp.exitColor, null, e.wp.exitColRand), _em = profFor(v, e.wp, 'exit', k);
+      spawn(pW.clone().addScaledVector(nW, 0.05).addScaledVector(rndVec(), 0.1 * k), v, size * 0.4, size * 1.9 * (0.74 + 0.53 * Math.random()), e.life * (0.7 + 0.3 * Math.random()), _ec[0], false, e.op, e.drag, e.lift * k, _ec[1], 0, 0, _em[0], 0, 0, 0, 0, undefined, _em[1]);
     }
   }
 }
@@ -2897,11 +3238,12 @@ function contactLightFx(pW, nW, wp, k) {          // contact light flash: a poin
   if (wp.ctFlashDisc > 0) { const d = wp.ctFlashDisc * k; spawn(fp, new V3(), d * 0.5, d, contactFlash.dur, wp.ctFlashColor, true, 1, 0, 0); spawn(fp, new V3(), d * 0.25, d * 0.5, contactFlash.dur * 0.7, '#fff2dc', true, 1, 0, 0); }
 }
 function hullContactFx(pW, nW, wp, k) {                          // contact smoke + flash disc + light flash (hull independent: also used for asteroids)
-  const size = wp.contactSize * k;
+  const size = wp.contactSize * k, kp = Kp(pW, wp), sizeP = wp.contactSize * kp;      // size / k: flash disc; sizeP / kp: smoke particles
   for (let i = 0; i < wp.contactCount; i++) {                              // contact smoke
-    const v = rndVec().multiplyScalar(wp.contactSpread * k); if (v.dot(nW) < 0) v.addScaledVector(nW, -2 * v.dot(nW));
-    v.addScaledVector(nW, wp.contactForce * k * (0.4 + Math.random() * 1.2));
-    spawn(pW.clone().addScaledVector(nW, 0.05 * k), v, size * 0.4, size * 1.8 * (0.72 + Math.random() * 0.56), wp.contactLife * (0.67 + Math.random() * 0.67), '#959ba5', false, 0.5, wp.contactDrag, wp.contactLift * k);
+    const v = rndVec().multiplyScalar(wp.contactSpread * kp); if (v.dot(nW) < 0) v.addScaledVector(nW, -2 * v.dot(nW));
+    v.addScaledVector(nW, wp.contactForce * kp * (0.4 + Math.random() * 1.2));
+    const _cc = smokeRand(wp.contactColor, null, wp.contactColRand), _cm = profFor(v, wp, 'contact', kp);
+    spawn(pW.clone().addScaledVector(nW, 0.05 * kp), v, sizeP * 0.4, sizeP * 1.8 * (0.72 + Math.random() * 0.56), wp.contactLife * (0.67 + Math.random() * 0.67), _cc[0], false, 0.5, wp.contactDrag, wp.contactLift * kp, _cc[1], 0, 0, _cm[0], 0, 0, 0, 0, undefined, _cm[1]);
   }
   spawn(pW.clone().addScaledVector(nW, 0.08 * k), new V3(), size, size * 3.4, 0.2, '#fff3d6', true, 1, 0, 0);   // flash disc
   flashAt(pW.clone().addScaledVector(nW, 0.7 * k), wp.contactFlash, k, wp.tint);
@@ -2924,10 +3266,11 @@ function emitBurst(s, pW, dirW, k, cnt, spd, life, size, color, bright, spreadDe
   }
 }
 function hullExitFx(pW, nW, dirW, wp, k, rh) {                  // two spark bursts + exit flash; rh = capped heat-spot radius (hull independent: also used for asteroids)
-  if (wp.exLife > 0) { launchParticles('ln', wp, pW, dirW, k, wp.exLife); launchParticles('l2', wp, pW, dirW, k, wp.exLife); }      // Riptide: the exit particles are the launch particles, flying on along the shot, with a longer life
+  const kp = Kp(pW, wp);                      // exit sparks use the particle exponent; the flash discs below keep k
+  if (wp.exLife > 0) { launchParticles('ln', wp, pW, dirW, kp, wp.exLife); launchParticles('l2', wp, pW, dirW, kp, wp.exLife); }      // Riptide: the exit particles are the launch particles, flying on along the shot, with a longer life
   else {
-    emitBurst(null, pW, dirW, k, wp.b1Count, wp.b1Speed * k, wp.b1Life, wp.b1Size * k, wp.tint, wp.b1Bright, wp.b1Spread);
-    emitBurst(null, pW, dirW, k, wp.b2Count, wp.b2Speed * k, wp.b2Life, wp.b2Size * k, wp.b2, wp.b2Bright, wp.b2Spread);
+    emitBurst(null, pW, dirW, kp, wp.b1Count, wp.b1Speed * kp, wp.b1Life, wp.b1Size * kp, wp.tint, wp.b1Bright, wp.b1Spread);
+    emitBurst(null, pW, dirW, kp, wp.b2Count, wp.b2Speed * kp, wp.b2Life, wp.b2Size * kp, wp.b2, wp.b2Bright, wp.b2Spread);
   }
   const d4 = 2 * rh * wp.exitFlash;           // exit flash: 4x the heat spot
   spawn(pW.clone().addScaledVector(nW, 0.06 * k), new V3(), d4 * 0.6, d4, 1.5, wp.heat, true, 1, 0, 0);
@@ -3116,15 +3459,29 @@ function updateSmokeLights(t) {
   u.uN.value = c.length; u.uGain.value = SMOKE_LIT.gain;
 }
 function launchCone(dir, spread) { const perp = rndVec(); perp.addScaledVector(dir, -perp.dot(dir)).normalize(); const a = spread * Math.PI / 180 * Math.random(); return dir.clone().multiplyScalar(Math.cos(a)).addScaledVector(perp, Math.sin(a)); }
+const _srA = new THREE.Color(), _srB = new THREE.Color(), _srH = { h: 0, s: 0, l: 0 };
+// Smoke colour randomization shared by every smoke emitter. r = range (0.3 = about ±30 % of the set colour): brightness ×(1 ± r), saturation ×(1 ± r) plus a little tint for greys, hue ± r × 90°.
+// The same random offsets move the start and the end colour, so a puff keeps its own tint while it fades. Returns [start, end] (reused Color objects: spawn() copies them at once).
+function smokeRand(c0, c1, r) {
+  _srA.set(c0); if (c1) _srB.set(c1);
+  if (!(r > 0)) return [_srA, c1 ? _srB : undefined];
+  const tL = Math.random() * 2 - 1, tS = Math.random() * 2 - 1, tH = Math.random() * 2 - 1;
+  for (const c of c1 ? [_srA, _srB] : [_srA]) {
+    c.getHSL(_srH);
+    c.setHSL((_srH.h + r * 0.25 * tH + 1) % 1, Math.min(1, Math.max(0, _srH.s * (1 + r * tS) + r * 0.6 * Math.max(0, tS))), Math.min(1, Math.max(0, _srH.l * (1 + r * tL))));
+  }
+  return [_srA, c1 ? _srB : undefined];
+}
 function launchSmokePuff(at, dir, wp, k) {
+  const [sc0, sc1] = smokeRand(wp.lnSmokeColor, wp.lnSmokeColor2, wp.lnSmokeColRand);
   const vm = Math.max(1, wp.v), v0 = Math.max(1, vm * wp.lnSmokeSpeed * rndF(wp.lnSmokeRandSpeed)), sz = wp.lnSmokeSize * k * rndF(wp.lnSmokeRandSize), fade = Math.max(0.1, wp.lnSmokeFade * rndF(wp.lnSmokeRandLife));
   const pos = at.clone().addScaledVector(rndVec(), wp.lnSmokeRandPos * k), vel = launchCone(dir, wp.lnSmokeSpread).multiplyScalar(v0), grow = sz * wp.lnSmokeGrow * rndF(wp.lnSmokeRandSize);
   if (wp.lnSmokeSpreadType === 'path') {      // no distance target: the puff keeps its speed for its whole life, so puffs emitted at a steady rate end up evenly spaced along the path (position = speed x age)
-    spawn(pos, vel, sz * 0.4, grow, fade, '#aab0b8', false, wp.lnSmokeOpacity, 0, 0, '#6c717a', 0, 0.1, 0, 0);
+    spawn(pos, vel, sz * 0.4, grow, fade, sc0, false, wp.lnSmokeOpacity, 0, 0, sc1, 0, 0.1, 0, 0);
     return;
   }
-  const T = 3 * wp.lnSmokeDist * rndF(wp.lnSmokeRandDist) / v0;   // target mode: brakes to a stop lnSmokeDist away, then spreads and fades
-  spawn(pos, vel, sz * 0.4, grow, T + fade, '#aab0b8', false, wp.lnSmokeOpacity, 0, 0, '#6c717a', 0, 0.05, T, T / (T + fade));
+  const pl = motionPlan(v0, wp.lnSmokeDist * rndF(wp.lnSmokeRandDist), motOf(wp, 'lnSmoke')), T = pl.T;   // target mode: reaches the target distance after T (default: brakes to a stop there), then follows the after-target motion while it spreads and fades
+  spawn(pos, vel, sz * 0.4, grow, T + fade, sc0, false, wp.lnSmokeOpacity, 0, 0, sc1, 0, 0.05, T, T / (T + fade), 0, 0, 0, undefined, pl.mo);
 }
 const smokeDur = wp => wp.lnSmokeDur > 0 ? wp.lnSmokeDur : wp.lnSmokeSpreadType === 'path' ? 1 : 0.05;   // path mode needs a time span to spread over
 function stepSmokeEmitters(dt) {
@@ -3134,7 +3491,7 @@ function stepSmokeEmitters(dt) {
     const t0 = e.t; e.t += dt;                                              // e.t starts at -delay: nothing is emitted until it passes 0
     if (!e.started && e.t >= 0) { e.started = true; e.acc += 1; }
     e.acc += (Math.max(0, Math.min(e.t, dur)) - Math.max(0, Math.min(t0, dur))) * e.wp.lnSmokeCount / dur;
-    while (e.acc >= 1) { e.acc -= 1; launchSmokePuff(e.at, e.dir, e.wp, Kat(e.at, e.wp)); }
+    while (e.acc >= 1) { e.acc -= 1; launchSmokePuff(e.at, e.dir, e.wp, Kp(e.at, e.wp)); }
     if (e.t >= dur) smokeEmitters.splice(i, 1);
   }
 }
@@ -3144,25 +3501,26 @@ function launchParticles(P, wp, at, dir, k, lifeMul = 1) {      // lifeMul stret
   const n = wp[P + 'Count']; if (!(n > 0)) return;
   const vm = Math.max(1, wp.v), path = wp[P + 'Type'] === 'path', dist = wp[P + 'Dist'], col = new THREE.Color(wp[P + 'Color']);
   const c0 = col.clone().lerp(new THREE.Color(1, 1, 1), 0.3), c1 = col.clone().multiplyScalar(0.4);
-  const Tc = path ? 3 * dist / Math.max(1, vm * wp[P + 'Speed']) : 0, glow = wp[P + 'Glow'], sEnd = wp[P + 'SizeEnd'], fr = wp[P + 'Flicker'], fa = wp[P + 'FlickerAmt'];
+  const mot = motOf(wp, P), Tc = path ? motG(mot) * dist / Math.max(1, vm * wp[P + 'Speed']) : 0, glow = wp[P + 'Glow'], sEnd = wp[P + 'SizeEnd'], fr = wp[P + 'Flicker'], fa = wp[P + 'FlickerAmt'];
   for (let i = 0; i < n; i++) {
-    let v0, T;
-    if (path) { const D = Math.max(0.5, dist * (i + Math.random()) / n); T = Math.max(0.05, Tc * rndF(wp[P + 'RandSpeed'])); v0 = 3 * D / T; }
-    else { v0 = Math.max(1, vm * wp[P + 'Speed'] * rndF(wp[P + 'RandSpeed'])); T = 3 * dist * rndF(wp[P + 'RandDist']) / v0; }
+    let v0, T, D;
+    if (path) { D = Math.max(0.5, dist * (i + Math.random()) / n); T = Math.max(0.05, Tc * rndF(wp[P + 'RandSpeed'])); v0 = motG(mot) * D / T; }
+    else { v0 = Math.max(1, vm * wp[P + 'Speed'] * rndF(wp[P + 'RandSpeed'])); D = dist * rndF(wp[P + 'RandDist']); }
+    const pl = motionPlan(v0, D, mot); T = pl.T;      // time to the target distance; after it the particle follows the after-target motion (default: it has stopped)
     const sz = wp[P + 'Size'] * k * rndF(wp[P + 'RandSize']), fade = Math.max(0.1, wp[P + 'Fade'] * lifeMul * rndF(wp[P + 'RandLife'])), life = T + fade;
     const fi = wp[P + 'Rise'] > 0 ? Math.min(1, wp[P + 'Rise'] / life) : 0, fo = wp[P + 'StartOp'], ph = Math.random() * 6.2832;
     const pos = at.clone().addScaledVector(rndVec(), wp[P + 'RandPos'] * k), vel = launchCone(dir, wp[P + 'Spread']).multiplyScalar(v0);
-    spawn(pos, vel, sz, sz * sEnd, life, c0, true, wp[P + 'Bright'], 0, 0, c1, 0, fi, T, T / life, fo, fr, fa, ph);
-    if (glow > 0) spawn(pos, vel, sz * glow, sz * glow * sEnd, life, c0, true, wp[P + 'Bright'] * wp[P + 'GlowOp'], 0, 0, c1, 0, fi, T, T / life, fo, fr, fa, ph);   // soft halo: the particle seems to emit light
+    spawn(pos, vel, sz, sz * sEnd, life, c0, true, wp[P + 'Bright'], 0, 0, c1, 0, fi, T, T / life, fo, fr, fa, ph, pl.mo);
+    if (glow > 0) spawn(pos, vel, sz * glow, sz * glow * sEnd, life, c0, true, wp[P + 'Bright'] * wp[P + 'GlowOp'], 0, 0, c1, 0, fi, T, T / life, fo, fr, fa, ph, pl.mo);   // soft halo: the particle seems to emit light
   }
 }
 function launchFx(p) {
   const wp = p.wp; if (wp.beam) return;
-  const at = p.start, dir = p.dir, k = Kat(at, wp);
-  launchParticles('ln', wp, at, dir, k); launchParticles('l2', wp, at, dir, k);
+  const at = p.start, dir = p.dir, k = Kat(at, wp), kp = Kp(at, wp);      // k: flash / light, kp: particles and smoke
+  launchParticles('ln', wp, at, dir, kp); launchParticles('l2', wp, at, dir, kp);
   if (wp.lnSmokeCount > 0) {     // smoke cloud: all puffs at once, or (emission duration > 0 / path spread / delay) an emitter that stays on the launcher
     if (wp.lnSmokeDur > 0 || wp.lnSmokeDelay > 0 || wp.lnSmokeSpreadType === 'path') smokeEmitters.push({ sh: p.sh, wp, dir: dir.clone(), at: at.clone(), t: -wp.lnSmokeDelay, acc: 0, started: false });
-    else for (let i = 0; i < wp.lnSmokeCount; i++) launchSmokePuff(at, dir, wp, k);
+    else for (let i = 0; i < wp.lnSmokeCount; i++) launchSmokePuff(at, dir, wp, kp);
   }
   if (wp.lnFlash > 0) {          // muzzle flash: a point light plus a glow disc
     const fp = at.clone().addScaledVector(dir, wp.lnFlashOffset * k);
@@ -3547,7 +3905,8 @@ const RSPEC = [
     ['rxDzDust', 'Dust amount (×)', '×', 0, 4, 0.1, 1],
     ['rxDzSpeed', 'Pieces and dust drift speed (× object radius per second)', '×/s', 0.02, 3, 0.02, 0.35],
     ['rxDzGlow', 'Blue glow of the random glowing pieces (emission + halo strength)', '', 0, 10, 0.1, 3.5],
-    ['rxDzGlowShare', 'Share of the pieces that glow (parts still attached and flying pieces)', '', 0, 1, 0.01, 0.18]]]
+    ['rxDzGlowShare', 'Share of the pieces that glow (parts still attached and flying pieces)', '', 0, 1, 0.01, 0.18],
+    ['rxDzDustColRand', 'Dust and smoke puff colour randomization range (± fraction of the colour)', '', 0, 1, 0.05, 0.3]]]
 ];
 {                                      // same row layout as the destruction panel (slider + number box)
   const box = $('rxCfg');
@@ -3584,11 +3943,16 @@ const SPREAD_OPTS = [['target', 'Target distance: all stop about the distance aw
 const pgGroups = (P, title, open) => [
   [title, open, 'p', [
     [P + 'Count', 'Particles', '', 0, 300, 1], [P + 'Type', 'Spread type', 'select', SPREAD_OPTS], [P + 'Spread', 'Cone spread', '°', 0, 45, 0.5], [P + 'Dist', 'Max / target distance', 'u', 1, 800, 1],
-    [P + 'Speed', 'Launch speed (× missile speed)', '×', 0.05, 3, 0.05], [P + 'Fade', 'Dim and fade-out time', 's', 0.2, 30, 0.1], [P + 'Size', 'Particle size', 'u', 0.02, 8, 0.01],
+    [P + 'Speed', 'Launch speed (× missile speed)', '×', 0.05, 10, 0.05], [P + 'Fade', 'Dim and fade-out time', 's', 0.2, 30, 0.1], [P + 'Size', 'Particle size', 'u', 0.02, 8, 0.01],
     [P + 'SizeEnd', 'Size at the end (× start size)', '×', 0.1, 3, 0.05], [P + 'Bright', 'Brightness', '', 0, 2, 0.05], [P + 'Color', 'Colour', 'color'],
     [P + 'Glow', 'Light halo size (× particle size, 0 = none)', '×', 0, 8, 0.1], [P + 'GlowOp', 'Light halo brightness (× particle)', '', 0, 2, 0.05],
     [P + 'StartOp', 'Opacity at launch (share of full, needs a rise time)', '', 0, 1, 0.01], [P + 'Rise', 'Rise time from launch opacity to full (0 = off)', 's', 0, 10, 0.1],
     [P + 'Flicker', 'Flicker rate (0 = none)', 'Hz', 0, 10, 0.1], [P + 'FlickerAmt', 'Flicker depth', '', 0, 1, 0.05]]],
+  [title + ': motion after target', false, 'p', [
+    [P + 'Hold', 'Constant-speed share of the way to the target (0 = braking starts at once)', '', 0, 0.95, 0.05],
+    [P + 'VT', 'Speed at the target distance (× launch speed; 0 = brake to a stop there)', '×', 0, 3, 0.05],
+    [P + 'Acc', 'Acceleration after the target (× launch speed per second: − slows down, + speeds up, 0 = constant speed)', '×/s', -2, 2, 0.05],
+    [P + 'Cap', 'Speed limit when accelerating after the target (× launch speed, 0 = none)', '×', 0, 5, 0.1]]],
   [title + ': randomization', false, 'p', [
     [P + 'RandSpeed', 'Speed / travel time (± fraction)', '', 0, 0.9, 0.05], [P + 'RandDist', 'Target distance (± fraction, target type only)', '', 0, 0.9, 0.05], [P + 'RandSize', 'Size (± fraction)', '', 0, 0.9, 0.05],
     [P + 'RandLife', 'Fade time (± fraction)', '', 0, 0.9, 0.05], [P + 'RandPos', 'Start position scatter', 'u', 0, 3, 0.05]]]];
@@ -3641,16 +4005,32 @@ const PS = [
   ['Launch: smoke emitter', true, 'p', [
     ['lnSmokeCount', 'Puffs (total over the emission duration)', '', 0, 300, 1], ['lnSmokeSpreadType', 'Spread type', 'select', [['target', 'Target distance: puffs brake to a stop at the distance'], ['path', 'Path: constant speed, no target (puffs end up evenly spaced along the path)']]],
     ['lnSmokeDelay', 'Emission delay after the shot', 's', 0, 30, 0.1], ['lnSmokeDur', 'Emission duration (0 = all puffs at once; path type: 0 = 1 s)', 's', 0, 30, 0.5], ['lnSmokeSpread', 'Cone spread', '°', 0, 45, 0.5],
-    ['lnSmokeDist', 'Target distance (target type only)', 'u', 1, 500, 1], ['lnSmokeSpeed', 'Launch speed (× missile speed)', '×', 0.02, 3, 0.02],
+    ['lnSmokeDist', 'Target distance (target type only)', 'u', 1, 500, 1], ['lnSmokeSpeed', 'Launch speed (× missile speed)', '×', 0.02, 10, 0.02],
     ['lnSmokeSize', 'Puff size', 'u', 0.05, 8, 0.05], ['lnSmokeGrow', 'Growth at the end (× size)', '×', 1, 8, 0.1], ['lnSmokeFade', 'Spread and fade-out time', 's', 0.5, 30, 0.1],
     ['lnSmokeOpacity', 'Opacity', '', 0, 1, 0.05]]],
+  ['Launch: smoke motion (target type)', false, 'p', [
+    ['lnSmokeHold', 'Constant-speed share of the way to the target (0 = braking starts at once)', '', 0, 0.95, 0.05],
+    ['lnSmokeVT', 'Speed at the target distance (× launch speed; 0 = brake to a stop there)', '×', 0, 3, 0.05],
+    ['lnSmokeAcc', 'Acceleration after the target (× launch speed per second: − slows down, + speeds up, 0 = constant speed)', '×/s', -2, 2, 0.05],
+    ['lnSmokeCap', 'Speed limit when accelerating after the target (× launch speed, 0 = none)', '×', 0, 5, 0.1]]],
+  ['Launch: smoke colour', true, 'p', [
+    ['lnSmokeColor', 'Puff colour (start)', 'color'], ['lnSmokeColor2', 'Puff colour (end of life)', 'color'],
+    ['lnSmokeColRand', 'Colour randomization range (± fraction of the colour)', '', 0, 1, 0.05]], null,
+    'Colour randomization: every puff gets its own random brightness, saturation and hue within this range of the colours above (0.3 = about ±30 %). The same offsets move the start and end colour, so a puff keeps its tint while it fades. 0 = all puffs use the plain colours.'],
   ['Launch: smoke randomization', false, 'p', [
     ['lnSmokeRandSpeed', 'Speed (± fraction)', '', 0, 0.9, 0.05], ['lnSmokeRandDist', 'Target distance (± fraction)', '', 0, 0.9, 0.05], ['lnSmokeRandSize', 'Size (± fraction)', '', 0, 0.9, 0.05], ['lnSmokeRandLife', 'Fade time (± fraction)', '', 0, 0.9, 0.05],
     ['lnSmokeRandPos', 'Start position scatter', 'u', 0, 3, 0.05]]],
   ['Contact effect', false, '', [
     ['contactCount', 'Smoke puffs', '', 0, 80, 1], ['contactSize', 'Puff size', 'u', 0.2, 12, 0.05], ['contactForce', 'Emission force', 'u/s', 0, 10, 0.1],
     ['contactSpread', 'Spread', 'u/s', 0, 3, 0.05], ['contactLift', 'Smoke lift (negative sinks)', 'u/s²', -3, 3, 0.05], ['contactDrag', 'Air drag', '', 0, 3, 0.05],
-    ['contactLife', 'Fade time', 's', 0.2, 8, 0.05], ['contactFlash', 'Light flash', '', 0, 3, 0.1]]],
+    ['contactLife', 'Fade time', 's', 0.2, 8, 0.05], ['contactFlash', 'Light flash', '', 0, 3, 0.1],
+    ['contactColor', 'Smoke colour', 'color'], ['contactColRand', 'Smoke colour randomization range (± fraction of the colour)', '', 0, 1, 0.05]]],
+  ['Contact effect: motion toward a target distance', false, '', [
+    ['contactDist', 'Target distance (× κ; 0 = off: plain drag and lift motion)', 'u', 0, 300, 1],
+    ['contactHold', 'Constant-speed share of the way to the target (0 = braking starts at once)', '', 0, 0.95, 0.05],
+    ['contactVT', 'Speed at the target distance (× emission speed; 0 = brake to a stop there)', '×', 0, 3, 0.05],
+    ['contactAcc', 'Acceleration after the target (× emission speed per second: − slows down, + speeds up, 0 = constant speed)', '×/s', -2, 2, 0.05],
+    ['contactCap', 'Speed limit when accelerating after the target (× emission speed, 0 = none)', '×', 0, 5, 0.1]]],
   ['Contact effect: light flash (hull entry)', false, 'p', [
     ['ctFlash', 'Light intensity (0 = off)', '', 0, 6, 0.1], ['ctFlashSize', 'Light radius', 'u', 1, 100, 0.5], ['ctFlashTime', 'Duration', 's', 0.02, 2, 0.01],
     ['ctFlashCurve', 'Fade curve (higher = sharper)', '', 0.3, 5, 0.1], ['ctFlashOffset', 'Offset out of the hull', 'u', -2, 10, 0.1],
@@ -3664,7 +4044,15 @@ const PS = [
   ['Exit smoke emitter', false, '', [
     ['exitRate', 'Puffs per second', '', 0, 60, 1], ['exitDur', 'Duration', 's', 0.5, 15, 0.5], ['exitSmokeSize', 'Puff size', 'u', 0.1, 12, 0.05],
     ['exitLife', 'Puff fade time', 's', 0.5, 8, 0.1], ['exitOpacity', 'Opacity', '', 0, 1, 0.05], ['exitDrag', 'Air drag', '', 0, 3, 0.05],
-    ['exitLift', 'Smoke lift', 'u/s²', -3, 3, 0.05]]],
+    ['exitLift', 'Smoke lift', 'u/s²', -3, 3, 0.05],
+    ['exitColor', 'Smoke colour', 'color'], ['exitColRand', 'Smoke colour randomization range (± fraction of the colour)', '', 0, 1, 0.05],
+    ['exitSpeed', 'Emission speed (× default)', '×', 0, 8, 0.05]]],
+  ['Exit smoke: motion toward a target distance', false, '', [
+    ['exitDist', 'Target distance (× κ; 0 = off: plain drag and lift motion)', 'u', 0, 300, 1],
+    ['exitHold', 'Constant-speed share of the way to the target (0 = braking starts at once)', '', 0, 0.95, 0.05],
+    ['exitVT', 'Speed at the target distance (× emission speed; 0 = brake to a stop there)', '×', 0, 3, 0.05],
+    ['exitAcc', 'Acceleration after the target (× emission speed per second: − slows down, + speeds up, 0 = constant speed)', '×/s', -2, 2, 0.05],
+    ['exitCap', 'Speed limit when accelerating after the target (× emission speed, 0 = none)', '×', 0, 5, 0.1]]],
   ['Damage and surface heating', false, '', [
     ['dmgSize', 'Black scorch size', 'u', 0.1, 12, 0.05], ['heatSize', 'Heat spot size', 'u', 0.1, 12, 0.05], ['heatTime', 'Heat fading time', 's', 1, 60, 0.5],
     ['exitFlash', 'Exit flash size (× heat spot)', '×', 1, 20, 0.5]]],
@@ -3751,7 +4139,7 @@ astMat.onBeforeCompile = sh => {           // per-instance heat glow: the instan
 };
 // ---- ice asteroids: three overlapping cuboids (unit space, scaled by the asteroid's dims) in white / light blue-cyan; no heat shader (ice never glows) ----
 const ICE_FX = { rate: 70, durMin: 10, durMax: 30, speedMin: 1.6, speedMax: 3, spread: 0.15, drag: 1.1, lifeMin: 1.6, lifeMax: 2.6, size0: 0.2, size1: 0.7, opacity: 0.42, lift: 0.03,
-  shCount: 45, shSpeedMin: 4, shSpeedMax: 20, shLife: 4, shSize: 0.15, shDrag: 0.7, shFall: 1.2, shOpacity: 1 };      // live ice effect settings (vapor emitters + shards), edited in Map > Asteroid field > Ice effects
+  shCount: 45, shSpeedMin: 4, shSpeedMax: 20, shLife: 4, shSize: 0.15, shDrag: 0.7, shFall: 1.2, shOpacity: 1, colRand: 0.3 };      // live ice effect settings (vapor emitters + shards), edited in Map > Asteroid field > Ice effects
 const ICE_PARTS = [[-0.18, -0.12, 0.0, 0.64, 0.76, 0.70], [0.20, 0.10, -0.08, 0.60, 0.80, 0.58], [0.0, -0.22, 0.20, 0.50, 0.50, 0.60]];      // cx, cy, cz, sx, sy, sz (they overlap, so the cluster is one connected body)
 const iceEnv = (() => {                      // small procedural sky box (bright top, dark bottom, a few bright patches) so the ice has something to reflect
   const faces = [];
@@ -4052,21 +4440,22 @@ function stepAstSmokers(dt) {            // exit smoke that follows the rock it 
     if (e.ice) {                                                // vapor emitter: dense, thin streams in both directions along the shot line
       e.acc += ICE_FX.rate * (1 - 0.6 * sstep(0.75, 1, e.age / e.dur)) * dt;
       _amn.copy(e.ln).applyQuaternion(a.q); _amp.copy(e.lp).applyQuaternion(a.q).add(_amc.set(e.f.x + a.hx + a.ox, a.hy + a.oy, e.f.z + a.hz + a.oz));
-      const k = Kat(_amp, e.wp);
+      const k = Kp(_amp, e.wp);
       while (e.acc >= 1) {
         e.acc -= 1; const F = ICE_FX, sg = Math.random() < 0.5 ? 1 : -1, sp0 = Math.min(F.speedMin, F.speedMax), sp1 = Math.max(F.speedMin, F.speedMax), l0 = Math.min(F.lifeMin, F.lifeMax), l1 = Math.max(F.lifeMin, F.lifeMax);
-        const v = rndVec().multiplyScalar(F.spread * k).addScaledVector(_amn, sg * k * (sp0 + Math.random() * (sp1 - sp0)));
-        spawn(_amp.clone().addScaledVector(rndVec(), 0.05 * k), v, F.size0 * k, F.size1 * k * (0.8 + 0.4 * Math.random()), Math.max(0.1, l0 + Math.random() * (l1 - l0)), '#e6f8ff', false, F.opacity, F.drag, F.lift * k, '#bfe6f5');
+        const _ic = smokeRand('#e6f8ff', '#bfe6f5', F.colRand), v = rndVec().multiplyScalar(F.spread * k).addScaledVector(_amn, sg * k * (sp0 + Math.random() * (sp1 - sp0)));
+        spawn(_amp.clone().addScaledVector(rndVec(), 0.05 * k), v, F.size0 * k, F.size1 * k * (0.8 + 0.4 * Math.random()), Math.max(0.1, l0 + Math.random() * (l1 - l0)), _ic[0], false, F.opacity, F.drag, F.lift * k, _ic[1]);
       }
       continue;
     }
     e.acc += e.rate * (1 - e.age / e.dur) * dt;
     _amn.copy(e.ln).applyQuaternion(a.q); _amp.copy(e.lp).applyQuaternion(a.q).add(_amc.set(e.f.x + a.hx + a.ox, a.hy + a.oy, e.f.z + a.hz + a.oz));
-    const k = Kat(_amp, e.wp), size = e.wp.exitSmokeSize * k;
+    const k = Kp(_amp, e.wp), size = e.wp.exitSmokeSize * k;
     while (e.acc >= 1) {
       e.acc -= 1;
-      const v = rndVec().multiplyScalar(0.35 * k); if (v.dot(_amn) < 0) v.addScaledVector(_amn, -2 * v.dot(_amn)); v.addScaledVector(_amn, k * (0.55 + Math.random() * 0.9));
-      spawn(_amp.clone().addScaledVector(_amn, 0.05).addScaledVector(rndVec(), 0.1 * k), v, size * 0.4, size * 1.9 * (0.74 + 0.53 * Math.random()), e.life * (0.7 + 0.3 * Math.random()), '#9aa0a8', false, e.op, e.drag, e.lift * k);
+      const v = rndVec().multiplyScalar(0.35 * k); if (v.dot(_amn) < 0) v.addScaledVector(_amn, -2 * v.dot(_amn)); v.addScaledVector(_amn, k * (0.55 + Math.random() * 0.9)); v.multiplyScalar(e.wp.exitSpeed ?? 1);
+      const _ec = smokeRand(e.wp.exitColor, null, e.wp.exitColRand), _em = profFor(v, e.wp, 'exit', k);
+      spawn(_amp.clone().addScaledVector(_amn, 0.05).addScaledVector(rndVec(), 0.1 * k), v, size * 0.4, size * 1.9 * (0.74 + 0.53 * Math.random()), e.life * (0.7 + 0.3 * Math.random()), _ec[0], false, e.op, e.drag, e.lift * k, _ec[1], 0, 0, _em[0], 0, 0, 0, 0, undefined, _em[1]);
     }
   }
 }
@@ -4097,7 +4486,7 @@ function astImpact(f, a, p, wp, r, enter, leave) {
   if (a.ice) {                               // ice: no contact fx, no scorch, no heating, the shot flies on. Two vapor emitters (entry and exit point) blow thin dense streams both ways along the shot line
     const ld = dir.clone().applyQuaternion(a.qi);
     for (const [on, pt] of [[enter, E], [leave, X]]) if (on) {
-      const k = pt === E ? kE : kX;
+      const k = Kp(pt, wp);                      // ice shards are particles
       const lp = new V3(pt.x - f.x - a.hx - a.ox, pt.y - a.hy - a.oy, pt.z - f.z - a.hz - a.oz).applyQuaternion(a.qi);
       astSmokers.push({ ice: true, f, a, lp, ln: ld.clone(), age: 0, acc: 0, wp, dur: Math.min(ICE_FX.durMin, ICE_FX.durMax) + Math.random() * Math.abs(ICE_FX.durMax - ICE_FX.durMin) });
       const nrm = AXV[on === enter && pt === E ? r.axIn : r.axOut].clone().multiplyScalar(pt === E ? r.sIn : r.sOut).applyQuaternion(a.q);
@@ -4158,11 +4547,13 @@ function astRow(parent, label, unit, min, max, step, get, set) {
   const IR = [['Vapor', null], ['Puffs per second (per emitter)', '/s', 0, 300, 1, 'rate'], ['Emitting time min', 's', 1, 60, 0.5, 'durMin'], ['Emitting time max', 's', 1, 60, 0.5, 'durMax'],
     ['Stream speed min', 'u/s', 0, 20, 0.1, 'speedMin'], ['Stream speed max', 'u/s', 0, 20, 0.1, 'speedMax'], ['Spread (sideways)', 'u/s', 0, 5, 0.05, 'spread'], ['Air drag (higher = shorter stream)', '', 0, 5, 0.05, 'drag'],
     ['Puff life min', 's', 0.2, 10, 0.1, 'lifeMin'], ['Puff life max', 's', 0.2, 10, 0.1, 'lifeMax'], ['Puff size start', 'u', 0.02, 5, 0.01, 'size0'], ['Puff size end', 'u', 0.02, 8, 0.01, 'size1'],
-    ['Opacity', '', 0, 1, 0.01, 'opacity'], ['Lift (negative sinks)', 'u/s²', -2, 2, 0.01, 'lift'],
+    ['Opacity', '', 0, 1, 0.01, 'opacity'], ['Lift (negative sinks)', 'u/s²', -2, 2, 0.01, 'lift'], ['Colour randomization range (± fraction)', '', 0, 1, 0.05, 'colRand'],
     ['Shards', null], ['Shard count (per entry / exit)', '', 0, 400, 1, 'shCount'], ['Shard speed min', 'u/s', 0, 100, 0.5, 'shSpeedMin'], ['Shard speed max', 'u/s', 0, 100, 0.5, 'shSpeedMax'],
     ['Shard fade time', 's', 0.2, 20, 0.1, 'shLife'], ['Shard size', 'u', 0.01, 2, 0.01, 'shSize'], ['Shard air drag', '', 0, 5, 0.05, 'shDrag'], ['Shard fall (gravity)', 'u/s²', -5, 10, 0.1, 'shFall'], ['Shard opacity', '', 0, 1, 0.01, 'shOpacity']];
   for (const r of IR) { if (r[1] === null) { const h = document.createElement('p'); h.className = 'tip'; h.innerHTML = '<b>' + r[0] + '</b>'; ice.append(h); } else astRow(ice, r[0], r[1], r[2], r[3], r[4], () => ICE_FX[r[5]], v => { ICE_FX[r[5]] = v; }); }
   cfg.append(ice);
+  astRow($('dmgCfg'), 'Hole smoke emission speed (× default)', '×', 0, 5, 0.05, () => HULL_SMOKE.speed, v => { HULL_SMOKE.speed = v; });
+  astRow($('dmgCfg'), 'Hole smoke colour randomization range (± fraction of the colour)', '', 0, 1, 0.05, () => HULL_SMOKE.colRand, v => { HULL_SMOKE.colRand = v; });
   const sd = document.createElement('div'); sd.innerHTML = '<label class="lbl">Seed (empty = random)</label><input type="text" style="width:100%">'; const si = sd.querySelector('input');
   si.addEventListener('input', () => { AST_CFG.seed = si.value; }); si.addEventListener('keydown', e => { if (e.key === 'Enter') si.blur(); }); cfg.append(sd); astSyncs.push(() => { si.value = AST_CFG.seed; });
   const d = document.createElement('details'); d.innerHTML = '<summary>Size classes</summary><p class="tip">Share is relative (50 / 30 / 15 / 5 = 50 % small …). Sizes are the cuboid side length; each axis varies ±30 %. Applies when a field is spawned or re-applied.</p>';
@@ -4767,7 +5158,7 @@ function stepPieces(dt) {
     PCS.age[i] += dt;
     if (PCS.age[i] >= PCS.life[i]) {                                   // a piece ends as a puff of dust
       _pp.set(PCS.pos[i * 3], PCS.pos[i * 3 + 1], PCS.pos[i * 3 + 2]);
-      if (Math.random() < 0.6) spawn(_pp, _ps.set(PCS.vel[i * 3], PCS.vel[i * 3 + 1], PCS.vel[i * 3 + 2]).multiplyScalar(0.3), PCS.sz[i] * 0.8, PCS.sz[i] * 3.2, 1.6 + Math.random(), '#8f949a', false, 0.35, 1.2, 0.01, '#6f747a');
+      if (Math.random() < 0.6) { const _pcc = smokeRand('#8f949a', '#6f747a', DC.rxDzDustColRand); spawn(_pp, _ps.set(PCS.vel[i * 3], PCS.vel[i * 3 + 1], PCS.vel[i * 3 + 2]).multiplyScalar(0.3), PCS.sz[i] * 0.8, PCS.sz[i] * 3.2, 1.6 + Math.random(), _pcc[0], false, 0.35, 1.2, 0.01, _pcc[1]); }
       n--; if (i !== n) for (const [arr, w] of [[PCS.pos, 3], [PCS.vel, 3], [PCS.ang, 3], [PCS.spin, 3], [PCS.col, 3], [PCS.sz, 1], [PCS.age, 1], [PCS.life, 1], [PCS.gl, 1]]) for (let k = 0; k < w; k++) arr[i * w + k] = arr[n * w + k];
       continue;
     }
@@ -4807,9 +5198,9 @@ function stepDis(dt) {
         addPiece(p, vel, size, life, glow ? new THREE.Color(o.col).lerp(_bcol, 0.45) : o.col, glow);
         if (glow) spawn(p, vel.clone(), Math.max(size * 8, 0.35 * k0), 0.05, life * 0.85, _hcol, true, hop, 0.7, 0, '#ffffff', 0, 0.15, 0, 0, 0, 3, 0.35);      // halo riding on the glowing piece
         spawn(p, new V3(), o.pieceSize * 2.2, o.pieceSize * 0.4, 0.4, DC.rxColor, true, 0.9, 0, 0, '#ffffff'); }
-      if (o.dDone < dAcc) { o.dDone++; did = true; const p = o.sample(front());
+      if (o.dDone < dAcc) { o.dDone++; did = true; const p = o.sample(front()), _dc = smokeRand(o.dustCol, '#5f646a', DC.rxDzDustColRand);
         _dsd.copy(p).sub(o.C); if (_dsd.lengthSq() < 1e-6) _dsd.copy(rndVec()); _dsd.normalize().multiplyScalar(0.5).addScaledVector(rndVec(), 0.7).multiplyScalar(DC.rxDzSpeed * o.R * (0.2 + 0.6 * Math.random()));
-        spawn(p, _dsd.clone(), Math.max(o.R * 0.04, 0.12 * k0), Math.max(o.R * (0.25 + 0.3 * Math.random()), 0.5 * k0), 2.2 + Math.random() * 2.8, o.dustCol, false, 0.5, 0.9, 0.02, '#5f646a'); }
+        spawn(p, _dsd.clone(), Math.max(o.R * 0.04, 0.12 * k0), Math.max(o.R * (0.25 + 0.3 * Math.random()), 0.5 * k0), 2.2 + Math.random() * 2.8, _dc[0], false, 0.5, 0.9, 0.02, _dc[1]); }
       if (o.sDone < sAcc) { o.sDone++; did = true; const p = o.sample(front());
         _dsd.copy(rndVec()).multiplyScalar(DC.rxDzSpeed * o.R * (0.4 + Math.random()));
         spawn(p, _dsd.clone(), Math.max(o.pieceSize * 0.7, 0.08 * k0), 0.02, 0.3 + Math.random() * 0.4, DC.rxColor, true, 1, 1.5, 0, '#ffffff'); }
@@ -5398,17 +5789,21 @@ function showNav(on) { nav.on = on; $('nav').hidden = !on; document.body.classLi
 // Nothing here is linked to the Projectiles settings: AC holds the effect's own values, ACX the copy of the Riptide launch / exit-side particle groups.
 const AC = {}, ACX = {}, acResets = [];
 {
-  const R = WEAPONS.R, re = /^(ln|l2)(Count|Type|Spread|Dist|Speed|Fade|Size|SizeEnd|Bright|Color|Glow|GlowOp|StartOp|Rise|Flicker|FlickerAmt|RandSpeed|RandDist|RandSize|RandLife|RandPos)$/;
+  const R = WEAPONS.R, re = /^(ln|l2)(Count|Type|Spread|Dist|Speed|Fade|Size|SizeEnd|Bright|Color|Glow|GlowOp|StartOp|Rise|Flicker|FlickerAmt|VT|Hold|Acc|Cap|RandSpeed|RandDist|RandSize|RandLife|RandPos)$/;
   ACX.v = R.v; ACX.exLife = R.exLife;
   for (const k in R) if (re.test(k)) ACX[k] = R[k];
 }
 const acPgRows = P => [
   [P + 'Count', 'Particles', '', 0, 300, 1], [P + 'Type', 'Spread type', 'select', [['target', 'Target'], ['path', 'Path']]], [P + 'Spread', 'Cone spread', '°', 0, 45, 0.5],
-  [P + 'Dist', 'Max / target distance', 'u', 1, 800, 1], [P + 'Speed', 'Launch speed (× reference speed)', '×', 0.05, 3, 0.05], [P + 'Fade', 'Dim and fade-out time', 's', 0.2, 30, 0.1],
+  [P + 'Dist', 'Max / target distance', 'u', 1, 800, 1], [P + 'Speed', 'Launch speed (× reference speed)', '×', 0.05, 10, 0.05], [P + 'Fade', 'Dim and fade-out time', 's', 0.2, 30, 0.1],
   [P + 'Size', 'Particle size', 'u', 0.02, 8, 0.01], [P + 'SizeEnd', 'Size at the end (× start size)', '×', 0.1, 3, 0.05], [P + 'Bright', 'Brightness', '', 0, 2, 0.05], [P + 'Color', 'Colour', 'color'],
   [P + 'Glow', 'Light halo size (× particle size, 0 = none)', '×', 0, 8, 0.1], [P + 'GlowOp', 'Light halo brightness', '', 0, 2, 0.05],
   [P + 'StartOp', 'Opacity at launch (needs a rise time)', '', 0, 1, 0.01], [P + 'Rise', 'Rise time to full opacity (0 = off)', 's', 0, 10, 0.1],
-  [P + 'Flicker', 'Flicker rate (0 = none)', 'Hz', 0, 10, 0.1], [P + 'FlickerAmt', 'Flicker depth', '', 0, 1, 0.05]];
+  [P + 'Flicker', 'Flicker rate (0 = none)', 'Hz', 0, 10, 0.1], [P + 'FlickerAmt', 'Flicker depth', '', 0, 1, 0.05],
+  [P + 'Hold', 'Constant-speed share of the way to the target (0 = braking starts at once)', '', 0, 0.95, 0.05],
+  [P + 'VT', 'Speed at the target distance (× launch speed; 0 = brake to a stop)', '×', 0, 3, 0.05],
+  [P + 'Acc', 'Acceleration after the target (× launch speed per second: − slows down, + speeds up, 0 = constant speed)', '×/s', -2, 2, 0.05],
+  [P + 'Cap', 'Speed limit when accelerating after the target (× launch speed, 0 = none)', '×', 0, 5, 0.1]];
 const acRndRows = P => [
   [P + 'RandSpeed', 'Speed / travel time (± fraction)', '', 0, 0.9, 0.05], [P + 'RandDist', 'Target distance (± fraction, target type)', '', 0, 0.9, 0.05], [P + 'RandSize', 'Size (± fraction)', '', 0, 0.9, 0.05],
   [P + 'RandLife', 'Fade time (± fraction)', '', 0, 0.9, 0.05], [P + 'RandPos', 'Start position scatter', 'u', 0, 3, 0.05]];
@@ -5436,7 +5831,7 @@ const ACSPEC = (() => {
     ['Vapor stream (smoke puffs)', [
       ['acVapRate', 'Puffs per second', '/s', 0, 80, 1, 10], ['acVapSize', 'Puff size (× ship scale)', 'u', 0.05, 6, 0.05, 0.7], ['acVapGrow', 'Growth at the end (× size)', '×', 1, 8, 0.1, 3],
       ['acVapSpeed', 'Exit speed (× ship scale)', 'u/s', 0, 30, 0.1, 1.8], ['acVapSpread', 'Cone spread', '°', 0, 80, 1, 25], ['acVapLife', 'Lifetime', 's', 0.5, 20, 0.1, 4.5],
-      ['acVapOpacity', 'Opacity', '', 0, 1, 0.05, 0.4], ['acVapLift', 'Lift (× ship scale)', 'u/s', 0, 5, 0.05, 0.5], ['acVapDrag', 'Drag', '', 0, 3, 0.05, 0.7], ['acVapColor', 'Colour', 'color', '#c4e6d9']], AC],
+      ['acVapOpacity', 'Opacity', '', 0, 1, 0.05, 0.4], ['acVapLift', 'Lift (× ship scale)', 'u/s', 0, 5, 0.05, 0.5], ['acVapDrag', 'Drag', '', 0, 3, 0.05, 0.7], ['acVapColor', 'Colour', 'color', '#c4e6d9'], ['acVapColRand', 'Colour randomization range (± fraction of the colour)', '', 0, 1, 0.05, 0.3]], AC],
     ['Ignition stream (glow + particles)', [
       ['acIgnGlow', 'Glowing point size (× ship scale)', 'u', 0.05, 4, 0.05, 0.8], ['acIgnGlowColor', 'Glowing point colour', 'color', '#ffffff'], ['acIgnGlowOp', 'Glowing point brightness', '', 0, 2, 0.05, 1.2],
       ['acIgnFlicker', 'Glowing point flicker depth', '', 0, 1, 0.05, 0.35], ['acIgnRate', 'Particles per second', '/s', 0, 300, 1, 60], ['acIgnSize', 'Particle size (× ship scale)', 'u', 0.02, 3, 0.01, 0.22],
@@ -5582,7 +5977,7 @@ function acExplode(s, p) {             // one burst point explodes: randomized s
   const pW = toWorld(s, p.pL), k = Kat(pW), eW = rotN(s, p.eL);
   const R1 = Math.max(AC.acLensRadius * s.Rb, 1.2 * k) * acRr(AC.acLensRandRadius), time = Math.max(0.05, AC.acLensTime * acRr(AC.acLensRandTime)), R0 = 0.12 * R1 * acRr(AC.acLensRandStart);
   acLenses.push({ center: pW.clone().addScaledVector(eW, AC.acLensOffset * R1), t: -Math.random() * AC.acLensDelay, time, R0, R1, str: AC.acLensStrength });   // t < 0: waiting for its random start
-  launchParticles('ln', ACX, pW, eW, k, ACX.exLife); launchParticles('l2', ACX, pW, eW, k, ACX.exLife);
+  { const kp = Kp(pW); launchParticles('ln', ACX, pW, eW, kp, ACX.exLife); launchParticles('l2', ACX, pW, eW, kp, ACX.exLife); }
 }
 function startAcc(s) {
   if (s.destroyed || s.rx) { toast('Restore the ship first'); return; }
@@ -5610,14 +6005,15 @@ function stepAcc(s, dt) {
   for (const p of A.pts) {
     if (!p.fired && t >= p.tb) acIgnite(s, p, Kat(toWorld(s, p.pL)));                                                                     // flash + heat spot + emitter, head to rear
     if (!p.fired) continue;
-    const pW = toWorld(s, p.pL), eW = rotN(s, p.eL), g = Math.max(s.scl, 0.6 * Kat(pW));
+    const pW = toWorld(s, p.pL), eW = rotN(s, p.eL), g = Math.max(s.scl, 0.6 * Kp(pW));
     if (p.exploded) {                                                                                                                      // phase 4: the standard vapor stream keeps going for acSmokeTime
       if (p.smokeT < AC.acSmokeTime) {
         p.smokeT += dt; p.sacc += AC.acVapRate * AC.acRamp * dt;
         while (p.sacc >= 1) {
           p.sacc -= 1;
           const v = launchCone(eW, AC.acVapSpread).multiplyScalar(AC.acVapSpeed * g * (0.6 + 0.8 * Math.random())), sz = AC.acVapSize * g;
-          spawn(pW.clone().addScaledVector(eW, 0.05 * g).addScaledVector(rndVec(), 0.05 * g), v, sz * 0.4, sz * AC.acVapGrow * (0.75 + 0.5 * Math.random()), AC.acVapLife * (0.7 + 0.3 * Math.random()), AC.acVapColor, false, AC.acVapOpacity, AC.acVapDrag, AC.acVapLift * g);
+          const _vc = smokeRand(AC.acVapColor, null, AC.acVapColRand);
+          spawn(pW.clone().addScaledVector(eW, 0.05 * g).addScaledVector(rndVec(), 0.05 * g), v, sz * 0.4, sz * AC.acVapGrow * (0.75 + 0.5 * Math.random()), AC.acVapLife * (0.7 + 0.3 * Math.random()), _vc[0], false, AC.acVapOpacity, AC.acVapDrag, AC.acVapLift * g, _vc[1]);
         }
       }
       continue;
@@ -5629,7 +6025,8 @@ function stepAcc(s, dt) {
       while (p.acc >= 1) {
         p.acc -= 1;
         const v = launchCone(eW, AC.acVapSpread).multiplyScalar(AC.acVapSpeed * g * (0.6 + 0.8 * Math.random())), sz = AC.acVapSize * g;
-        spawn(pW.clone().addScaledVector(eW, 0.05 * g).addScaledVector(rndVec(), 0.05 * g), v, sz * 0.4, sz * AC.acVapGrow * (0.75 + 0.5 * Math.random()), AC.acVapLife * (0.7 + 0.3 * Math.random()), AC.acVapColor, false, AC.acVapOpacity, AC.acVapDrag, AC.acVapLift * g);
+        const _vc = smokeRand(AC.acVapColor, null, AC.acVapColRand);
+        spawn(pW.clone().addScaledVector(eW, 0.05 * g).addScaledVector(rndVec(), 0.05 * g), v, sz * 0.4, sz * AC.acVapGrow * (0.75 + 0.5 * Math.random()), AC.acVapLife * (0.7 + 0.3 * Math.random()), _vc[0], false, AC.acVapOpacity, AC.acVapDrag, AC.acVapLift * g, _vc[1]);
       }
     } else if (p.glow) {                                                                                                                   // ignition stream: glowing white point + green-cyan / light-blue particles
       const G = p.glow, fl = 1 - AC.acIgnFlicker * (0.5 + 0.5 * Math.sin(t * 23 + G.ph) * Math.sin(t * 7.3 + G.ph * 2)), sz = AC.acIgnGlow * g * (0.8 + 0.2 * ramp);
@@ -5790,7 +6187,7 @@ $('uiTrOut').addEventListener('input', e => { const v = parseFloat(e.target.valu
 // κ settings panel (built from KCFG so the rows stay in sync with the defaults)
 {
   const box = $('kCfg'), ctl = {};
-  const sync = () => { for (const k in ctl) { const c = ctl[k]; if (c.chk) c.chk.checked = KCFG[k]; else { c.rng.value = KCFG[k]; c.num.value = +(+KCFG[k]).toFixed(3); } } for (const k of ['fixed']) ctl[k].wrap.hidden = KCFG.auto; for (const k of ['refDist', 'fovComp', 'power', 'min', 'max']) ctl[k].wrap.hidden = !KCFG.auto; };
+  const sync = () => { for (const k in ctl) { const c = ctl[k]; if (c.chk) c.chk.checked = KCFG[k]; else { c.rng.value = KCFG[k]; c.num.value = +(+KCFG[k]).toFixed(3); } } for (const k of ['fixed']) ctl[k].wrap.hidden = KCFG.auto; for (const k of ['refDist', 'fovComp', 'power', 'powerP', 'refDistP', 'min', 'max', 'minP', 'maxP']) ctl[k].wrap.hidden = !KCFG.auto; };
   const mk = (k, label, min, max, step) => {
     const wrap = document.createElement('div'), lb = document.createElement('label'), row = document.createElement('div'), rng = document.createElement('input'), num = document.createElement('input');
     lb.className = 'lbl'; lb.textContent = label; row.className = 'row'; row.style.gridTemplateColumns = '0 1fr 62px';
@@ -5807,9 +6204,13 @@ $('uiTrOut').addEventListener('input', e => { const v = parseFloat(e.target.valu
   const fm = document.createElement('label'); fm.className = 'opt'; const fc = document.createElement('input'); fc.type = 'checkbox';
   fm.append(fc, ' Compensate for FOV'); box.append(fm); ctl.fovComp = { chk: fc, wrap: fm };
   fc.addEventListener('change', () => { KCFG.fovComp = fc.checked; fc.blur(); });
-  mk('power', 'Scaling exponent (1 = linear, lower = gentler growth)', 0.2, 1.5, 0.05);
-  mk('min', 'Minimum κ', 0.1, 5, 0.05);
-  mk('max', 'Maximum κ', 1, 50, 0.5);
+  mk('power', 'Scaling exponent: projectiles, flashes, impacts (1 = linear, lower = gentler growth)', 0.2, 1.5, 0.05);
+  mk('powerP', 'Particle exponent: particles and smoke puffs (1 = linear, lower = gentler growth)', 0.2, 4, 0.005);
+  mk('refDistP', 'Particle reference distance (u): particle κ = 1 at this distance', 5, 600, 0.01);
+  mk('min', 'Minimum κ: projectiles, flashes, impacts', 0.1, 5, 0.05);
+  mk('max', 'Maximum κ: projectiles, flashes, impacts', 1, 50, 0.5);
+  mk('minP', 'Minimum κ: particles and smoke puffs', 0.1, 5, 0.05);
+  mk('maxP', 'Maximum κ: particles and smoke puffs', 1, 50, 0.5);
   mk('smooth', 'HUD smoothing time (s)', 0, 3, 0.05);
   $('kReset').addEventListener('click', e => { Object.assign(KCFG, KDEF); sync(); e.target.blur(); });
   sync();
@@ -5942,9 +6343,9 @@ function tick(now) {
     const tg = s.attackTarget; s.atkLine.visible = s.reticle.visible = !!tg && shipLabelsOn; s.atkLbl.visible = !!tg && shipLabelsOn;
     if (tg) { const a = s.atkLine.geometry.attributes.position; a.setXYZ(0, s.x, HOVER + s.cy, s.z); a.setXYZ(1, tg.x, HOVER + tg.cy, tg.z); a.needsUpdate = true; shipCenter(tg, s.reticle.position);
       const dx = tg.x - s.x, dy = tg.cy - s.cy, dz = tg.z - s.z, dist = Math.round(Math.sqrt(dx * dx + dy * dy + dz * dz)), L = s.atkLbl;      // current length of the red line = distance between the two crafts
-      L.position.set((s.x + tg.x) / 2, HOVER + (s.cy + tg.cy) / 2, (s.z + tg.z) / 2); L.scale.set(0.12 * kf, 0.025 * kf, 1); L.material.opacity = uiA;     // exactly the midpoint of the line
+      L.position.set((s.x + tg.x) / 2, HOVER + (s.cy + tg.cy) / 2, (s.z + tg.z) / 2); L.scale.set(0.12 * kf, 0.025 * kf, 1); L.material.opacity = uiA;     // midpoint of the line; the sprite's bottom-centre (center 0.5, 0) sits on it and the sprite rotates around that point, so the text stays above the line
       const tx = dist + ' u'; if (L.userData.txt !== tx) { L.userData.txt = tx; setLineText(L, tx); }
-      // lay the text along the line like a line of text: screen angle of the line at its midpoint, kept upright (never upside down)
+      // lay the text along the line like a line of text standing on a ruled line: screen angle of the line at its midpoint, kept upright (never upside down), so the text is always on the upper side of the line
       _lbA.copy(L.position).project(camera);
       if (_lbA.z < 1) { const dl = Math.max(1e-3, Math.sqrt(dx * dx + dy * dy + dz * dz)), st = Math.max(0.01, dl * 0.01); _lbB.set(L.position.x + dx / dl * st, L.position.y + dy / dl * st, L.position.z + dz / dl * st).project(camera);
         let ang = Math.atan2(_lbB.y - _lbA.y, (_lbB.x - _lbA.x) * camera.aspect); if (_lbB.z > 1) ang = L.material.rotation; if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI; L.material.rotation = ang; }
