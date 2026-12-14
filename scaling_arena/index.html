@@ -140,13 +140,13 @@
   </div>
   </div>
   <div data-csub="controls">
-  <p class="tip">Select a ship, switch <b>Attack</b> on, click an enemy ship to give a shooting order. Every shot has a 30 % chance to hit. Hits slow the ship down, kill its engines and leave smoking holes (Damaged effect).</p>
+  <p class="tip">Select a ship, switch <b>Attack</b> on, then click an enemy ship.</p>
   <div id="list"></div>
   </div>
   <div data-csub="shields" hidden>
   <div class="box" id="shCfg">
     <h2>Shields (all crafts)</h2>
-    <p class="tip">A translucent sphere around every craft. A shot that reaches it is either absorbed (blue flash) or penetrates (three green / yellow flashes, orange particles on strong hits) and flies on to the hull; shields never change a projectile's direction. Switch a craft's shield on and set its penetration chance in Crafts: Controls. Hits at or above the strength threshold (the weapon's "Shield impact power") also spread glowing particles. Contact effects (flash, wave, particles) shrink on a craft that is large compared to the projectile: factor = impact power × reference radius ÷ craft radius, never above 1.</p>
+    <p class="tip">Switch a craft's shield on and set its penetration chance in Crafts: Controls.</p>
     <label class="opt"><input type="checkbox" id="shOn" checked> Enable shields</label>
   </div>
   </div>
@@ -157,7 +157,6 @@
   </div>
   <div class="box" id="hlCfg">
     <h2>Visual highlighting</h2>
-    <p class="tip">A bright line sweeps over every ship from head to tail along its silhouette, then repeats. While it runs, every ship also shows through solid objects such as asteroids.</p>
     <label class="opt"><input type="checkbox" id="hlOn" checked> Enable visual highlighting</label>
   </div>
   </div>
@@ -179,11 +178,16 @@
   <label class="opt"><input type="checkbox" id="floorChk" checked> Floor and grid</label>
   <label class="opt"><input type="checkbox" id="distLbl" checked> Distance labels</label>
   <label class="opt"><input type="checkbox" id="dzChk"> Highlight craft danger zones</label>
+  <div class="box" id="perfBox">
+    <h2>Performance</h2>
+    <label class="opt"><input type="checkbox" id="perfAdaptive" checked> Adaptive resolution</label>
+    <label class="lbl" for="perfMin">Lowest resolution scale (%)</label>
+    <div class="row"><span></span><input type="range" id="perfMin" min="40" max="100" step="5" value="60"><input type="number" id="perfMinOut" class="nb" step="any" value="60"></div>
+    <p class="tip" id="perfInfo">measuring…</p>
+  </div>
   <div class="box" id="idrBox">
     <h2>Identification rays</h2>
-    <p class="tip">A ray in the craft's colour runs from 25 u below to 110 u above every craft's centre, through the hull, and fades out towards both ends.</p>
     <label class="opt"><input type="checkbox" id="idrOn" checked> Show identification rays</label>
-    <p class="tip">Opacity grows with the camera distance to the craft: constant up to 200 u, then linear to the 500 u value, on to the 1000 u value and the 2000 u value, which holds beyond.</p>
     <label class="lbl" for="idrOp0">Opacity at 200 u and closer</label>
     <div class="row"><span></span><input type="range" id="idrOp0" min="0" max="1" step="0.01" value="0.05"><input type="number" id="idrOp0Out" class="nb" step="any" value="0.05"></div>
     <label class="lbl" for="idrOpA">Opacity at 500 u</label>
@@ -199,16 +203,16 @@
   </div>
   <div class="box" id="kBox">
     <h2>Effect scale (κ)</h2>
-    <p class="tip">Enlarges halos, projectile cores, ribbons and impact effects (scaling exponent), and particles and smoke puffs (particle exponent), the farther they are from the camera. Each effect uses its own distance, independent of window size. The HUD shows κ and the distance at the view centre.</p>
+    <p class="tip">Enlarges effects with camera distance. The HUD shows κ and the distance at the view centre.</p>
     <div id="kCfg"></div>
     <button type="button" class="exp" id="kReset" style="margin-top:8px">Reset κ settings</button>
   </div>
-  <div id="smokeLitCfg" class="box"><h2>Smoke lighting (all weapons)</h2><p class="tip">Smoke puffs are brightened and tinted by light flashes (muzzle flash, impact flash, explosions) and by the light a flying shot emits (set per weapon under Settings > Projectiles > Projectile: light emission). Applies live.</p></div>
+  <div id="smokeLitCfg" class="box"><h2>Smoke lighting (all weapons)</h2></div>
 
   </section>
   <section data-sec="lighting" hidden>
-    <div class="box"><h2>Sun (global light)</h2><p class="tip">One directional light for the whole scene. Direction sets which side the Sun shines from; height sets how high it is above the map plane (negative = from below).</p><div id="sunCfg"></div></div>
-    <div class="box"><h2>Ambient light</h2><p class="tip">Fill light for the dark sides. Set strength to 0 to turn it off.</p><div id="ambCfg"></div></div>
+    <div class="box"><h2>Sun (global light)</h2><div id="sunCfg"></div></div>
+    <div class="box"><h2>Ambient light</h2><div id="ambCfg"></div></div>
     <div class="box"><h2>Rock asteroids</h2><div id="rockCfg"></div></div>
     <div class="box"><h2>Ice asteroids</h2><div id="iceCfg"></div></div>
     <button type="button" class="go" id="lightReset">Reset light and asteroid look</button>
@@ -219,26 +223,26 @@
     <div data-mobj="asteroids">
       <div class="box" id="astBox">
         <h2>Asteroid field settings</h2>
-        <p class="tip">A circular area of decorative cuboid asteroids at random rotations and heights. Selecting a field loads its settings here. Tap an asteroid to select its field; drag a selected field to move it. Same seed + same settings = same layout (clear the seed for a random one).</p>
+        <p class="tip">Tap an asteroid to select its field; drag a selected field to move it. Same seed + same settings = same layout (clear the seed for a random one).</p>
         <div id="astCfg"></div>
         <button type="button" class="go" id="astSpawn">Spawn new field (at screen centre)</button>
         <button type="button" class="go" id="astApply">Apply settings to selected field</button>
         <button type="button" class="go" id="astReroll">Re-roll selected field (new random layout)</button>
         <button type="button" class="go" id="astDisint">Disintegrate all asteroids in selected field</button>
       </div>
-      <div class="box"><h2>Ships and asteroids</h2><p class="tip">A ship that touches an asteroid shoves it away; after a delay a rubber band pulls it back home.</p><div id="astPush"></div></div>
+      <div class="box"><h2>Ships and asteroids</h2><div id="astPush"></div></div>
       <div id="astList"></div>
     </div>
     <div data-mobj="gas" hidden>
       <div class="box">
         <h2>Gas cloud settings</h2>
-        <p class="tip">A circular area covered in slowly drifting cloud puffs. Clouds are densest below the zero level (the map plate) but also reach ship level and above. Puffs appear on the upwind side, drift across the area and fade out, some of them before the far edge and some beyond it. Selecting an area loads its settings here; opacity and colour change live, the rest apply with the button below.</p>
+        <p class="tip">Selecting an area loads its settings here; opacity and colour change live, the rest apply with the button below.</p>
         <div id="gasCfg"></div>
         <button type="button" class="go" id="gasSpawn">Spawn new gas cloud (at screen centre)</button>
         <button type="button" class="go" id="gasApply">Apply settings to selected cloud</button>
       </div>
-      <div class="box"><h2>Wind (shared by all gas clouds)</h2><p class="tip">Every cloud piece on the map drifts the same way. The direction is where the clouds move towards, measured from the +X axis towards +Z. Each piece differs only slightly in speed.</p><div id="gasWind"></div></div>
-      <div class="box"><h2>Gas interaction</h2><p class="tip">Shots, ship shields and engine glow light up the puffs around them (shots in their halo colour, shields in the shield colour, engines in the engine glow colour). The visual highlight sweep never touches gas. Smoke particles inside a gas area stay visible on top of it and darken the puffs around them.</p><div id="gasFx"></div></div>
+      <div class="box"><h2>Wind (shared by all gas clouds)</h2><p class="tip">Direction is measured from the +X axis towards +Z.</p><div id="gasWind"></div></div>
+      <div class="box"><h2>Gas interaction</h2><div id="gasFx"></div></div>
       <div id="gasList"></div>
     </div>
   </section>
@@ -247,17 +251,16 @@
     <select id="impactSel">
       <option value="dmg">Damaged</option><option value="deg">Degrade</option><option value="dest" selected>Destruction</option><option value="rx">Reactor Bloom</option><option value="acc">Accelerator critical</option>
     </select>
-    <div data-imp="dmg" hidden><div id="dmgCfg" class="box"><h2>Damaged</h2><p class="tip">The effect works (hits slow the ship, kill its engines and leave glowing holes with smoke); only the hole smoke speed and colour are adjustable so far.</p></div></div>
+    <div data-imp="dmg" hidden><div id="dmgCfg" class="box"><h2>Damaged</h2></div></div>
     <div data-imp="deg" hidden><div class="box"><h2>Degrade</h2><p class="tip">Placeholder: not implemented in the arena yet.</p></div></div>
     <div data-imp="dest"><div id="destCfg" class="box">
       <h2>Destruction (Explode button)</h2>
-      <p class="tip">Flash, fireball, sparks, shock rings, distortion spheres, burning wreckage and thrown debris. Defaults are the destruction lab's.</p>
     </div></div>
-    <div data-imp="acc" hidden><div id="accCfg" class="box"><h2>Accelerator critical (Crit button)</h2><p class="tip">Burst phase: a head-to-rear line (a few degrees off the ship axis) is cast through the hull; at random points of it an upward ray (tilted toward the map plane) finds a burst point on the hull. The points ignite one after another from the head to the rear (0.2 s apart): each one plays the greenish flash and at once gets a heat spot and its own emitter - a vapor stream (smoke) or an ignition stream (glowing white point, green-cyan and light-blue particles). When the vapors phase ends, every burst point explodes with randomized shock wave spheres and the two Riptide exit-side particle groups, all flying upward; every point gets big damage rays along its burst direction and afterwards emits the standard vapor stream for 15 s. All values here are independent copies.</p></div></div>
-    <div data-imp="rx" hidden><div id="rxCfg" class="box"><h2>Reactor Bloom (Bloom button)</h2><p class="tip">The ship stops, its reactor glows through two holes and shoots rays, the glow consumes the hull into a ball of light, which charges and explodes. Lengths are the destruction lab's and scale with each ship's size. The final blast also uses the Destruction settings (blast size, rings, lens spheres, light).</p></div></div>
+    <div data-imp="acc" hidden><div id="accCfg" class="box"><h2>Accelerator critical (Crit button)</h2></div></div>
+    <div data-imp="rx" hidden><div id="rxCfg" class="box"><h2>Reactor Bloom (Bloom button)</h2></div></div>
   </section>
   <section data-sec="projectiles" hidden>
-    <label class="lbl" for="projWpn">Weapon</label><select id="projWpn"></select><p class="tip">Every value is a hard number for the selected weapon, in world units at the default camera scale (κ = 1); κ still grows with camera distance so effects stay visible. Changes apply to the next shot.</p><div id="projCfg" class="box"></div>
+    <label class="lbl" for="projWpn">Weapon</label><select id="projWpn"></select><p class="tip">Values are in world units at the default camera scale (κ = 1). Changes apply to the next shot.</p><div id="projCfg" class="box"></div>
   </section>
 </div>
 <!-- ===================== PROJECTILE SETTINGS =====================
@@ -2862,7 +2865,7 @@ function stepHighlight(dt) {
   }
 }
 // ═════════════ SHIELDS: a translucent sphere that absorbs, deflects or lets through incoming fire ═════════════
-const SH = {"on": true, "color": "#4da6ff", "opacity": 0.075, "pulse": 0.65, "pulseTime": 10, "strong": 2.5, "hitDrop": 0.5, "recover": 15, "wave": 3, "waveTime": 1.4, "ringNone": 1.1, "ringFull": 2.5, "ringMid": 0.6667, "ringPen": 0.75, "ringOpacity": 0.5, "flashColor": "#3d8bff", "flashSize": 1.6, "flashTime": 1.7, "flashBright": 2.5, "ppDrift": 0.3, "ppDrag": 0.25, "rpColor": "#c9fe67", "rpCount": 8, "rpSize": 2.6, "rpLife": 6, "rpHalo": 2.3, "rpHaloOp": 0.35, "rpFlicker": 0.7, "rpFlickerAmt": 0.6, "pCount": 20, "pSize": 1.25, "pSpeed": 4, "pLife": 5.1, "pColor": "#5aa8ff", "ppColor": "#eeff00", "ppLife": 10, "pf1Time": 0.77, "pf1Curve": 0.9, "pf1Offset": -0.1, "pf1Disc": 0.6, "pf1Color": "#46ff5a", "pf1Delay": 0, "pf1RandDelay": 0.03, "pf1RandSize": 0.25, "pf1RandTime": 0.2, "pf1RandPos": 0.3, "pf2Time": 0.5, "pf2Curve": 1.5, "pf2Offset": 0.6, "pf2Disc": 1.25, "pf2Color": "#ffffff", "pf2Delay": 0.08, "pf2RandDelay": 0.1, "pf2RandSize": 0.55, "pf2RandTime": 0.2, "pf2RandPos": 0.35, "pf3Time": 1.7, "pf3Curve": 3.2, "pf3Offset": 0.3, "pf3Disc": 0.85, "pf3Color": "#ffff00", "pf3Delay": 0.26, "pf3RandDelay": 0.22, "pf3RandSize": 0.25, "pf3RandTime": 0.2, "pf3RandPos": 0.2, "scaleOn": true, "scaleRef": 10, "scaleMin": 0.1, "ppCount": 12, "radSmallSize": 5, "radSmallMul": 4, "radMidSize": 20, "radMidMul": 2, "radBigSize": 50, "radBigMul": 1, "ppSize": 0.7};
+const SH = {"on": true, "color": "#4da6ff", "opacity": 0.075, "pulse": 0.65, "pulseTime": 10, "strong": 10, "hitDrop": 0.5, "recover": 15, "wave": 3, "waveTime": 1.4, "ringNone": 1.1, "ringFull": 2.5, "ringMid": 0.6667, "ringPen": 0.75, "ringOpacity": 0.5, "flashColor": "#3d8bff", "flashSize": 1.6, "flashTime": 1.7, "flashBright": 2.5, "ppDrift": 0.3, "ppDrag": 0.25, "rpColor": "#c9fe67", "rpCount": 8, "rpSize": 2.6, "rpLife": 6, "rpHalo": 2.3, "rpHaloOp": 0.35, "rpFlicker": 0.7, "rpFlickerAmt": 0.6, "pCount": 20, "pSize": 1.25, "pSpeed": 4, "pLife": 5.1, "pColor": "#5aa8ff", "ppColor": "#eeff00", "ppLife": 10, "pf1Time": 0.77, "pf1Curve": 0.9, "pf1Offset": -0.1, "pf1Disc": 0.6, "pf1Color": "#46ff5a", "pf1Delay": 0, "pf1RandDelay": 0.03, "pf1RandSize": 0.25, "pf1RandTime": 0.2, "pf1RandPos": 0.3, "pf2Time": 0.5, "pf2Curve": 1.5, "pf2Offset": 0.6, "pf2Disc": 1.25, "pf2Color": "#ffffff", "pf2Delay": 0.08, "pf2RandDelay": 0.1, "pf2RandSize": 0.55, "pf2RandTime": 0.2, "pf2RandPos": 0.35, "pf3Time": 1.7, "pf3Curve": 3.2, "pf3Offset": 0.3, "pf3Disc": 0.85, "pf3Color": "#ffff00", "pf3Delay": 0.26, "pf3RandDelay": 0.22, "pf3RandSize": 0.25, "pf3RandTime": 0.2, "pf3RandPos": 0.2, "scaleOn": true, "scaleRef": 10, "scaleMin": 0.1, "ppCount": 12, "radSmallSize": 5, "radSmallMul": 4, "radMidSize": 20, "radMidMul": 2, "radBigSize": 50, "radBigMul": 1, "ppSize": 0.7};
 let shClock = 0;
 const shieldGeo = new THREE.SphereGeometry(1, 32, 24);     // low-poly reaction sphere
 const _shA = new THREE.Color(), _shB = new THREE.Color(), _shF = new THREE.Color();
@@ -3455,7 +3458,8 @@ function pickCollateralMiss(sh, tg, wp, start, ftime, vEff, vNear, ext) {
       if (s.wreck && s.wreck.active) { s.wreck.group.updateMatrixWorld(true); for (const c of s.wreck.cubes) { const m4 = new THREE.Matrix4().copy(c.mesh.matrixWorld).invert(); cubes.push({ m4, m3: new THREE.Matrix3().setFromMatrix4(m4) }); } }
     }
   }
-  for (const f of fields) for (const a of f.ast) {                   // asteroids inside the cone's reach only
+  const _cmR = L * tanS * 1.05, _cmX1 = start.x + axis.x * L, _cmZ1 = start.z + axis.z * L;
+  for (const f of fields) for (const a of astNear(f, Math.min(start.x, _cmX1) - _cmR - f.maxRb, Math.min(start.z, _cmZ1) - _cmR - f.maxRb, Math.max(start.x, _cmX1) + _cmR + f.maxRb, Math.max(start.z, _cmZ1) + _cmR + f.maxRb, _astQ3)) {                   // asteroids inside the cone's reach only
     const w = new V3(f.x + a.hx + a.ox - start.x, a.hy + a.oy - start.y, f.z + a.hz + a.oz - start.z), pj = w.dot(axis);
     if (pj < -a.rb || pj > L + a.rb) continue;
     if (Math.sqrt(Math.max(0, w.lengthSq() - pj * pj)) > Math.max(pj, 0) * tanS * 1.05 + a.rb) continue;
@@ -3528,6 +3532,25 @@ const launchFlash = { t: 1, dur: 0.1, amt: 0 };
 const contactLight = new THREE.PointLight(0xff4a2a, 0, 10, 2); scene.add(contactLight);   // contact flash light at a hull entry point (also created up front)
 const contactFlash = { t: 1, dur: 0.1, amt: 0, curve: 1 };
 const acLight = new THREE.PointLight(0x61ffca, 0, 10, 2); scene.add(acLight);   // Accelerator critical burst flashes (one shared light, also created up front)
+// ── GPU: flash-light pool ──────────────────────────────────────────────────────────
+// three unrolls EVERY point light into the PBR fragment shader of every ship and asteroid pixel
+// (a full GGX BRDF each), whether it is lit or not. The six flash lights are always alive, so each
+// pixel paid for six BRDFs while usually only one or two flashes were on. The originals stay the
+// "logical" lights: existing code keeps driving them exactly as before, but they are taken out of
+// the lit scene, and each frame the strongest FLASH_N are copied into a fixed pool of real lights.
+// The light count never changes, so there are no shader recompiles.
+const FLASH_SRC = [fxLight, blastLight, rxLight, launchLight, contactLight, acLight], FLASH_N = 2;   // all six transient point lights (all direct scene children, none cast shadows)
+const flashPool = Array.from({ length: FLASH_N }, () => { const l = new THREE.PointLight(0xffffff, 0, 10, 2); scene.add(l); return l; });
+for (const l of FLASH_SRC) l.visible = false;
+const _fsel = [];
+function routeFlashLights() {
+  _fsel.length = 0; for (const l of FLASH_SRC) if (l.intensity > 0.002) _fsel.push(l);
+  if (_fsel.length > FLASH_N) _fsel.sort((a, b) => b.intensity - a.intensity);
+  for (let i = 0; i < FLASH_N; i++) {
+    const p = flashPool[i], q = _fsel[i]; if (!q) { p.intensity = 0; continue; }
+    p.position.copy(q.position); p.color.copy(q.color); p.distance = q.distance; p.decay = q.decay; p.intensity = q.intensity;
+  }
+}
 const rndF = r => 1 + r * (Math.random() * 2 - 1);          // random factor in [1 - r, 1 + r]
 const smokeEmitters = [];
 // Smoke lighting: every light flash (muzzle, impact, explosion, reactor) and every flying shot with a light of its own (Projectiles > Projectile: light emission) lights the smoke puffs.
@@ -4025,7 +4048,7 @@ const RSPEC = [
     }
     box.append(d);
   }
-  { const d = document.createElement('details'); d.innerHTML = '<summary>Danger zones (big zone)</summary><p class="tip">Small zone: every asteroid and every other craft inside it disintegrates (a glowing front sweeps through it, it breaks into pieces that drift away and into dust) and is then removed from the map for good (settings above). Big zone: asteroids are pushed away exactly like the Destruction explosion, but without heating. The impulse values and the zone radii are set under Explode > Danger zones; Camera > Highlight craft danger zones draws the zones.</p>'; box.append(d); }
+  { const d = document.createElement('details'); d.innerHTML = '<summary>Danger zones (big zone)</summary><p class="tip">Radii and impulses: Explode > Danger zones. Camera > Highlight craft danger zones draws the zones.</p>'; box.append(d); }
   const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'go'; rb.textContent = 'Reset reactor bloom settings';
   rb.addEventListener('click', () => { for (const k in rxInputs) { const i = rxInputs[k]; if (i.isB) i.inp.checked = i.def; else i.inp.value = i.def; DC[k] = i.isB || i.isC ? i.def : +i.def; i.show(); } rb.blur(); });
   box.append(rb);
@@ -4181,7 +4204,7 @@ const AST_ROWS = [
 let astFxOpen = false;
 function buildAstFx(box, w) {
   const d = document.createElement('details'); d.open = astFxOpen; d.addEventListener('toggle', () => { astFxOpen = d.open; });
-  d.innerHTML = '<summary>Small and medium asteroid heating</summary><p class="tip">Medium, large and extra asteroids take the normal hull impact of this weapon (contact smoke, flash, exit sparks, scorch marks and exit smoke: see the groups above). A small or medium asteroid also plays one yellow flash, glows orange with a soft red heat halo (like destruction wreckage) and cools back to its own colour. Shots always fly on unchanged.</p>';
+  d.innerHTML = '<summary>Small and medium asteroid heating</summary>';
   for (const r of AST_ROWS) cfgRow(d, r[1], r[2], r[3], r[4], r[5], () => w.ast.S[r[0]], v => { w.ast.S[r[0]] = v; });
   box.append(d);
 }
@@ -4286,7 +4309,7 @@ function fillField(f) {
   clearAstMarks(f); clearGhosts(f);
   for (const t in f.meshes) { f.group.remove(f.meshes[t]); f.meshes[t].geometry.dispose(); f.meshes[t].dispose(); }
   for (const a of f.ast) killHalo(f, a);
-  f.meshes = {}; f.ast = []; f.moving.clear(); f.hot.clear(); f.dispMax = 0; f.maxRb = 1;
+  f.meshes = {}; f.ast = []; f._grid = null; f.moving.clear(); f.hot.clear(); f.dispMax = 0; f.maxRb = 1;
   const P = f.params, rng = rngFrom(f.seedUsed), n = clamp(Math.round(P.count), 0, 4000), mixW = k => Math.max(0, +P.mix[k] || 0), total = AST_TYPES.reduce((a, T) => a + mixW(T.key), 0) || 1;
   const cnt = {}; let sum = 0, big = AST_TYPES[0];
   for (const T of AST_TYPES) { cnt[T.key] = Math.floor(n * mixW(T.key) / total); sum += cnt[T.key]; if (mixW(T.key) > mixW(big.key)) big = T; }
@@ -4393,7 +4416,7 @@ function stepFields(dt) {
       const dx = s.x - f.x, dz = s.z - f.z, lim = f.params.radius + f.maxRb + f.dispMax + s.Rb * 1.1; if (dx * dx + dz * dz > lim * lim) continue;
       _assq.copy(s.group.quaternion).invert();
       const v = Math.hypot(s.vx, s.vz), pv = Math.max(v, PUSH.minSpd * s.speed) * PUSH.speedMul, cap = PUSH.maxMul * s.OD, cy = HOVER + s.cy;
-      for (const a of f.ast) {
+      for (const a of astNear(f, s.x - s.Rb * 1.1, s.z - s.Rb * 1.1, s.x + s.Rb * 1.1, s.z + s.Rb * 1.1, _astQ2)) {
         const px = a.hx + a.ox - dx, py = a.hy + a.oy - cy, pz = a.hz + a.oz - dz, rr = s.Rb * 1.05 + a.rc; if (px * px + py * py + pz * pz > rr * rr) continue;
         _aslc.set(px, a.hy + a.oy - HOVER, pz).applyQuaternion(_assq);                               // asteroid centre in the ship's own frame
         let best = a.rc * a.rc, found = false;
@@ -4473,6 +4496,25 @@ function rayIce(a, wx, wy, wz, start, dir) {            // ray vs the three cubo
   }
   return res;
 }
+// ---- CPU: spatial grid over a field's rocks (home XZ cells) ----
+// Rocks only ever move by a bounded displacement (f.dispMax, updated by the one movement step in stepFields), so a query box padded by maxRb + dispMax + 2 is a safe superset.
+const AST_CELL = 48, _astQ1 = [], _astQ2 = [], _astQ3 = [];   // one scratch buffer per call site (never share across nested uses)
+const astKey = a => (Math.floor(a.hx / AST_CELL) + 4096) * 8192 + Math.floor(a.hz / AST_CELL) + 4096;   // offset keeps keys unique for negative cells
+function astGrid(f) {
+  if (f._grid && f._gridN === f.ast.length) return f._grid;     // rebuilt automatically if the rock count changes (fillField and vanishAst also keep it in sync)
+  const g = new Map();
+  for (const a of f.ast) { const k = astKey(a); let c = g.get(k); if (!c) g.set(k, c = []); c.push(a); }
+  f._grid = g; f._gridN = f.ast.length; return g;
+}
+function astNear(f, x0, z0, x1, z1, out) {   // world XZ box -> every rock that can overlap it
+  const pad = f.maxRb + f.dispMax + 2, g = astGrid(f);
+  const c0 = Math.floor((x0 - f.x - pad) / AST_CELL), c1 = Math.floor((x1 - f.x + pad) / AST_CELL),
+        r0 = Math.floor((z0 - f.z - pad) / AST_CELL), r1 = Math.floor((z1 - f.z + pad) / AST_CELL);
+  if ((c1 - c0 + 1) * (r1 - r0 + 1) > g.size) return f.ast;      // box spans more cells than exist: everything is a candidate anyway
+  out.length = 0;
+  for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) { const l = g.get((c + 4096) * 8192 + r + 4096); if (l) for (let i = 0; i < l.length; i++) out.push(l[i]); }
+  return out;
+}
 function asteroidShot(p, t0, t1) {
   const wp = p.wp; if (!wp.ast || p.absorbed) return;
   _asa0.copy(p.start).addScaledVector(p.dir, t0); _asa1.copy(p.start).addScaledVector(p.dir, t1);
@@ -4480,7 +4522,7 @@ function asteroidShot(p, t0, t1) {
   for (const f of fields) {
     const lim = f.params.radius + f.maxRb + f.dispMax + 1, ux = f.x - _asa0.x, uz = f.z - _asa0.z, sl2 = sx * sx + sz * sz || 1, u2 = clamp((ux * sx + uz * sz) / sl2, 0, 1);
     if ((_asa0.x + sx * u2 - f.x) ** 2 + (_asa0.z + sz * u2 - f.z) ** 2 > lim * lim) continue;      // the shot's path misses the whole field
-    for (const a of f.ast) {
+    for (const a of astNear(f, Math.min(_asa0.x, _asa1.x), Math.min(_asa0.z, _asa1.z), Math.max(_asa0.x, _asa1.x), Math.max(_asa0.z, _asa1.z), _astQ1)) {
       const wx = f.x + a.hx + a.ox, wy = a.hy + a.oy, wz = f.z + a.hz + a.oz;
       const u = clamp(((wx - _asa0.x) * sx + (wy - _asa0.y) * sy + (wz - _asa0.z) * sz) / sl, 0, 1), dx = _asa0.x + sx * u - wx, dy = _asa0.y + sy * u - wy, dz = _asa0.z + sz * u - wz;
       if (dx * dx + dy * dy + dz * dz > a.rb * a.rb) continue;
@@ -4639,7 +4681,7 @@ function astRow(parent, label, unit, min, max, step, get, set) {
   astRow(cfg, 'High spawn min height', 'u', 0, 400, 1, () => AST_CFG.highMin, v => { AST_CFG.highMin = Math.max(0, v); });
   astRow(cfg, 'High spawn max height', 'u', 0, 400, 1, () => AST_CFG.highMax, v => { AST_CFG.highMax = Math.max(0, v); });
   astRow(cfg, 'Impact hole size cap (radius)', 'u', 0.1, 20, 0.1, () => AST_HOLE.cap, v => { AST_HOLE.cap = Math.max(0.05, v); });
-  const ice = document.createElement('details'); ice.innerHTML = '<summary>Ice effects (vapor and shards)</summary><p class="tip">Live settings for every ice asteroid hit. Vapor: two emitters per shot (entry and exit) blowing thin streams both ways along the shot line. Shards: white particles thrown in all directions from each entry / exit point. Changes apply to the next hit.</p>';
+  const ice = document.createElement('details'); ice.innerHTML = '<summary>Ice effects (vapor and shards)</summary><p class="tip">Changes apply to the next hit.</p>';
   const IR = [['Vapor', null], ['Puffs per second (per emitter)', '/s', 0, 300, 1, 'rate'], ['Emitting time min', 's', 1, 60, 0.5, 'durMin'], ['Emitting time max', 's', 1, 60, 0.5, 'durMax'],
     ['Stream speed min', 'u/s', 0, 20, 0.1, 'speedMin'], ['Stream speed max', 'u/s', 0, 20, 0.1, 'speedMax'], ['Spread (sideways)', 'u/s', 0, 5, 0.05, 'spread'], ['Air drag (higher = shorter stream)', '', 0, 5, 0.05, 'drag'],
     ['Puff life min', 's', 0.2, 10, 0.1, 'lifeMin'], ['Puff life max', 's', 0.2, 10, 0.1, 'lifeMax'], ['Puff size start', 'u', 0.02, 5, 0.01, 'size0'], ['Puff size end', 'u', 0.02, 8, 0.01, 'size1'],
@@ -4652,7 +4694,7 @@ function astRow(parent, label, unit, min, max, step, get, set) {
   astRow($('dmgCfg'), 'Hole smoke colour randomization range (± fraction of the colour)', '', 0, 1, 0.05, () => HULL_SMOKE.colRand, v => { HULL_SMOKE.colRand = v; });
   const sd = document.createElement('div'); sd.innerHTML = '<label class="lbl">Seed (empty = random)</label><input type="text" style="width:100%">'; const si = sd.querySelector('input');
   si.addEventListener('input', () => { AST_CFG.seed = si.value; }); si.addEventListener('keydown', e => { if (e.key === 'Enter') si.blur(); }); cfg.append(sd); astSyncs.push(() => { si.value = AST_CFG.seed; });
-  const d = document.createElement('details'); d.innerHTML = '<summary>Size classes</summary><p class="tip">Share is relative (50 / 30 / 15 / 5 = 50 % small …). Sizes are the cuboid side length; each axis varies ±30 %. Applies when a field is spawned or re-applied.</p>';
+  const d = document.createElement('details'); d.innerHTML = '<summary>Size classes</summary><p class="tip">Share is relative (50 / 30 / 15 / 5 = 50 % small …). Sizes are the cuboid side length (±30 % per axis).</p>';
   for (const T of AST_TYPES) {
     astRow(d, T.name + ' share', '%', 0, 100, 1, () => AST_CFG.mix[T.key], v => { AST_CFG.mix[T.key] = Math.max(0, v); });
     astRow(d, T.name + ' min size', 'u', 0.5, 150, 0.5, () => AST_CFG.sizes[T.key][0], v => { AST_CFG.sizes[T.key][0] = Math.max(0.2, v); });
@@ -5346,7 +5388,9 @@ function vanishAst(f, a, C, opt) {
   }
   heat.array[last] = 0; mesh.count = last;
   mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; heat.needsUpdate = true;
+  const _gOk = f._grid && f._gridN === f.ast.length;                // grid was in sync: keep it in sync (cheap) instead of rebuilding 2000 rocks per removal
   f.ast.splice(f.ast.indexOf(a), 1);
+  if (_gOk) { const k = astKey(a), c = f._grid.get(k); if (c) { const i = c.indexOf(a); if (i >= 0) { c[i] = c[c.length - 1]; c.pop(); } if (!c.length) f._grid.delete(k); } f._gridN = f.ast.length; }
   if (!opt.quiet) { updateFieldCard(f); setText(f.label, f.name + '  ·  ' + f.ast.length + ' asteroids'); }
 }
 function disintegrateField(f) {          // every asteroid of the field at once (each one on its own, with a short random start delay); pieces / dust per rock are scaled down for big fields
@@ -5612,7 +5656,7 @@ const fovBy = { free: 45, tactical: 40, engage: 45 };
 const mode = () => engage ? 'engage' : tactical ? 'tactical' : 'free';
 function applyFov() {
   const f = fovBy[mode()]; camera.fov = f; camera.updateProjectionMatrix(); $('fov').value = f; $('fovOut').value = f;
-  $('viewTip').textContent = engage ? 'Frames the selected ship and its target (or the latest shooting pair). Drag: orbit offset · Scroll: zoom.' : tactical ? 'Drag: rotate and tilt · W A S D: slide (Shift = fast) · Scroll: distance 20–3000 · R: reset · Go to: follow a ship' : 'Free flight: drag to look, W A S D Q E to fly.';
+  $('viewTip').textContent = engage ? 'Drag: orbit offset · Scroll: zoom.' : tactical ? 'Drag: rotate and tilt · W A S D: slide (Shift = fast) · Scroll: distance 20–3000 · R: reset · Go to: follow a ship' : 'Free flight: drag to look, W A S D Q E to fly.';
 }
 function setFollow(s) {
   if (follow && !s) userMoved = true;
@@ -5738,6 +5782,33 @@ void main() {
     bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.9, 0.6, 0.7); composer.addPass(bloomPass);
   }
 } catch (e) { composer = null; bloomPass = null; lensPass = null; console.warn('Post-processing unavailable:', e); }
+// ── GPU: adaptive resolution ───────────────────────────────────────────────────────
+// Declared here, above the settings-UI code that reads it (temporal dead zone otherwise), and after renderer / composer exist.
+const PERF = { adaptive: true, minPct: 60, scale: 1, fps: 0, cpu: 0, gpuBound: false };
+const PERF_PR = Math.min(devicePixelRatio, 1.5);      // equals the pixel ratio the game normally uses at full quality (see renderer.setPixelRatio at startup)
+let _pfLast = 0, _pfN = 0, _pfSum = 0, _pfCpu = 0, _pfWin = 0, _pfGood = 0, _pfHold = 0, _pfBack = 1, _pfRise = -1e9, _pfMin = 1e9;
+let perfInfoEl = null;                                 // optional readout element (Camera settings > Performance)
+const _pfV2 = new THREE.Vector2();
+function setRenderScale(sc) {
+  sc = Math.min(1, Math.max(PERF.minPct / 100, sc)); if (Math.abs(sc - PERF.scale) < 1e-3) return;
+  PERF.scale = sc; const pr = PERF_PR * sc; renderer.setPixelRatio(pr); if (composer) composer.setPixelRatio(pr);
+}
+function perfStep(now, cpuMs) {
+  if (_pfLast) { const d = now - _pfLast; if (d < 250) { _pfN++; _pfSum += d; _pfCpu += cpuMs; } } _pfLast = now;   // long gaps are not frames
+  if (now - _pfWin < 500 || !_pfN) return;
+  const dMs = _pfSum / _pfN, cMs = _pfCpu / _pfN; _pfN = _pfSum = _pfCpu = 0; _pfWin = now;
+  PERF.fps = 1000 / dMs; PERF.cpu = cMs; PERF.gpuBound = cMs < 0.6 * dMs;
+  _pfMin = Math.min(_pfMin, dMs); const tgt = Math.min(20, Math.max(16.7, _pfMin));
+  if (!PERF.adaptive) { if (PERF.scale !== 1) setRenderScale(1); }
+  else if (dMs > tgt * 1.15 && PERF.gpuBound) {
+    if (now - _pfRise < 8000) _pfBack = Math.min(8, _pfBack * 2);
+    _pfGood = 0; _pfHold = now + 3000;
+    setRenderScale(PERF.scale * Math.min(0.95, Math.max(0.7, Math.sqrt(tgt * 0.95 / dMs))));
+  } else if (dMs < tgt * 1.05 && PERF.scale < 1 && now > _pfHold) {
+    if (++_pfGood >= 6 * _pfBack) { _pfGood = 0; _pfRise = now; setRenderScale(PERF.scale * 1.06); }
+  } else if (PERF.scale >= 1 && now - _pfRise > 30000) _pfBack = 1;
+  if (perfInfoEl) { const sz = renderer.getDrawingBufferSize(_pfV2); perfInfoEl.textContent = PERF.fps.toFixed(0) + ' fps  ·  JS ' + cMs.toFixed(1) + ' ms  ·  ' + (PERF.gpuBound ? 'GPU-bound' : 'CPU-bound') + '  ·  render scale ' + Math.round(PERF.scale * 100) + '% (' + sz.x + '×' + sz.y + ')'; }
+}
 function frame() {
   const o = obstruct(), W = innerWidth, Hh = innerHeight;
   camera.aspect = W / Hh; camera.setViewOffset(W, Hh, o.r / 2, o.b / 2, W, Hh); camera.updateProjectionMatrix(); renderer.setSize(W, Hh); if (composer) composer.setSize(W, Hh);
@@ -6287,6 +6358,10 @@ $('fovOut').addEventListener('input', e => { const v = parseFloat(e.target.value
 }
 let uiTransp = 0.4;   // 0 = opaque, 1 = invisible; only the elements drawn on the battlefield (selection ring, targeting / destination lines, markers)
 $('uiTr').addEventListener('input', e => { uiTransp = +e.target.value; $('uiTrOut').value = uiTransp; }); $('uiTr').addEventListener('change', e => e.target.blur());
+perfInfoEl = $('perfInfo');
+$('perfAdaptive').checked = PERF.adaptive; $('perfAdaptive').addEventListener('change', e => { PERF.adaptive = e.target.checked; e.target.blur(); });
+$('perfMin').addEventListener('input', e => { PERF.minPct = +e.target.value; $('perfMinOut').value = PERF.minPct; setRenderScale(PERF.scale); }); $('perfMin').addEventListener('change', e => e.target.blur());
+$('perfMinOut').addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v)) { PERF.minPct = clamp(v, 40, 100); $('perfMin').value = PERF.minPct; setRenderScale(PERF.scale); } });
 $('uiTrOut').addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v)) { uiTransp = clamp(v, 0, 1); $('uiTr').value = uiTransp; } });
 // κ settings panel (built from KCFG so the rows stay in sync with the defaults)
 {
@@ -6379,7 +6454,7 @@ const EXPORTS = {
     ships: ships.map(s => ({ name: s.name, class: CLS_NAME[s.cls], cls: s.cls, formula: s.formula, cuboids: s.N, weapon: s.weapon, seed: s.seed, colour: s.col,
       x: +s.x.toFixed(2), z: +s.z.toFixed(2), yaw: +s.group.rotation.y.toFixed(4), speed: s.speed, accel: s.accel, trail: s.trail, shield: s.shieldOn, shieldPenetration: s.shieldPenPct, destroyed: s.destroyed })) }),
   camera: () => ({ view: viewSel.value, engagementVariant: $('engVar').value, fov: Object.assign({}, fovBy), cameraSpeed: speedMul, timeScale: simSpeed, kappa: Object.assign({}, KCFG),
-    shipLabels: shipLabelsOn, bloom: bloom.on, highlightDangerZones: dzVis.on, floorAndGrid: floorOn, distanceLabels: $('distLbl').checked, uiTransparency: uiTransp, identificationRays: Object.assign({}, IDR), smokeLighting: Object.assign({}, SMOKE_LIT) }),
+    shipLabels: shipLabelsOn, bloom: bloom.on, adaptiveResolution: PERF.adaptive, lowestScalePct: PERF.minPct, highlightDangerZones: dzVis.on, floorAndGrid: floorOn, distanceLabels: $('distLbl').checked, uiTransparency: uiTransp, identificationRays: Object.assign({}, IDR), smokeLighting: Object.assign({}, SMOKE_LIT) }),
   impact: () => {
     const destruction = {}, reactorBloom = {};
     for (const k in DC) (k in rxInputs ? reactorBloom : destruction)[k] = DC[k];
@@ -6399,7 +6474,7 @@ for (const el of panel.querySelectorAll('[data-sec]')) {
 let last = performance.now(), infoT = 0;
 const _v2 = new THREE.Vector2(), _lbA = new THREE.Vector3(), _lbB = new THREE.Vector3();
 function tick(now) {
-  requestAnimationFrame(tick);
+  requestAnimationFrame(tick); const cpu0 = performance.now();
   const raw = Math.min((now - last) / 1000, 0.05); last = now;
   const rd = redrawOnce; redrawOnce = false;
   const dt = paused ? 0 : raw * simSpeed, sim = dt > 0; if (!paused) simClock += raw; const t = simClock;      // paused: game time stands still, camera and rendering keep running
@@ -6464,7 +6539,9 @@ function tick(now) {
   const hh = renderer.getDrawingBufferSize(_v2).y * 0.5;
   const lensOn = updateLens();                                                   // distortion spheres: the lens pass only runs while one is alive
   if (bloomPass) { bloomPass.enabled = bloom.on; }
+  routeFlashLights();                                                            // strongest flashes -> the fixed pool of real lights (after every step that animates them)
   if (composer && (bloom.on || lensOn)) composer.render(); else renderer.render(scene, camera);
+  perfStep(now, performance.now() - cpu0);
 }
 
 // ═════════════ START ═════════════
