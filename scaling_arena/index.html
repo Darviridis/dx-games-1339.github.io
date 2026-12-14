@@ -2862,11 +2862,15 @@ function stepHighlight(dt) {
   }
 }
 // ═════════════ SHIELDS: a translucent sphere that absorbs, deflects or lets through incoming fire ═════════════
-const SH = {"on": true, "radius": 1.5, "color": "#4da6ff", "opacity": 0.2, "pulse": 0.2, "pulseTime": 10, "strong": 2.5, "hitDrop": 0.5, "recover": 15, "wave": 3, "waveTime": 1.4, "ringNone": 1.1, "ringFull": 2.5, "ringMid": 0.6667, "ringPen": 0.75, "ringOpacity": 0.5, "flashColor": "#3d8bff", "flashSize": 1.6, "flashTime": 1.7, "flashBright": 2.5, "ppDrift": 0.3, "ppDrag": 0.04, "rpColor": "#92fe39", "rpCount": 8, "rpSize": 2.6, "rpLife": 6, "rpHalo": 2.3, "rpHaloOp": 0.35, "rpFlicker": 0.9, "rpFlickerAmt": 0.6, "pCount": 20, "pSize": 1.25, "pSpeed": 4, "pLife": 5.1, "pColor": "#5aa8ff", "ppColor": "#ffa914", "ppLife": 10, "pf1Time": 0.64, "pf1Curve": 1.5, "pf1Offset": 0, "pf1Disc": 0.6, "pf1Color": "#46ff5a", "pf1Delay": 0, "pf1RandDelay": 0.03, "pf1RandSize": 0.25, "pf1RandTime": 0.2, "pf1RandPos": 0.15, "pf2Time": 0.93, "pf2Curve": 1.5, "pf2Offset": 0.15, "pf2Disc": 1.7, "pf2Color": "#ffe14a", "pf2Delay": 0.08, "pf2RandDelay": 0.03, "pf2RandSize": 0.55, "pf2RandTime": 0.2, "pf2RandPos": 0.31, "pf3Time": 1.7, "pf3Curve": 3.2, "pf3Offset": 0.3, "pf3Disc": 0.85, "pf3Color": "#ffff00", "pf3Delay": 0.26, "pf3RandDelay": 0.22, "pf3RandSize": 0.25, "pf3RandTime": 0.2, "pf3RandPos": 0.15, "scaleOn": true, "scaleRef": 10, "scaleMin": 0.1};
+const SH = {"on": true, "color": "#4da6ff", "opacity": 0.075, "pulse": 0.65, "pulseTime": 10, "strong": 2.5, "hitDrop": 0.5, "recover": 15, "wave": 3, "waveTime": 1.4, "ringNone": 1.1, "ringFull": 2.5, "ringMid": 0.6667, "ringPen": 0.75, "ringOpacity": 0.5, "flashColor": "#3d8bff", "flashSize": 1.6, "flashTime": 1.7, "flashBright": 2.5, "ppDrift": 0.3, "ppDrag": 0.25, "rpColor": "#c9fe67", "rpCount": 8, "rpSize": 2.6, "rpLife": 6, "rpHalo": 2.3, "rpHaloOp": 0.35, "rpFlicker": 0.7, "rpFlickerAmt": 0.6, "pCount": 20, "pSize": 1.25, "pSpeed": 4, "pLife": 5.1, "pColor": "#5aa8ff", "ppColor": "#eeff00", "ppLife": 10, "pf1Time": 0.77, "pf1Curve": 0.9, "pf1Offset": -0.1, "pf1Disc": 0.6, "pf1Color": "#46ff5a", "pf1Delay": 0, "pf1RandDelay": 0.03, "pf1RandSize": 0.25, "pf1RandTime": 0.2, "pf1RandPos": 0.3, "pf2Time": 0.5, "pf2Curve": 1.5, "pf2Offset": 0.6, "pf2Disc": 1.25, "pf2Color": "#ffffff", "pf2Delay": 0.08, "pf2RandDelay": 0.1, "pf2RandSize": 0.55, "pf2RandTime": 0.2, "pf2RandPos": 0.35, "pf3Time": 1.7, "pf3Curve": 3.2, "pf3Offset": 0.3, "pf3Disc": 0.85, "pf3Color": "#ffff00", "pf3Delay": 0.26, "pf3RandDelay": 0.22, "pf3RandSize": 0.25, "pf3RandTime": 0.2, "pf3RandPos": 0.2, "scaleOn": true, "scaleRef": 10, "scaleMin": 0.1, "ppCount": 12, "radSmallSize": 5, "radSmallMul": 4, "radMidSize": 20, "radMidMul": 2, "radBigSize": 50, "radBigMul": 1, "ppSize": 0.7};
 let shClock = 0;
 const shieldGeo = new THREE.SphereGeometry(1, 32, 24);     // low-poly reaction sphere
 const _shA = new THREE.Color(), _shB = new THREE.Color(), _shF = new THREE.Color();
-const shieldR = s => SH.radius * s.Rb;
+// shield radius as a multiple of the craft radius depends on the craft size (class diameter, u): radSmallMul at radSmallSize (and below), radMidMul at radMidSize, radBigMul at radBigSize (and above), linear in between
+const shieldMul = sz => sz <= SH.radSmallSize ? SH.radSmallMul : sz >= SH.radBigSize ? SH.radBigMul
+  : sz <= SH.radMidSize ? SH.radSmallMul + (SH.radMidMul - SH.radSmallMul) * (sz - SH.radSmallSize) / Math.max(1e-6, SH.radMidSize - SH.radSmallSize)
+  : SH.radMidMul + (SH.radBigMul - SH.radMidMul) * (sz - SH.radMidSize) / Math.max(1e-6, SH.radBigSize - SH.radMidSize);
+const shieldR = s => shieldMul(s.OD) * s.Rb;
 const shieldPen = s => clamp((s.shieldPenPct || 0) / 100, 0, 1);      // per-craft penetration chance (craft controls)
 const shieldUp = s => SH.on && !!s.shield && s.shieldOn;
 const SHIELD_V = LOGD_V1 + `uniform vec4 uRipD[4]; uniform vec4 uRipS[4]; uniform float uRipR[4]; varying vec3 vDir; varying vec3 vN; varying vec3 vV;
@@ -2935,19 +2939,19 @@ function shieldHit(tg, P, dirIn, power, outcome, wp) {
     if (disc > 0) { mkSpr(SH[p + 'Color'], loc, disc, dur, delay, SH[p + 'Curve']); mkSpr('#fff2dc', loc.clone(), disc * 0.5, dur * 0.7, delay, SH[p + 'Curve']); }
   }
   if (pen || power >= SH.strong) {                                                    // strong hit: glowing particles spread out over the shield and dissipate (blue if absorbed, orange and slow to fade if penetrated)
-    const cnt = pen ? Math.max(1, Math.round(SH.pCount * 1.2 * power / 3)) : Math.round(SH.pCount * clamp(power / Math.max(0.1, SH.strong), 1, 2.5)),   // penetration: always, count proportional to the impact power (the old amount = power 3)
+    const cnt = pen ? Math.max(1, Math.round(SH.ppCount * (0.5 + power / 6))) : Math.round(SH.pCount * clamp(power / Math.max(0.1, SH.strong), 1, 2.5)),   // penetration: always, count = base x (0.5 + power / 6): half the power sensitivity, power 3 gives the base amount
        sc = Math.max(Kp(P, wp), 0.12 * tg.Rb) * fx, base = pen ? SH.ppColor : SH.pColor;
     const c0 = new THREE.Color(base).lerp(new THREE.Color(1, 1, 1), 0.35), c1 = new THREE.Color(base).multiplyScalar(0.35), life0 = pen ? SH.ppLife : SH.pLife;
     const drift = pen ? SH.ppDrift : 1, drag = pen ? SH.ppDrag : 0.9;           // penetration particles drift away slowly and never come to a stop: tiny drag, they just fade
     for (let i = 0; i < cnt; i++) {
       const t = rndVec(); t.addScaledVector(n, -t.dot(n)).normalize();
       const v = t.multiplyScalar(SH.pSpeed * sc * drift * (0.4 + 0.9 * Math.random())).addScaledVector(n, SH.pSpeed * sc * drift * (pen ? 0.8 : 0.35) * Math.random());
-      const sz = SH.pSize * sc * (0.6 + 0.8 * Math.random());
+      const sz = (pen ? SH.ppSize : SH.pSize) * sc * (0.6 + 0.8 * Math.random());
       spawn(P.clone().addScaledVector(n, 0.02 * R), v, sz, sz * 0.3, life0 * (0.6 + 0.8 * Math.random()), c0, true, 0.9, drag, 0, c1, 0, 0, 0, pen ? 0.2 : 0);   // penetration: stays lit for the first fifth of its life, then fades slowly
     }
   }
   if (pen) {                                                                   // penetration only: a second group of bigger red particles with a halo, flickering like the Riptide launcher's
-    const cnt = Math.max(1, Math.round(SH.rpCount * power / 3)), sc = Math.max(Kp(P, wp), 0.12 * tg.Rb) * fx;
+    const cnt = Math.max(1, Math.round(SH.rpCount * (0.5 + power / 6))), sc = Math.max(Kp(P, wp), 0.12 * tg.Rb) * fx;
     const col = new THREE.Color(SH.rpColor), r0 = col.clone().lerp(new THREE.Color(1, 1, 1), 0.25), r1 = col.clone().multiplyScalar(0.4);
     for (let i = 0; i < cnt; i++) {
       const t = rndVec(); t.addScaledVector(n, -t.dot(n)).normalize();
@@ -6230,7 +6234,7 @@ for (const [key, label, min, max, step] of [['interval', 'Repeat every (s)', 1, 
 $('hlOn').addEventListener('change', e => { HL.on = e.target.checked; if (HL.on) hlClock = 0; e.target.blur(); });
 const shBox = $('shCfg');
 for (const it of [
-  'Shield', ['radius', 'Radius (× craft radius)', 0.8, 4, 0.05], ['color', 'Colour', 'color'], ['opacity', 'Opacity', 0, 1, 0.01], ['pulse', 'Idle opacity swing (± fraction)', 0, 0.9, 0.05], ['pulseTime', 'Idle swing period (s)', 0.5, 15, 0.5],
+  'Shield', ['radSmallSize', 'Radius curve: small craft size (u)', 1, 100, 0.5], ['radSmallMul', 'Shield radius at that size and below (× craft radius)', 0.8, 8, 0.05], ['radMidSize', 'Radius curve: medium craft size (u)', 1, 100, 0.5], ['radMidMul', 'Shield radius at that size (× craft radius)', 0.8, 8, 0.05], ['radBigSize', 'Radius curve: large craft size (u)', 1, 200, 0.5], ['radBigMul', 'Shield radius at that size and above (× craft radius)', 0.8, 8, 0.05], ['color', 'Colour', 'color'], ['opacity', 'Opacity', 0, 1, 0.01], ['pulse', 'Idle opacity swing (± fraction)', 0, 0.9, 0.05], ['pulseTime', 'Idle swing period (s)', 0.5, 15, 0.5],
   'Contact effect size vs craft size', ['scaleOn', 'Shrink effects on larger crafts hit by weaker projectiles', 'check'], ['scaleRef', 'Reference craft radius (u)', 2, 60, 0.5], ['scaleMin', 'Smallest size factor', 0.02, 1, 0.01],
   'Hit strength', ['strong', 'Strong hit threshold (impact power)', 0, 10, 0.1],
   'Hit reaction', ['hitDrop', 'Opacity lost on a hit', 0, 1, 0.05], ['recover', 'Opacity recovery time (s)', 0.5, 30, 0.5], ['wave', 'Distortion wave strength (scaled by projectile strength)', 0, 3, 0.05], ['waveTime', 'Distortion wave duration at full reach (s)', 0.3, 5, 0.1], ['ringNone', 'Absorbed: no ring below impact power', 0, 10, 0.1], ['ringFull', 'Absorbed: ring reaches the equator from impact power', 0, 10, 0.1], ['ringMid', 'Absorbed: medium ring reach (fraction of the way to the equator)', 0.05, 1, 0.01], ['ringPen', 'Penetrated: ring reach (fraction of the way to the equator)', 0.05, 1, 0.01], ['ringOpacity', 'Distortion ring opacity (absolute)', 0, 2, 0.01],
@@ -6241,8 +6245,8 @@ for (const it of [
     ['pf2RandDelay', 'Delay (± s)', 0, 1, 0.01], ['pf2RandSize', 'Size (± fraction)', 0, 0.9, 0.05], ['pf2RandTime', 'Duration (± fraction)', 0, 0.9, 0.05], ['pf2RandPos', 'Position scatter (× craft radius)', 0, 1, 0.01],
   'Penetration flash 3', ['pf3Color', 'Colour', 'color'], ['pf3Time', 'Duration (s)', 0.05, 2, 0.01], ['pf3Curve', 'Fade curve (higher = sharper)', 0.3, 5, 0.1], ['pf3Offset', 'Offset from the shield (× craft radius)', -1, 2, 0.05], ['pf3Disc', 'Flash size (× 10 u, scaled by projectile strength; 0 = none)', 0, 3, 0.05], ['pf3Delay', 'Start delay (s)', 0, 2, 0.01],
     ['pf3RandDelay', 'Delay (± s)', 0, 1, 0.01], ['pf3RandSize', 'Size (± fraction)', 0, 0.9, 0.05], ['pf3RandTime', 'Duration (± fraction)', 0, 0.9, 0.05], ['pf3RandPos', 'Position scatter (× craft radius)', 0, 1, 0.01],
-  'Strong hit particles (absorbed)', ['pCount', 'Particles (also penetration)', 0, 200, 1], ['pSize', 'Particle size (also penetration)', 0.05, 4, 0.05], ['pSpeed', 'Spread speed (also penetration)', 0.2, 20, 0.2], ['pLife', 'Fade time (s)', 0.3, 10, 0.1], ['pColor', 'Colour', 'color'],
-  'Strong hit particles (penetrated)', ['ppColor', 'Colour', 'color'], ['ppLife', 'Fade time (s)', 0.5, 20, 0.5], ['ppDrift', 'Drift speed (× burst speed)', 0.02, 1, 0.01], ['ppDrag', 'Drag (0 = never slows)', 0, 1, 0.01],
+  'Strong hit particles (absorbed)', ['pCount', 'Particles', 0, 200, 1], ['pSize', 'Particle size', 0.05, 4, 0.05], ['pSpeed', 'Spread speed (also penetration)', 0.2, 20, 0.2], ['pLife', 'Fade time (s)', 0.3, 10, 0.1], ['pColor', 'Colour', 'color'],
+  'Strong hit particles (penetrated)', ['ppColor', 'Colour', 'color'], ['ppCount', 'Particles at impact power 3 (scales with power)', 0, 200, 1], ['ppSize', 'Particle size', 0.05, 8, 0.05], ['ppLife', 'Fade time (s)', 0.5, 20, 0.5], ['ppDrift', 'Drift speed (× burst speed)', 0.02, 1, 0.01], ['ppDrag', 'Drag (0 = never slows)', 0, 1, 0.01],
   'Penetration red particles', ['rpColor', 'Colour', 'color'], ['rpCount', 'Particles at impact power 3 (scales with power)', 0, 100, 1], ['rpSize', 'Particle size', 0.2, 8, 0.1], ['rpLife', 'Fade time (s)', 0.5, 30, 0.5], ['rpHalo', 'Halo size (× particle; 0 = none)', 0, 8, 0.1], ['rpHaloOp', 'Halo opacity', 0, 1, 0.05], ['rpFlicker', 'Flicker rate (Hz)', 0, 40, 0.5], ['rpFlickerAmt', 'Flicker depth', 0, 1, 0.05]]) {
   if (typeof it === 'string') { const h = document.createElement('div'); h.className = 'lbl'; h.style.cssText = 'font-weight:600;color:#dbe3f0;margin-top:12px'; h.textContent = it; shBox.appendChild(h); continue; }
   const [key, label, min, max, step] = it, row = document.createElement('div'); row.className = 'row';
