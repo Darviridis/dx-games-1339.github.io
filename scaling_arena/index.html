@@ -180,9 +180,11 @@
   <label class="opt"><input type="checkbox" id="dzChk"> Highlight craft danger zones</label>
   <div class="box" id="perfBox">
     <h2>Performance</h2>
-    <label class="opt"><input type="checkbox" id="perfAdaptive" checked> Adaptive resolution</label>
+    <label class="opt"><input type="checkbox" id="perfAdaptive"> Adaptive resolution</label>
     <label class="lbl" for="perfMin">Lowest resolution scale (%)</label>
     <div class="row"><span></span><input type="range" id="perfMin" min="40" max="100" step="5" value="60"><input type="number" id="perfMinOut" class="nb" step="any" value="60"></div>
+    <label class="lbl" for="perfFps">Max FPS (0 = unlimited)</label>
+    <div class="row"><span></span><input type="range" id="perfFps" min="0" max="240" step="5" value="50"><input type="number" id="perfFpsOut" class="nb" step="any" value="50"></div>
     <p class="tip" id="perfInfo">measuring…</p>
   </div>
   <div class="box" id="idrBox">
@@ -2424,7 +2426,6 @@ const CLS_NAME = ['Corvette', 'Frigate', 'Cruiser', 'Battleship', 'Dreadnought']
 const shipSpeed = od => 3.0 * Math.pow(od / 6, -0.25);      // cruise speed, bigger = slower
 const shipTurn = od => 20 * Math.pow(od / 6, -0.5) * Math.PI / 180;
 const shipAccel = od => shipSpeed(od) / (3 + 0.4 * Math.sqrt(od));
-const HIT_CHANCE = 0.3;
 // Weapon defaults: shipped in the projectile-settings JSON block (the exported scaling-arena-projectiles.json). L / M / H / X / A / B, then the Riptide Accelerator (a projectile weapon built on the Heavy plasma body:
 // pre-launch phase with a forming, heating core inside expanding heat-wave lens spheres, then the shot with its standard halo plus a pulsing dynamic halo) and Cannon 1-3 (placeholders for future weapon models).
 // Projectile settings are loaded from the <script type="application/json" id="projectile-settings"> block near the top of this document (the exported scaling-arena-projectiles.json).
@@ -2842,6 +2843,7 @@ void main() {
   gl_FragColor = vec4(uHlCol * k, 1.0);
 }` });
 }
+const _hlV = new V3();
 function stepHighlight(dt) {
   hlClock += dt;
   const cyc = Math.max(HL.interval, HL.dur), p = (hlClock % cyc) / HL.dur, active = HL.on && p < 1;
@@ -2860,7 +2862,7 @@ function stepHighlight(dt) {
     for (const b of s.boxes.concat([s.thr])) if (zc >= b.c.z - b.h.z - w && zc <= b.c.z + b.h.z + w) { x0 = Math.min(x0, b.c.x - b.h.x); x1 = Math.max(x1, b.c.x + b.h.x); y0 = Math.min(y0, b.c.y - b.h.y); y1 = Math.max(y1, b.c.y + b.h.y); }
     if (x0 > x1) { x0 = x1 = 0; y0 = y1 = s.cy; }
     const g = s.hlGlow, ext = Math.max(x1 - x0, y1 - y0, 0.01), size = Math.max(ext * HL.bloomSize, HL.bloomMinPx * px);
-    g.position.copy(toWorld(s, new V3((x0 + x1) / 2, (y0 + y1) / 2, zc))); g.scale.setScalar(size);
+    g.position.copy(toWorld(s, _hlV.set((x0 + x1) / 2, (y0 + y1) / 2, zc))); g.scale.setScalar(size);
     g.material.color.set(HL.color).multiplyScalar(Math.max(1, HL.bloom)); g.material.opacity = Math.min(1, HL.bloom) * env; g.visible = HL.bloom > 0 && env > 0.001;
   }
 }
@@ -3054,8 +3056,6 @@ const shipCenter = (s, out) => out.set(s.x, HOVER + s.cy, s.z);
 const _q1 = new THREE.Quaternion(), _lo = new V3(), _ld = new V3();
 const toWorld = (s, vL) => vL.clone().applyQuaternion(s.group.quaternion).add(s.group.position);
 const rotN = (s, nL) => nL.clone().applyQuaternion(s.group.quaternion);
-const _wp = new V3();
-const localToWorldPt = (s, vL, yaw, x, z) => _wp.copy(vL).applyAxisAngle(UP, yaw).add(new V3(x, HOVER, z));
 
 // ray through the ship's cuboids, in the ship's frame; returns entry/exit points and faces
 function shipRay(oW, dW, s) {
@@ -3085,7 +3085,7 @@ function shipRay(oW, dW, s) {
 // Each ray is a single quad (2 triangles) that turns about the vertical axis to face the camera. No texture: the fade is computed in the shader.
 // Opacity follows the camera distance to the craft, linearly between key points: opMin at d0 (200 u) and closer, opNear at d1 (500 u), opMid at d2 (1000 u), opFar at d3 (2000 u) and beyond.
 // It runs from `down` u below to `up` u above the craft centre, is full strength along the hull and fades to nothing towards both ends. Depth-tested, so the hull hides the part inside it.
-const IDR = { on: true, opMin: 0.05, d0: 200, opNear: 0.15, opMid: 0.25, opFar: 0.6, d1: 500, d2: 1000, d3: 2000, width: 3, minPx: 5, up: 110, down: 25, fade: 1.5 }, IDR_DEF = Object.assign({}, IDR), IDR_CAP = 512;
+const IDR = { on: true, opMin: 0.05, d0: 200, opNear: 0.15, opMid: 0.25, opFar: 0.6, d1: 500, d2: 1000, d3: 2000, width: 3, minPx: 5, up: 110, down: 25, fade: 1.5 }, IDR_CAP = 512;
 const idRay = (() => {
   const g = new THREE.InstancedBufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, -1, 1, 0, 1, 1, 0]), 3)); g.setIndex([0, 1, 2, 2, 1, 3]);
@@ -3194,11 +3194,12 @@ function stepShips(dt) {
 // ═════════════ ENGINE TRAILS ═════════════
 const trailCfg = { on: true, life: 6, bright: 1, width: 1, tail: 0.2, fade: 1.5, minPx: 2, color: 'engine' };
 const ENGINE_COLOR = new THREE.Color(0x6fd0ff), _tcol = new THREE.Color();
+const _trHead = new V3();
 function stepTrails(dt) {
   for (const s of ships) {
     const T = s.ribbon, r = T.rb, S = T.S; T.t += dt;
     const v = Math.hypot(s.vx, s.vz), emit = trailCfg.on && !s.destroyed && v > 0 && s.trail > 0 && s.engLevel > 0.003;
-    const head = s.engLocal.clone().applyQuaternion(s.group.quaternion).add(s.group.position);
+    const head = _trHead.copy(s.engLocal).applyQuaternion(s.group.quaternion).add(s.group.position);
     const power = Math.min(1, v / Math.max(0.2, 0.3 * s.speed)) * s.engLevel;
     if (emit && !T.emitting) { S.push({ p: head.clone(), t: T.t, a: 0 }); T.last = T.t; }
     else if (!emit && T.emitting) S.push({ p: T.head.clone(), t: T.t, a: 0 });
@@ -3397,9 +3398,10 @@ function predict(tg, T) {
   const vx = tg.damaged ? tg.v0x * f : tg.vx, vz = tg.damaged ? tg.v0z * f : tg.vz;
   return { x: tg.x + vx * T, z: tg.z + vz * T, yaw: tg.damaged ? tg.group.rotation.y : tg.group.rotation.y + tg.yawRate * T };
 }
-function muzzle(sh) {
-  const y = sh.group.rotation.y; return new V3(sh.x + Math.sin(y) * 0.4 * sh.OD, HOVER + sh.cy, sh.z + Math.cos(y) * 0.4 * sh.OD);
+function muzzleTo(sh, out) {                // writes into `out` (scratch use: the result must not be stored)
+  const y = sh.group.rotation.y; return out.set(sh.x + Math.sin(y) * 0.4 * sh.OD, HOVER + sh.cy, sh.z + Math.cos(y) * 0.4 * sh.OD);
 }
+function muzzle(sh) { return muzzleTo(sh, new V3()); }
 function pickAimBox(tg) {
   let tot = 0; for (const b of tg.boxes) tot += b.h.x * b.h.y * b.h.z;
   let r = Math.random() * tot, pick = tg.boxes[0]; for (const b of tg.boxes) { r -= b.h.x * b.h.y * b.h.z; if (r <= 0) { pick = b; break; } }
@@ -3752,21 +3754,22 @@ function placeBeamGlow(g, c, pW, nW, k, size, on, wp) {
   g.scale.setScalar(sz); c.scale.setScalar(sz * 0.4);
   g.material.color.set(wp.halo); c.material.color.set(wp.core); g.material.opacity = c.material.opacity = Math.min(1, 1.2);
 }
+const _sbA = new V3(), _sbMid = new V3(), _sbC = new V3(), _sbOc = new V3(), _sbTint = new THREE.Color(), _sbWhite = new THREE.Color(1, 1, 1);
 function stepBeams(dt) {
   for (let i = beams.length - 1; i >= 0; i--) {
     const b = beams[i], sh = b.sh, tg = b.tg, wp = b.wp;
     if (sh.destroyed || tg.destroyed || sh.attackTarget !== tg || !sh.attackMode) { endBeam(b, true); continue; }
     b.clock += dt;
     const M = muzzle(sh);
-    let aim = b.hit ? toWorld(tg, b.localPt) : shipCenter(tg, new V3()).add(b.offW);
-    const mid = M.clone().add(aim).multiplyScalar(0.5), k = Kat(mid, wp);      // beam visuals take κ from the midpoint muzzle -> aim point
+    let aim = b.hit ? toWorld(tg, b.localPt) : shipCenter(tg, _sbA).add(b.offW);
+    const mid = _sbMid.copy(M).add(aim).multiplyScalar(0.5), k = Kat(mid, wp);      // beam visuals take κ from the midpoint muzzle -> aim point
     if (b.wt < b.warm) {                                              // warm-up: charge glow at the launcher
       b.wt += dt; const e = Math.pow(Math.min(1, b.wt / b.warm), 2);
       b.flare.visible = true; b.flare.position.copy(M); b.flare.scale.setScalar(Math.max(1e-3, 2.2 * k * e * (1 + 0.15 * Math.sin(b.clock * (10 + 30 * e)))));
       b.flare.material.color.set(wp.halo); b.flare.material.opacity = 0.3 + 0.7 * e; continue;
     }
     b.age += dt;
-    const D = M.distanceTo(shipCenter(tg, new V3())) - tg.Rb;
+    const D = M.distanceTo(shipCenter(tg, _sbC)) - tg.Rb;
     if (b.age >= wp.burst || D > wp.band[1] * 1.3) { endBeam(b); continue; }
     let dir = aim.clone().sub(M).normalize(), rb = b.hit ? shipRay(M, dir, tg) : null;
     if (b.hit && !rb) { dir = shipCenter(tg, new V3()).sub(M).normalize(); rb = shipRay(M, dir, tg); }
@@ -3775,10 +3778,10 @@ function stepBeams(dt) {
     for (let l = 0; l < 3; l++) { b.mats[l].color.set(l ? wp.halo : wp.core); b.mats[l].opacity = Math.min(1, opac[l] * ramp); }
     b.flare.visible = true; b.flare.position.copy(M); b.flare.scale.setScalar(2.2 * k * (1 + 0.1 * Math.sin(b.age * 40))); b.flare.material.opacity = 0.9; b.flare.material.color.set(wp.halo);
     let tS = null; const shd = tg.shield;                              // shield sphere on the beam's path
-    if (shd && shieldUp(tg) && !tg.destroyed) { const Cc = shipCenter(tg, new V3()), R = shieldR(tg), oc = M.clone().sub(Cc), bq = oc.dot(dir), cq = oc.lengthSq() - R * R, disc = bq * bq - cq; if (cq > 0 && disc >= 0 && -bq - Math.sqrt(disc) > 0) tS = -bq - Math.sqrt(disc); }
+    if (shd && shieldUp(tg) && !tg.destroyed) { const Cc = shipCenter(tg, _sbC), R = shieldR(tg), oc = _sbOc.copy(M).sub(Cc), bq = oc.dot(dir), cq = oc.lengthSq() - R * R, disc = bq * bq - cq; if (cq > 0 && disc >= 0 && -bq - Math.sqrt(disc) > 0) tS = -bq - Math.sqrt(disc); }
     if (tS !== null && b.shMode === undefined) { b.shMode = Math.random() < shieldPen(tg) ? 'pen' : 'block'; b.shT = 0; shieldHit(tg, M.clone().addScaledVector(dir, tS), dir, wp.power || 0, b.shMode === 'block' ? 'absorb' : 'pen', wp); }
     if (tS !== null && b.shMode === 'block') {                         // blocked: the beam stops at the shield and keeps splashing on it
-      const pS = M.clone().addScaledVector(dir, tS), nS = pS.clone().sub(shipCenter(tg, new V3())).normalize();
+      const pS = M.clone().addScaledVector(dir, tS), nS = pS.clone().sub(shipCenter(tg, _sbC)).normalize();
       b.shT += dt; if (b.shT >= 0.3) { b.shT = 0; shieldHit(tg, pS, dir, wp.power || 0, 'absorb', wp); }
       placeSeg(b.segs[0], M, pS, dir, radii, true); placeSeg(b.segs[1], M, M, dir, radii, false);
       const kS = Kat(pS, wp); placeBeamGlow(b.glows[0], b.glows[1], pS, nS, kS, wp.beamContact * kS, true, wp); b.glows[2].visible = b.glows[3].visible = false;
@@ -3795,7 +3798,7 @@ function stepBeams(dt) {
       placeBeamGlow(b.glows[2], b.glows[3], pOut, rotN(tg, rb.nOutL), kOut, wp.beamContact * kOut, b.pen, wp);
       if (b.contact) { fxLight.position.copy(pIn).addScaledVector(rotN(tg, rb.nInL), 0.8 * kIn); fxLight.color.set(wp.halo); fxLight.distance = 10 * kIn; flashI = Math.max(flashI, wp.beamLight * ramp); }
       if (b.pen) {                                                    // continuous exit sparks
-        b.spark += wp.sparkRate * dt; const tint = new THREE.Color(wp.halo), white = new THREE.Color(1, 1, 1), ns = rotN(tg, rb.nOutL);
+        b.spark += wp.sparkRate * dt; const tint = _sbTint.set(wp.halo), white = _sbWhite, ns = rotN(tg, rb.nOutL);
         while (b.spark >= 1) { b.spark -= 1;
           const perp = rndVec(); perp.addScaledVector(dir, -perp.dot(dir)).normalize(); const ang = wp.sparkSpread * Math.PI / 180 * Math.random();
           const v = dir.clone().multiplyScalar(Math.cos(ang)).addScaledVector(perp, Math.sin(ang)).multiplyScalar(wp.sparkSpeed * kOut * (0.55 + 0.45 * Math.random()));
@@ -3832,13 +3835,14 @@ function endCharge(c) {                                    // also used for abor
   for (const l of rtLenses) if (l.c === c) l.c = null;
   scene.remove(c.ball, c.halo, c.corona); c.ball.material.dispose(); c.halo.material.dispose(); c.corona.material.dispose();
 }
+const _scC = new V3();
 function stepCharges(dt) {
   for (let i = charges.length - 1; i >= 0; i--) {
     const c = charges[i], sh = c.sh, tg = c.tg, wp = c.wp;
     if (sh.destroyed || sh.removed || tg.destroyed || tg.removed || sh.attackTarget !== tg || !sh.attackMode) { endCharge(c); continue; }
     c.t += dt; c.clock += dt;
     const M = muzzle(sh), k = Kat(M, wp);                                               // (c.pos = the effect centre, set below once the core's orientation is known)
-    if (M.distanceTo(shipCenter(tg, new V3())) - tg.Rb > wp.band[1] * 1.3) { endCharge(c); continue; }
+    if (M.distanceTo(shipCenter(tg, _scC)) - tg.Rb > wp.band[1] * 1.3) { endCharge(c); continue; }
     // heat waves: a new lens sphere every rtLensInterval seconds, all centred on the forming core
     c.lensT += dt; const iv = Math.max(0.05, wp.rtLensInterval);   // no cap on the overlap: as long as the interval is shorter than the lifetime, new spheres appear inside older ones (up to LENS_MAX at once)
     while (c.lensT >= iv) { c.lensT -= iv; rtLenses.push({ c, wp, center: c.pos.clone(), t: 0 }); }
@@ -3867,12 +3871,13 @@ function stepCharges(dt) {
 }
 
 // ═════════════ WEAPON ORDERS ═════════════
+const _swM = new V3(), _swC = new V3();
 function stepWeapons(dt) {
   for (const s of ships) {
     if (s.destroyed) continue;
     const wp = WEAPONS[s.weapon], tg = s.attackTarget; s.cd = Math.max(0, s.cd - dt);
     if (!s.attackMode || !tg || tg.destroyed) { s.status = s.damaged ? 'damaged' : 'idle'; continue; }
-    const D = muzzle(s).distanceTo(shipCenter(tg, new V3())) - tg.Rb;
+    const D = muzzleTo(s, _swM).distanceTo(shipCenter(tg, _swC)) - tg.Rb;
     s.inRange = D <= wp.band[1];
     if (!s.inRange) { s.status = 'out of range (' + Math.round(D) + ' > ' + wp.band[1] + ')'; continue; }
     s.status = s.beam ? 'beam firing' : s.charge ? 'charging · ' + Math.max(0, wp.rtPreTime - s.charge.t).toFixed(1) + 's' : 'firing · ' + Math.round(D) + 'u';
@@ -3958,9 +3963,9 @@ const DSPEC = [
     ['dzPushTime', 'Time moving away before the rubber band takes over', 's', 1, 60, 0.5, 15]]]
 ];
 const DC = {}, destInputs = {};
-{
-  const box = $('destCfg');
-  for (const [title, rows] of DSPEC) {
+// Builds the collapsible groups of slider / checkbox / colour rows for a settings spec (shared by the Destruction and Reactor Bloom panels); every control is registered in `inputs` for the reset button.
+function buildDcRows(box, spec, inputs) {
+  for (const [title, rows] of spec) {
     const d = document.createElement('details'); d.innerHTML = '<summary>' + title + '</summary>';
     for (const r of rows) {
       const [key, label, unit] = r, isB = unit === 'check', isC = unit === 'color', def = (isB || isC) ? r[3] : r[6];
@@ -3974,13 +3979,18 @@ const DC = {}, destInputs = {};
       const show = () => { if (nb) nb.set(DC[key]); };
       inp.addEventListener('input', () => { DC[key] = isB ? inp.checked : isC ? inp.value : +inp.value; show(); });
       inp.addEventListener('change', () => inp.blur());
-      destInputs[key] = { inp, show, def, isB, isC };
+      inputs[key] = { inp, show, def, isB, isC };
       show(); row.append(lab, inp, nb ? nb.el : out); d.append(row);
     }
     box.append(d);
   }
+}
+function resetDcInputs(inputs) { for (const k in inputs) { const i = inputs[k]; if (i.isB) i.inp.checked = i.def; else i.inp.value = i.def; DC[k] = i.isB || i.isC ? i.def : +i.def; i.show(); } }
+{
+  const box = $('destCfg');
+  buildDcRows(box, DSPEC, destInputs);
   const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'go'; rb.textContent = 'Reset destruction settings';
-  rb.addEventListener('click', () => { for (const k in destInputs) { const i = destInputs[k]; if (i.isB) i.inp.checked = i.def; else i.inp.value = i.def; DC[k] = i.isB || i.isC ? i.def : +i.def; i.show(); } rb.blur(); });
+  rb.addEventListener('click', () => { resetDcInputs(destInputs); rb.blur(); });
   box.append(rb);
 }
 
@@ -4029,28 +4039,10 @@ const RSPEC = [
 ];
 {                                      // same row layout as the destruction panel (slider + number box)
   const box = $('rxCfg');
-  for (const [title, rows] of RSPEC) {
-    const d = document.createElement('details'); d.innerHTML = '<summary>' + title + '</summary>';
-    for (const r of rows) {
-      const [key, label, unit] = r, isB = unit === 'check', isC = unit === 'color', def = (isB || isC) ? r[3] : r[6];
-      DC[key] = def;
-      const row = document.createElement('div'); row.className = 'row';
-      const lab = document.createElement('label'); lab.textContent = label + (unit && unit !== 'check' && unit !== 'color' ? ' (' + unit + ')' : '');
-      const inp = document.createElement('input'), out = document.createElement('output');
-      if (isB) { inp.type = 'checkbox'; inp.checked = def; } else if (isC) { inp.type = 'color'; inp.value = def; }
-      else { inp.type = 'range'; inp.min = r[3]; inp.max = r[4]; inp.step = r[5]; inp.value = def; }
-      const nb = (isB || isC) ? null : numBox(inp, v => { DC[key] = v; });
-      const show = () => { if (nb) nb.set(DC[key]); };
-      inp.addEventListener('input', () => { DC[key] = isB ? inp.checked : isC ? inp.value : +inp.value; show(); });
-      inp.addEventListener('change', () => inp.blur());
-      rxInputs[key] = { inp, show, def, isB, isC };
-      show(); row.append(lab, inp, nb ? nb.el : out); d.append(row);
-    }
-    box.append(d);
-  }
+  buildDcRows(box, RSPEC, rxInputs);
   { const d = document.createElement('details'); d.innerHTML = '<summary>Danger zones (big zone)</summary><p class="tip">Radii and impulses: Explode > Danger zones. Camera > Highlight craft danger zones draws the zones.</p>'; box.append(d); }
   const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'go'; rb.textContent = 'Reset reactor bloom settings';
-  rb.addEventListener('click', () => { for (const k in rxInputs) { const i = rxInputs[k]; if (i.isB) i.inp.checked = i.def; else i.inp.value = i.def; DC[k] = i.isB || i.isC ? i.def : +i.def; i.show(); } rb.blur(); });
+  rb.addEventListener('click', () => { resetDcInputs(rxInputs); rb.blur(); });
   box.append(rb);
 }
 
@@ -4247,7 +4239,7 @@ const fields = []; let fieldCounter = 0, selField = null;
 const PUSH = { on: true, speedMul: 7.5, maxMul: 10, delay: 3, rate: 0.35, minSpd: 0.3, side: 40, climb: 35 };      // push speed (× ship speed), max push distance (× ship hull size), return delay (s), return pull (1/s), push speed floor (× cruise speed), sideways angle from the ship course (deg), up / down angle from the map plate (deg)
 const AST_CFG = { count: 32, radius: 120, h0: -25, h1: 25, bigHigh: 1, iceRatio: 0.2, rockRatio: 0.8, highPct: 2, highMin: 25, highMax: 100, seed: '', mix: {}, sizes: {} };      // iceRatio / rockRatio: relative weights (0.2 / 0.8 = 20 % ice, 80 % rock); highPct = chance (%) that an asteroid of any class spawns high, at highMin..highMax above the plate      // bigHigh = chance (%) that a Large / Extra rock spawns in the upper band (centre above the map plate); otherwise it spawns at or below it
 for (const T of AST_TYPES) { AST_CFG.mix[T.key] = T.mix; AST_CFG.sizes[T.key] = [T.min, T.max]; }
-const AST_COL = { dust: '#8b7e71', chip: '#5f564d' }, FIELD_COLS = ['#ffd27a', '#9be3ff', '#c8ff9b', '#ffa6d1', '#d6b0ff'];
+const FIELD_COLS = ['#ffd27a', '#9be3ff', '#c8ff9b', '#ffa6d1', '#d6b0ff'];
 const astMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: ROCK.roughness, metalness: 0.05 });
 astMat.color.setScalar(ROCK.bright);
 const AST_HEAT = { glow: '#ff6a10', flash: '#ffd84a' }, astHeatU = { value: new THREE.Color(AST_HEAT.glow) }, AST_HALO = { lo: new THREE.Color('#b01204'), hi: new THREE.Color('#ff2a0a') };      // glow = orange rock emission; halo ramps dark red to bright red (never white)
@@ -4293,7 +4285,7 @@ function rngFrom(seed) {
 function randQuat(r) { const u1 = r(), u2 = r(), u3 = r(), a = Math.sqrt(1 - u1), b = Math.sqrt(u1); return new THREE.Quaternion(a * Math.sin(6.2832 * u2), a * Math.cos(6.2832 * u2), b * Math.sin(6.2832 * u3), b * Math.cos(6.2832 * u3)); }
 const cloneJ = o => JSON.parse(JSON.stringify(o));
 const newSeed = txt => { const t = String(txt).trim(); return t === '' ? String(Math.floor(Math.random() * 1e9)) : t; };
-const _asam = new THREE.Matrix4(), _asap = new V3(), _asasc = new V3();
+const _asam = new THREE.Matrix4(), _asap = new V3();
 function setInst(f, a) { _asap.set(a.hx + a.ox, a.hy + a.oy, a.hz + a.oz); _asam.compose(_asap, a.q, a.dims); f.meshes[a.mk].setMatrixAt(a.i, _asam); }
 
 function rockColor(c, k) { return c.set(ROCK.colorA).lerp(_rockB.set(ROCK.colorB), (k * 7.3) % 1); }
@@ -4400,7 +4392,7 @@ function pickField(e) {
 }
 
 // ---- ships push asteroids, the rubber band pulls them back ----
-const _assq = new THREE.Quaternion(), _aslc = new V3(), _ascp = new V3(), _asdn = new V3(), _aspd = new V3();
+const _assq = new THREE.Quaternion(), _aslc = new V3(), _ascp = new V3(), _asdn = new V3();
 let stampN = 0;
 function stepFields(dt) {
   if (!fields.length) return;
@@ -5318,7 +5310,7 @@ const disList = [];
 function startDis(o) {      // o: { U, T, R, C, at (object centre, for κ), sample(da) -> world point, col, nPieces, nDust, pieceSize, dustCol, baseHalo, haloSize, delay }
   o.t = -(o.delay || 0); o.hDone = 0; o.nHalo = Math.floor((o.baseHalo || 0) * clamp(DC.rxDzGlowShare / 0.18, 0, 4) * (DC.rxDzGlow > 0 ? 1 : 0) + Math.random()); disList.push(o);
 }
-const _dsv = new V3(), _dsd = new V3(), _hcol = new THREE.Color(), _bcol = new THREE.Color();
+const _dsd = new V3(), _hcol = new THREE.Color(), _bcol = new THREE.Color();
 function stepDis(dt) {
   for (let i = disList.length - 1; i >= 0; i--) {
     const o = disList[i]; o.t += dt; if (o.t < 0) continue;                 // a delayed one still waits
@@ -5485,7 +5477,7 @@ function restoreShip(s) {             // put the ship back and switch every effe
 // Phase 3 charge: the finished ball holds and slowly grows, energy streams in.   Phase 4 explosion: the ball swells, a blast (flash, rings, lens spheres) goes off and the ball fades.
 // Lab lengths are for a ship of radius REF_SHIP and scale with each ship's size. Blast / ring / light settings of the Destruction panel are shared.
 const RX_HALOS = [[2.6, 0.9, 0.5], [4.6, 0.5, 0.25], [8, 0.26, 0.1]];   // [size × ball radius, brightness, whiteness]
-const RXW = new THREE.Color(1, 1, 1), _rxc = new THREE.Color(), _rxe = new THREE.Color(), _rxp = new V3(), _rxv = new V3();
+const RXW = new THREE.Color(1, 1, 1), _rxc = new THREE.Color(), _rxe = new THREE.Color(), _rxv = new V3();
 const ballGeo = new THREE.SphereGeometry(1, 40, 28);
 function makeBall() {
   const mat = new THREE.ShaderMaterial({
@@ -5570,10 +5562,11 @@ function rxVanish(s) {                 // the hull is gone: the ship counts as d
   if (selected === s) select(null);
   s.group.visible = false; s.card.classList.add('dead'); syncBtns(s);
 }
+const _sbbC = new V3();
 function stepBloom(s, dt) {
   const R = s.rx; if (!R || R.done) return;
   R.t += dt;
-  const su = s.Rb / REF_SHIP, k0 = Kat(shipCenter(s, new V3()));
+  const su = s.Rb / REF_SHIP, k0 = Kat(shipCenter(s, _sbbC));
   R.k = Math.min(1, R.t / DC.rxBloomTime);
   const L = R.lvl = DC.rxStart + (1 - DC.rxStart) * Math.pow(R.k, 1.5);             // intensity 0..1: starts faint and keeps climbing
   const C = R.c = clamp((R.t - DC.rxBloomTime) / DC.rxConsumeTime, 0, 1);           // consumption 0..1: begins once the bloom is at full intensity
@@ -5689,11 +5682,12 @@ function engagePair() {
   for (const s of ships) if (s.attackTarget && !s.destroyed && !s.attackTarget.destroyed) return { sh: s, tg: s.attackTarget };
   return null;
 }
+const _seFocus = new V3(), _seAxis = new V3(), _seS = new V3(), _seT = new V3(), _seH = new V3(), _seWant = new V3(), _seDir = new V3();
 function stepEngage(dt) {
   const pr = engagePair(), V = ENG_VARS[$('engVar').value] || ENG_VARS.C, vf = camera.fov * DEG, hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
-  let focus = new V3(), d, pitchD = V.pitch, yawD = V.yaw, axis = new V3(0, 0, 1);
+  let focus = _seFocus.set(0, 0, 0), d, pitchD = V.pitch, yawD = V.yaw, axis = _seAxis.set(0, 0, 1);
   if (pr) {
-    const S = shipCenter(pr.sh, new V3()), T = shipCenter(pr.tg, new V3()), D = Math.max(1, S.distanceTo(T) - pr.tg.Rb), Obar = (pr.sh.OD + pr.tg.OD) / 2, Osm = Math.min(pr.sh.OD, pr.tg.OD);
+    const S = shipCenter(pr.sh, _seS), T = shipCenter(pr.tg, _seT), D = Math.max(1, S.distanceTo(T) - pr.tg.Rb), Obar = (pr.sh.OD + pr.tg.OD) / 2, Osm = Math.min(pr.sh.OD, pr.tg.OD);
     axis.copy(T).sub(S).setY(0); if (axis.lengthSq() < 1e-6) axis.set(0, 0, 1); axis.normalize();
     if (D > 80 * Osm - Obar) { focus.copy(T); d = Math.max(100, 9 * pr.tg.OD) / (2 * Math.tan(hf / 2)); pitchD = 30; yawD = 65; }   // extreme range: frame the target (X1)
     else { focus.copy(S).lerp(T, V.bias); d = 1.25 * (D + Obar) / (2 * Math.tan(hf / 2)) * (V.dm || 1); }
@@ -5704,14 +5698,14 @@ function stepEngage(dt) {
   }
   eng.t += dt; d *= eng.mul;
   const yawRel = (yawD + (V.sway ? 12 * Math.sin(eng.t * 1.5 * DEG * 10) : 0)) * DEG + eng.dyaw, p = clamp(pitchD * DEG + eng.dpitch, 5 * DEG, 85 * DEG);
-  const h = new V3(-axis.x, 0, -axis.z).applyAxisAngle(UP, yawRel);
-  const wantPos = focus.clone().addScaledVector(h, Math.cos(p) * d).addScaledVector(UP, Math.max(Math.sin(p) * d, 0.12 * d));
+  const h = _seH.set(-axis.x, 0, -axis.z).applyAxisAngle(UP, yawRel);
+  const wantPos = _seWant.copy(focus).addScaledVector(h, Math.cos(p) * d).addScaledVector(UP, Math.max(Math.sin(p) * d, 0.12 * d));
   wantPos.y = Math.max(wantPos.y, 1);
   eng.lift = clamp(eng.lift, 1 - wantPos.y, 6000); wantPos.y += eng.lift; focus.y += eng.lift;      // height arrows: shift camera and look point together
   if (!eng.init) { eng.pos.copy(wantPos); eng.look.copy(focus); eng.init = true; }
   const zoomOut = wantPos.distanceTo(focus) > eng.pos.distanceTo(eng.look), tau = zoomOut ? 0.35 : 1.6, a = 1 - Math.exp(-dt / tau), a2 = 1 - Math.exp(-dt / 0.7);
   eng.pos.lerp(wantPos, a); eng.look.lerp(focus, a2); eng.focus.copy(eng.look);
-  const dir = eng.look.clone().sub(eng.pos).normalize(); yaw = Math.atan2(-dir.x, -dir.z); pitch = Math.asin(dir.y); applyLook(); camera.position.copy(eng.pos);
+  const dir = _seDir.copy(eng.look).sub(eng.pos).normalize(); yaw = Math.atan2(-dir.x, -dir.z); pitch = Math.asin(dir.y); applyLook(); camera.position.copy(eng.pos);
 }
 function followShip() {
   if (engage) return;
@@ -5784,7 +5778,7 @@ void main() {
 } catch (e) { composer = null; bloomPass = null; lensPass = null; console.warn('Post-processing unavailable:', e); }
 // ── GPU: adaptive resolution ───────────────────────────────────────────────────────
 // Declared here, above the settings-UI code that reads it (temporal dead zone otherwise), and after renderer / composer exist.
-const PERF = { adaptive: true, minPct: 60, scale: 1, fps: 0, cpu: 0, gpuBound: false };
+const PERF = { adaptive: false, maxFps: 50, minPct: 60, scale: 1, fps: 0, cpu: 0, gpuBound: false };
 const PERF_PR = Math.min(devicePixelRatio, 1.5);      // equals the pixel ratio the game normally uses at full quality (see renderer.setPixelRatio at startup)
 let _pfLast = 0, _pfN = 0, _pfSum = 0, _pfCpu = 0, _pfWin = 0, _pfGood = 0, _pfHold = 0, _pfBack = 1, _pfRise = -1e9, _pfMin = 1e9;
 let perfInfoEl = null;                                 // optional readout element (Camera settings > Performance)
@@ -5905,6 +5899,7 @@ function navTurn(dt) {
   else if (tactical) { yaw -= h * TURN_YAW * dt; tac.tilt = clamp(tac.tilt - v * TURN_PITCH * dt, 0, 90 * DEG); placeTactical(); }
   else { yaw -= h * TURN_YAW * dt; pitch = clamp(pitch + v * TURN_PITCH * dt, -1.5, 1.5); if (follow) orbit(1); else applyLook(); }
 }
+const _mcR = new V3();
 function moveCamera(dt) {
   const nm = nav.on && !nav.turn, nf = nm ? nav.up - nav.down : 0, ns = nm ? nav.right - nav.left : 0;
   if (nav.on && nav.turn) navTurn(dt);
@@ -5923,7 +5918,7 @@ function moveCamera(dt) {
     tac.focus.set(clamp(tac.focus.x + (-Math.sin(yaw) * f + Math.cos(yaw) * s) * d, 0, MAP_W), fy, clamp(tac.focus.z + (-Math.cos(yaw) * f - Math.sin(yaw) * s) * d, 0, MAP_H)); return;
   }
   if (!f && !s && !u) return; setFollow(null); userMoved = true;
-  const v = MOVE_SPEED * speedMul * Math.max(1, Math.abs(camera.position.y) / 6) * (fast ? 4 : 1), right = new V3(Math.cos(yaw), 0, -Math.sin(yaw));
+  const v = MOVE_SPEED * speedMul * Math.max(1, Math.abs(camera.position.y) / 6) * (fast ? 4 : 1), right = _mcR.set(Math.cos(yaw), 0, -Math.sin(yaw));
   camera.position.addScaledVector(fwdVec(), f * v * dt).addScaledVector(right, s * v * dt).addScaledVector(UP, u * v * dt); camera.position.y = Math.max(0.5, camera.position.y);
 }
 addEventListener('keydown', e => { if (e.code === 'Escape') { select(null); selectField(null); setFollow(null); } if (e.target.tagName === 'SELECT' || (e.target.tagName === 'INPUT' && e.target.type !== 'range')) return; keys.add(e.code); if (e.code === 'KeyR' && tactical) tacZoom(TAC.dist / tac.dist); if (e.code.startsWith('Key') || e.code.startsWith('Shift')) e.preventDefault(); });
@@ -6285,23 +6280,29 @@ $('spGo').addEventListener('click', () => {
   if (s) { select(s); toast('Spawned ' + s.name); }
   $('spGo').blur();
 });
-const trailBox = $('trailCfg');
-for (const [key, label, min, max, step] of [['life', 'Lifetime (s)', 0.5, 30, 0.5], ['bright', 'Brightness', 0, 3, 0.05], ['width', 'Width', 0.1, 5, 0.1], ['tail', 'Tail width', 0, 3, 0.05], ['fade', 'Fade curve', 0.3, 4, 0.1], ['minPx', 'Min width (px)', 0, 8, 0.5]]) {
+// Settings-panel rows shared by the Trail, Highlight and Shield panels: slider + number box bound to cfg[key], and a colour picker bound to cfg[key].
+function addRangeRow(box, cfg, key, label, min, max, step) {
   const row = document.createElement('div'); row.className = 'row';
   row.innerHTML = '<label>' + label + '</label><input type="range" min="' + min + '" max="' + max + '" step="' + step + '"><output></output>';
-  const inp = row.querySelector('input'), out = row.querySelector('output'), nb = numBox(inp, v => { trailCfg[key] = v; }); nb.set(trailCfg[key]); out.replaceWith(nb.el);
-  inp.addEventListener('input', () => { trailCfg[key] = +inp.value; nb.set(trailCfg[key]); }); inp.addEventListener('change', () => inp.blur()); trailBox.appendChild(row);
+  const inp = row.querySelector('input'), out = row.querySelector('output'), nb = numBox(inp, v => { cfg[key] = v; }); nb.set(cfg[key]); out.replaceWith(nb.el);
+  inp.addEventListener('input', () => { cfg[key] = +inp.value; nb.set(cfg[key]); }); inp.addEventListener('change', () => inp.blur()); box.appendChild(row);
+}
+function addColorRow(box, cfg, key, label) {
+  const row = document.createElement('div'); row.className = 'row';
+  row.innerHTML = '<label>' + label + '</label><input type="color"><span></span>';
+  const inp = row.querySelector('input'); inp.value = cfg[key];
+  inp.style.cssText = 'width:100%;height:22px;padding:0;border:1px solid #36445e;background:none'; inp.addEventListener('input', () => { cfg[key] = inp.value; }); box.appendChild(row);
+}
+const trailBox = $('trailCfg');
+for (const [key, label, min, max, step] of [['life', 'Lifetime (s)', 0.5, 30, 0.5], ['bright', 'Brightness', 0, 3, 0.05], ['width', 'Width', 0.1, 5, 0.1], ['tail', 'Tail width', 0, 3, 0.05], ['fade', 'Fade curve', 0.3, 4, 0.1], ['minPx', 'Min width (px)', 0, 8, 0.5]]) {
+  addRangeRow(trailBox, trailCfg, key, label, min, max, step);
 }
 $('trailOn').addEventListener('change', e => { trailCfg.on = e.target.checked; if (!trailCfg.on) for (const s of ships) s.ribbon.S.length = 0; e.target.blur(); });
 const hlBox = $('hlCfg');
 for (const [key, label, min, max, step] of [['interval', 'Repeat every (s)', 1, 60, 0.5], ['dur', 'Sweep duration (s)', 0.3, 8, 0.1], ['width', 'Line width (× ship length)', 0.01, 0.3, 0.01], ['trail', 'Glow behind the line (× length)', 0, 1, 0.05], ['strength', 'Brightness', 0.1, 8, 0.05], ['rim', 'Silhouette edge boost', 0, 3, 0.1], ['minPx', 'Min line width (screen px)', 0, 20, 0.5], ['bloom', 'Bloom intensity', 0, 3, 0.05], ['bloomSize', 'Bloom size (× ship cross-section)', 0.5, 4, 0.1], ['bloomMinPx', 'Bloom min size (screen px)', 0, 150, 1], ['xray', 'See-through fill (through rocks)', 0, 2, 0.05], ['xrayLine', 'See-through line brightness', 0, 3, 0.05]]) {
-  const row = document.createElement('div'); row.className = 'row';
-  row.innerHTML = '<label>' + label + '</label><input type="range" min="' + min + '" max="' + max + '" step="' + step + '"><output></output>';
-  const inp = row.querySelector('input'), out = row.querySelector('output'), nb = numBox(inp, v => { HL[key] = v; }); nb.set(HL[key]); out.replaceWith(nb.el);
-  inp.addEventListener('input', () => { HL[key] = +inp.value; nb.set(HL[key]); }); inp.addEventListener('change', () => inp.blur()); hlBox.appendChild(row);
+  addRangeRow(hlBox, HL, key, label, min, max, step);
 }
-{ const row = document.createElement('div'); row.className = 'row'; row.innerHTML = '<label>Colour</label><input type="color"><span></span>';
-  const inp = row.querySelector('input'); inp.value = HL.color; inp.style.cssText = 'width:100%;height:22px;padding:0;border:1px solid #36445e;background:none'; inp.addEventListener('input', () => { HL.color = inp.value; }); hlBox.appendChild(row); }
+addColorRow(hlBox, HL, 'color', 'Colour');
 $('hlOn').addEventListener('change', e => { HL.on = e.target.checked; if (HL.on) hlClock = 0; e.target.blur(); });
 const shBox = $('shCfg');
 for (const it of [
@@ -6320,17 +6321,13 @@ for (const it of [
   'Strong hit particles (penetrated)', ['ppColor', 'Colour', 'color'], ['ppCount', 'Particles at impact power 3 (scales with power)', 0, 200, 1], ['ppSize', 'Particle size', 0.05, 8, 0.05], ['ppLife', 'Fade time (s)', 0.5, 20, 0.5], ['ppDrift', 'Drift speed (× burst speed)', 0.02, 1, 0.01], ['ppDrag', 'Drag (0 = never slows)', 0, 1, 0.01],
   'Penetration red particles', ['rpColor', 'Colour', 'color'], ['rpCount', 'Particles at impact power 3 (scales with power)', 0, 100, 1], ['rpSize', 'Particle size', 0.2, 8, 0.1], ['rpLife', 'Fade time (s)', 0.5, 30, 0.5], ['rpHalo', 'Halo size (× particle; 0 = none)', 0, 8, 0.1], ['rpHaloOp', 'Halo opacity', 0, 1, 0.05], ['rpFlicker', 'Flicker rate (Hz)', 0, 40, 0.5], ['rpFlickerAmt', 'Flicker depth', 0, 1, 0.05]]) {
   if (typeof it === 'string') { const h = document.createElement('div'); h.className = 'lbl'; h.style.cssText = 'font-weight:600;color:#dbe3f0;margin-top:12px'; h.textContent = it; shBox.appendChild(h); continue; }
-  const [key, label, min, max, step] = it, row = document.createElement('div'); row.className = 'row';
+  const [key, label, min, max, step] = it;
   if (min === 'check') {
+    const row = document.createElement('div'); row.className = 'row';
     row.innerHTML = '<label>' + label + '</label><input type="checkbox"><span></span>'; const inp = row.querySelector('input'); inp.checked = !!SH[key]; inp.addEventListener('change', () => { SH[key] = inp.checked; inp.blur(); }); shBox.appendChild(row); continue;
   }
-  if (min === 'color') {
-    row.innerHTML = '<label>' + label + '</label><input type="color"><span></span>'; const inp = row.querySelector('input'); inp.value = SH[key];
-    inp.style.cssText = 'width:100%;height:22px;padding:0;border:1px solid #36445e;background:none'; inp.addEventListener('input', () => { SH[key] = inp.value; }); shBox.appendChild(row); continue;
-  }
-  row.innerHTML = '<label>' + label + '</label><input type="range" min="' + min + '" max="' + max + '" step="' + step + '"><output></output>';
-  const inp = row.querySelector('input'), out = row.querySelector('output'), nb = numBox(inp, v => { SH[key] = v; }); nb.set(SH[key]); out.replaceWith(nb.el);
-  inp.addEventListener('input', () => { SH[key] = +inp.value; nb.set(SH[key]); }); inp.addEventListener('change', () => inp.blur()); shBox.appendChild(row);
+  if (min === 'color') { addColorRow(shBox, SH, key, label); continue; }
+  addRangeRow(shBox, SH, key, label, min, max, step);
 }
 $('shOn').checked = SH.on; $('shOn').addEventListener('change', e => { SH.on = e.target.checked; e.target.blur(); });
 viewSel.addEventListener('change', e => { setView(); e.target.blur(); });
@@ -6361,6 +6358,8 @@ $('uiTr').addEventListener('input', e => { uiTransp = +e.target.value; $('uiTrOu
 perfInfoEl = $('perfInfo');
 $('perfAdaptive').checked = PERF.adaptive; $('perfAdaptive').addEventListener('change', e => { PERF.adaptive = e.target.checked; e.target.blur(); });
 $('perfMin').addEventListener('input', e => { PERF.minPct = +e.target.value; $('perfMinOut').value = PERF.minPct; setRenderScale(PERF.scale); }); $('perfMin').addEventListener('change', e => e.target.blur());
+$('perfFps').addEventListener('input', e => { PERF.maxFps = +e.target.value; $('perfFpsOut').value = PERF.maxFps; }); $('perfFps').addEventListener('change', e => e.target.blur());
+$('perfFpsOut').addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v)) { PERF.maxFps = clamp(v, 0, 240); $('perfFps').value = PERF.maxFps; } });
 $('perfMinOut').addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v)) { PERF.minPct = clamp(v, 40, 100); $('perfMin').value = PERF.minPct; setRenderScale(PERF.scale); } });
 $('uiTrOut').addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v)) { uiTransp = clamp(v, 0, 1); $('uiTr').value = uiTransp; } });
 // κ settings panel (built from KCFG so the rows stay in sync with the defaults)
@@ -6454,7 +6453,7 @@ const EXPORTS = {
     ships: ships.map(s => ({ name: s.name, class: CLS_NAME[s.cls], cls: s.cls, formula: s.formula, cuboids: s.N, weapon: s.weapon, seed: s.seed, colour: s.col,
       x: +s.x.toFixed(2), z: +s.z.toFixed(2), yaw: +s.group.rotation.y.toFixed(4), speed: s.speed, accel: s.accel, trail: s.trail, shield: s.shieldOn, shieldPenetration: s.shieldPenPct, destroyed: s.destroyed })) }),
   camera: () => ({ view: viewSel.value, engagementVariant: $('engVar').value, fov: Object.assign({}, fovBy), cameraSpeed: speedMul, timeScale: simSpeed, kappa: Object.assign({}, KCFG),
-    shipLabels: shipLabelsOn, bloom: bloom.on, adaptiveResolution: PERF.adaptive, lowestScalePct: PERF.minPct, highlightDangerZones: dzVis.on, floorAndGrid: floorOn, distanceLabels: $('distLbl').checked, uiTransparency: uiTransp, identificationRays: Object.assign({}, IDR), smokeLighting: Object.assign({}, SMOKE_LIT) }),
+    shipLabels: shipLabelsOn, bloom: bloom.on, adaptiveResolution: PERF.adaptive, maxFps: PERF.maxFps, lowestScalePct: PERF.minPct, highlightDangerZones: dzVis.on, floorAndGrid: floorOn, distanceLabels: $('distLbl').checked, uiTransparency: uiTransp, identificationRays: Object.assign({}, IDR), smokeLighting: Object.assign({}, SMOKE_LIT) }),
   impact: () => {
     const destruction = {}, reactorBloom = {};
     for (const k in DC) (k in rxInputs ? reactorBloom : destruction)[k] = DC[k];
@@ -6471,10 +6470,16 @@ for (const el of panel.querySelectorAll('[data-sec]')) {
 }
 
 // ═════════════ LOOP ═════════════
-let last = performance.now(), infoT = 0;
+let last = performance.now(), infoT = 0, _fcLast = 0, _hudT = -1e9;      // _fcLast: start of the last frame that was actually rendered (frame limiter)
 const _v2 = new THREE.Vector2(), _lbA = new THREE.Vector3(), _lbB = new THREE.Vector3();
 function tick(now) {
-  requestAnimationFrame(tick); const cpu0 = performance.now();
+  requestAnimationFrame(tick);
+  if (PERF.maxFps > 0) {                                                         // frame limiter: skip display refreshes that come earlier than the target interval
+    const iv = 1000 / PERF.maxFps, el = now - _fcLast;
+    if (el < iv - 1) return;
+    _fcLast = el > iv * 2 ? now : now - (el % iv);                              // keep the average rate on target without drifting
+  }
+  const cpu0 = performance.now();
   const raw = Math.min((now - last) / 1000, 0.05); last = now;
   const rd = redrawOnce; redrawOnce = false;
   const dt = paused ? 0 : raw * simSpeed, sim = dt > 0; if (!paused) simClock += raw; const t = simClock;      // paused: game time stands still, camera and rendering keep running
@@ -6535,7 +6540,7 @@ function tick(now) {
   infoT -= raw; if (infoT <= 0) { infoT = 0.25; for (const s of ships) if (s.statEl) { const tx = (s.damaged ? '⚠ DAMAGED · ' : '') + (s.destroyed ? 'destroyed' : s.status || 'idle'); if (s.statEl.textContent !== tx) s.statEl.textContent = tx; } }
   if (floorOn) { border.visible = true; border.material.opacity = 1; }
   else { const p = ((now - pulseStart) / 1000) % 30, op = p < 3 ? p / 3 : p < 6 ? 1 - (p - 3) / 3 : 0; border.visible = op > 0.001; border.material.opacity = op; }
-  hudEl.textContent = 'camera  x ' + camera.position.x.toFixed(0) + '  y ' + camera.position.y.toFixed(0) + '  z ' + camera.position.z.toFixed(0) + '  ·  ' + mode() + (tactical ? ' dist ' + Math.round(tac.dist) : '') + '  ·  κ ' + kappaS.toFixed(2) + '  d ' + Math.round(kappaD);
+  if (now - _hudT >= 100) { _hudT = now; hudEl.textContent = 'camera  x ' + camera.position.x.toFixed(0) + '  y ' + camera.position.y.toFixed(0) + '  z ' + camera.position.z.toFixed(0) + '  ·  ' + mode() + (tactical ? ' dist ' + Math.round(tac.dist) : '') + '  ·  κ ' + kappaS.toFixed(2) + '  d ' + Math.round(kappaD); }      // camera readout: 10 updates per second are plenty (a text write every frame forces a layout pass)
   const hh = renderer.getDrawingBufferSize(_v2).y * 0.5;
   const lensOn = updateLens();                                                   // distortion spheres: the lens pass only runs while one is alive
   if (bloomPass) { bloomPass.enabled = bloom.on; }
