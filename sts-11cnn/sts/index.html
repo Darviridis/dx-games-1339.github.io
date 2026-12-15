@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d1016">
+<title>Space Tactical Simulator</title>
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<main id="app"></main>
+<noscript><p style="padding:2rem;color:#e9edf3">Space Tactical Simulator needs JavaScript. Enable it and reload.</p></noscript>
+
+<!-- Load order matters: core first, then screens, then main.js starts the router. -->
+<script src="js/core/app.js"></script>
+<!-- three.js r128, the same build as the visual demo. If it cannot load, only the battlefield screen reports it. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- optional post-processing (bloom); the game works without these -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/MaskPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="js/data/catalog.js"></script>
+<script src="js/data/maps.js"></script>
+<script src="js/sim/rules.js"></script>
+<script src="js/sim/match.js"></script>
+<script src="js/sim/fleet.js"></script>
+<script src="js/sim/mapdef.js"></script>
+<script src="js/view/shipModel.js"></script>
+<script src="js/sim/deploy.js"></script>
+<script src="js/sim/demo.js"></script>
+<script src="js/sim/world.js"></script>
+<script src="js/sim/weapons.js"></script>
+<script src="js/sim/damage.js"></script>
+<script src="js/sim/commands.js"></script>
+<script src="js/sim/behaviour.js"></script>
+<script src="js/sim/clock.js"></script>
+<script src="js/view/camera.js"></script>
+<script src="js/view/shipLook.js"></script>
+<script src="js/view/fxMath.js"></script>
+<script src="js/view/effects.js"></script>
+<script src="js/view/battlefield.js"></script>
+<script src="js/ui/menu.js"></script>
+<script src="js/ui/match.js"></script>
+<script src="js/ui/lobby.js"></script>
+<script src="js/ui/deploy.js"></script>
+<script src="js/ui/combat.js"></script>
+<script src="js/ui/demo.js"></script>
+<script src="js/ui/battlefield.js"></script>
+<script src="js/ui/placeholders.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
