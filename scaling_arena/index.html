@@ -52,6 +52,8 @@
   .num input::-webkit-inner-spin-button, .num input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   .box { border: 1px solid #2a3446; border-radius: 8px; padding: 9px; margin-top: 10px; }
   .box h2 { font-size: 13px; margin: 0 0 4px; }
+  #outlBox summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #dbe3f0; }
+  #outlBox[open] summary { margin-bottom: 4px; }
   .box input[type=text], .box input[type=number] { width: 100%; box-sizing: border-box; padding: 5px; font: inherit; color: #dbe3f0; background: #101722; border: 1px solid #36445e; border-radius: 4px; }
   .box button.go { width: 100%; margin-top: 10px; background: #2f4a78; border-color: #6fb1ff; color: #fff; padding: 7px; }
   .opt { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; color: #dbe3f0; font-size: 13px; }
@@ -189,7 +191,7 @@
   </div>
   <div class="box" id="idrBox">
     <h2>Identification rays</h2>
-    <label class="opt"><input type="checkbox" id="idrOn" checked> Show identification rays</label>
+    <label class="opt"><input type="checkbox" id="idrOn"> Show identification rays</label>
     <label class="lbl" for="idrOp0">Opacity at 200 u and closer</label>
     <div class="row"><span></span><input type="range" id="idrOp0" min="0" max="1" step="0.01" value="0.05"><input type="number" id="idrOp0Out" class="nb" step="any" value="0.05"></div>
     <label class="lbl" for="idrOpA">Opacity at 500 u</label>
@@ -203,6 +205,7 @@
     <label class="lbl" for="idrPx">Minimum width on screen (px): keeps far crafts' rays visible</label>
     <div class="row"><span></span><input type="range" id="idrPx" min="0" max="12" step="0.5" value="5"><input type="number" id="idrPxOut" class="nb" step="any" value="5"></div>
   </div>
+  <details class="box" id="outlBox"><summary>Ship outlines</summary><div id="outlCfg"></div></details>
   <div class="box" id="kBox">
     <h2>Effect scale (κ)</h2>
     <p class="tip">Enlarges effects with camera distance. The HUD shows κ and the distance at the view centre.</p>
@@ -3113,7 +3116,7 @@ function stepHighlight(dt) {
   }
 }
 // ═════════════ SHIELDS: a translucent sphere that absorbs, deflects or lets through incoming fire ═════════════
-const SH = {"on": true, "color": "#4da6ff", "opacity": 0.075, "pulse": 0.65, "pulseTime": 10, "strong": 10, "hitDrop": 0.5, "recover": 15, "wave": 3, "waveTime": 1.4, "ringNone": 1.1, "ringFull": 2.5, "ringMid": 0.6667, "ringPen": 0.75, "ringOpacity": 0.5, "flashColor": "#3d8bff", "flashSize": 1.6, "flashTime": 1.7, "flashBright": 2.5, "ppDrift": 0.3, "ppDrag": 0.25, "rpColor": "#c9fe67", "rpCount": 8, "rpSize": 2.6, "rpLife": 6, "rpHalo": 2.3, "rpHaloOp": 0.35, "rpFlicker": 0.7, "rpFlickerAmt": 0.6, "pCount": 20, "pSize": 1.25, "pSpeed": 4, "pLife": 5.1, "pColor": "#5aa8ff", "ppColor": "#eeff00", "ppLife": 10, "pf1Time": 0.77, "pf1Curve": 0.9, "pf1Offset": -0.1, "pf1Disc": 0.6, "pf1Color": "#46ff5a", "pf1Delay": 0, "pf1RandDelay": 0.03, "pf1RandSize": 0.25, "pf1RandTime": 0.2, "pf1RandPos": 0.3, "pf2Time": 0.5, "pf2Curve": 1.5, "pf2Offset": 0.6, "pf2Disc": 1.25, "pf2Color": "#ffffff", "pf2Delay": 0.08, "pf2RandDelay": 0.1, "pf2RandSize": 0.55, "pf2RandTime": 0.2, "pf2RandPos": 0.35, "pf3Time": 1.7, "pf3Curve": 3.2, "pf3Offset": 0.3, "pf3Disc": 0.85, "pf3Color": "#ffff00", "pf3Delay": 0.26, "pf3RandDelay": 0.22, "pf3RandSize": 0.25, "pf3RandTime": 0.2, "pf3RandPos": 0.2, "scaleOn": true, "scaleRef": 10, "scaleMin": 0.1, "ppCount": 12, "radSmallSize": 5, "radSmallMul": 4, "radMidSize": 20, "radMidMul": 2, "radBigSize": 50, "radBigMul": 1, "ppSize": 0.7};
+const SH = {"on": true, "color": "#4da6ff", "opacity": 0.15, "pulse": 0.3, "pulseTime": 10, "strong": 10, "hitDrop": 0.5, "recover": 15, "wave": 3, "waveTime": 1.4, "ringNone": 1.1, "ringFull": 2.5, "ringMid": 0.6667, "ringPen": 0.75, "ringOpacity": 0.5, "flashColor": "#3d8bff", "flashSize": 1.6, "flashTime": 1.7, "flashBright": 2.5, "ppDrift": 0.3, "ppDrag": 0.25, "rpColor": "#c9fe67", "rpCount": 8, "rpSize": 2.6, "rpLife": 6, "rpHalo": 2.3, "rpHaloOp": 0.35, "rpFlicker": 0.7, "rpFlickerAmt": 0.6, "pCount": 20, "pSize": 1.25, "pSpeed": 4, "pLife": 5.1, "pColor": "#5aa8ff", "ppColor": "#eeff00", "ppLife": 10, "pf1Time": 0.77, "pf1Curve": 0.9, "pf1Offset": -0.1, "pf1Disc": 0.6, "pf1Color": "#46ff5a", "pf1Delay": 0, "pf1RandDelay": 0.03, "pf1RandSize": 0.25, "pf1RandTime": 0.2, "pf1RandPos": 0.3, "pf2Time": 0.5, "pf2Curve": 1.5, "pf2Offset": 0.6, "pf2Disc": 1.25, "pf2Color": "#ffffff", "pf2Delay": 0.08, "pf2RandDelay": 0.1, "pf2RandSize": 0.55, "pf2RandTime": 0.2, "pf2RandPos": 0.35, "pf3Time": 1.7, "pf3Curve": 3.2, "pf3Offset": 0.3, "pf3Disc": 0.85, "pf3Color": "#ffff00", "pf3Delay": 0.26, "pf3RandDelay": 0.22, "pf3RandSize": 0.25, "pf3RandTime": 0.2, "pf3RandPos": 0.2, "scaleOn": true, "scaleRef": 10, "scaleMin": 0.1, "ppCount": 12, "radSmallSize": 5, "radSmallMul": 4, "radMidSize": 20, "radMidMul": 2, "radBigSize": 50, "radBigMul": 1, "ppSize": 0.7};
 let shClock = 0;
 const shieldGeo = new THREE.SphereGeometry(1, 32, 24);     // low-poly reaction sphere
 const _shA = new THREE.Color(), _shB = new THREE.Color(), _shF = new THREE.Color();
@@ -3331,7 +3334,7 @@ function shipRay(oW, dW, s) {
 // Each ray is a single quad (2 triangles) that turns about the vertical axis to face the camera. No texture: the fade is computed in the shader.
 // Opacity follows the camera distance to the craft, linearly between key points: opMin at d0 (200 u) and closer, opNear at d1 (500 u), opMid at d2 (1000 u), opFar at d3 (2000 u) and beyond.
 // It runs from `down` u below to `up` u above the craft centre, is full strength along the hull and fades to nothing towards both ends. Depth-tested, so the hull hides the part inside it.
-const IDR = { on: true, opMin: 0.05, d0: 200, opNear: 0.15, opMid: 0.25, opFar: 0.6, d1: 500, d2: 1000, d3: 2000, width: 3, minPx: 5, up: 110, down: 25, fade: 1.5 }, IDR_CAP = 512;
+const IDR = { on: false, opMin: 0.05, d0: 200, opNear: 0.15, opMid: 0.25, opFar: 0.6, d1: 500, d2: 1000, d3: 2000, width: 3, minPx: 5, up: 110, down: 25, fade: 1.5 }, IDR_CAP = 512;
 const idRay = (() => {
   const g = new THREE.InstancedBufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, -1, 1, 0, 1, 1, 0]), 3)); g.setIndex([0, 1, 2, 2, 1, 3]);
@@ -3377,6 +3380,30 @@ function updateIdRays() {
   R.mesh.visible = n > 0; R.g.instanceCount = n; if (!n) return;
   R.aP.needsUpdate = R.aC.needsUpdate = R.aE.needsUpdate = R.aO.needsUpdate = true;
   const u = R.mat.uniforms; u.uUp.value = IDR.up; u.uDown.value = IDR.down; u.uW.value = Math.max(0, IDR.width); u.uPx.value = Math.max(0, IDR.minPx) * PX_ANGLE; u.uFade.value = Math.max(1, IDR.fade);
+}
+
+// ═════════════ SHIP OUTLINES (UI): an inner white halo and an outer halo in the craft colour, both centred on the craft ═════════════
+// Sizes (u, diameter) are set per size class; opacity is set per halo. Sprites ride in the ship's group, so they vanish with it.
+const OUTL = { inner: [30, 30, 30, 30, 30], outer: [150, 150, 150, 150, 150], innerOp: 0.45, outerOp: 0.25, dyn: true, dynFar: 700, dynNear: 250, dynInner: 15, dynOuter: 50 };   // dyn: from dynFar u (full size) down to dynNear u the halos shrink linearly to dynInner / dynOuter, then stay there
+function updateOutlines() {
+  for (const s of ships) {
+    if (!s.olIn) {
+      const mk = col => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, fog: false })); sp.position.set(0, s.cy, 0); sp.renderOrder = 2; sp.frustumCulled = false; s.group.add(sp); return sp; };
+      s.olOut = mk(s.col); s.olIn = mk(0xffffff); s.olColS = s.col;
+    }
+    if (s.olColS !== s.col) { s.olColS = s.col; s.olOut.material.color.set(s.col); }
+    const on = !s.destroyed && !s.removed && s.group.visible, a = Math.max(0, OUTL.outerOp), b = Math.max(0, OUTL.innerOp);
+    s.olOut.visible = on && a > 0; s.olIn.visible = on && b > 0;
+    if (!on) continue;
+    let so = Math.max(0, OUTL.outer[s.cls]), si = Math.max(0, OUTL.inner[s.cls]);
+    if (OUTL.dyn) {
+      const d = camera.position.distanceTo(_idc.set(s.group.position.x, s.group.position.y + s.cy, s.group.position.z));
+      const t = clamp((d - OUTL.dynNear) / Math.max(1e-3, OUTL.dynFar - OUTL.dynNear), 0, 1);
+      si = Math.min(si, OUTL.dynInner) + (si - Math.min(si, OUTL.dynInner)) * t; so = Math.min(so, OUTL.dynOuter) + (so - Math.min(so, OUTL.dynOuter)) * t;
+    }
+    s.olOut.scale.set(so, so, 1); s.olOut.material.opacity = Math.min(1, a);
+    s.olIn.scale.set(si, si, 1); s.olIn.material.opacity = Math.min(1, b);
+  }
 }
 
 // ═════════════ SHIP MOVEMENT ═════════════
@@ -6637,6 +6664,26 @@ $('fovOut').addEventListener('input', e => { const v = parseFloat(e.target.value
   link('idrOp0', 'opMin', 1); link('idrOpA', 'opNear', 1); link('idrOpB', 'opMid', 1); link('idrOpC', 'opFar', 1); link('idrW', 'width', 100); link('idrPx', 'minPx', 50);
   $('idrOn').checked = IDR.on; $('idrOn').addEventListener('change', e => { IDR.on = e.target.checked; e.target.blur(); });
 }
+{ // ship outline settings (built here; the section is collapsed by default)
+  const box = $('outlCfg'), row = (label, get, set, max, step) => {
+    const l = document.createElement('label'); l.className = 'lbl'; l.textContent = label;
+    const d = document.createElement('div'); d.className = 'row'; d.innerHTML = '<span></span>';
+    const r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = max; r.step = step; r.value = get();
+    const o = document.createElement('input'); o.type = 'number'; o.className = 'nb'; o.step = 'any'; o.value = get();
+    r.addEventListener('input', () => { set(+r.value); o.value = get(); }); r.addEventListener('change', () => r.blur());
+    o.addEventListener('input', () => { const v = parseFloat(o.value); if (isFinite(v) && v >= 0) { set(Math.min(v, max)); r.value = get(); } });
+    d.append(r, o); box.append(l, d);
+  };
+  { const l = document.createElement('label'); l.className = 'opt'; l.innerHTML = '<input type="checkbox"> Dynamic sizing';
+    const c = l.firstChild; c.checked = OUTL.dyn; c.addEventListener('change', () => { OUTL.dyn = c.checked; c.blur(); }); box.append(l); }
+  CLS_NAME.forEach((n, i) => {
+    const mx = 500;
+    row(n + ' inner halo size (u)', () => +OUTL.inner[i].toFixed(2), v => { OUTL.inner[i] = v; }, mx, 0.1);
+    row(n + ' outer halo size (u)', () => +OUTL.outer[i].toFixed(2), v => { OUTL.outer[i] = v; }, mx, 0.1);
+  });
+  row('Inner halo transparency (opacity)', () => OUTL.innerOp, v => { OUTL.innerOp = v; }, 1, 0.01);
+  row('Outer halo transparency (opacity)', () => OUTL.outerOp, v => { OUTL.outerOp = v; }, 1, 0.01);
+}
 let uiTransp = 0.4;   // 0 = opaque, 1 = invisible; only the elements drawn on the battlefield (selection ring, targeting / destination lines, markers)
 $('uiTr').addEventListener('input', e => { uiTransp = +e.target.value; $('uiTrOut').value = uiTransp; }); $('uiTr').addEventListener('change', e => e.target.blur());
 perfInfoEl = $('perfInfo');
@@ -6737,7 +6784,7 @@ const EXPORTS = {
     ships: ships.map(s => ({ name: s.name, class: CLS_NAME[s.cls], cls: s.cls, formula: s.formula, cuboids: s.N, weapon: s.weapon, seed: s.seed, colour: s.col,
       x: +s.x.toFixed(2), z: +s.z.toFixed(2), yaw: +s.group.rotation.y.toFixed(4), speed: s.speed, accel: s.accel, trail: s.trail, shield: s.shieldOn, shieldPenetration: s.shieldPenPct, destroyed: s.destroyed })) }),
   camera: () => ({ view: viewSel.value, engagementVariant: $('engVar').value, fov: Object.assign({}, fovBy), cameraSpeed: speedMul, timeScale: simSpeed, kappa: Object.assign({}, KCFG),
-    shipLabels: shipLabelsOn, bloom: bloom.on, adaptiveResolution: PERF.adaptive, maxFps: PERF.maxFps, lowestScalePct: PERF.minPct, highlightDangerZones: dzVis.on, floorAndGrid: floorOn, distanceLabels: $('distLbl').checked, uiTransparency: uiTransp, identificationRays: Object.assign({}, IDR), smokeLighting: Object.assign({}, SMOKE_LIT) }),
+    shipLabels: shipLabelsOn, bloom: bloom.on, adaptiveResolution: PERF.adaptive, maxFps: PERF.maxFps, lowestScalePct: PERF.minPct, highlightDangerZones: dzVis.on, floorAndGrid: floorOn, distanceLabels: $('distLbl').checked, uiTransparency: uiTransp, identificationRays: Object.assign({}, IDR), shipOutlines: { dynamicSizing: OUTL.dyn, innerHaloSize: OUTL.inner.slice(), outerHaloSize: OUTL.outer.slice(), innerOpacity: OUTL.innerOp, outerOpacity: OUTL.outerOp }, smokeLighting: Object.assign({}, SMOKE_LIT) }),
   impact: () => {
     const destruction = {}, reactorBloom = {};
     for (const k in DC) (k in rxInputs ? reactorBloom : destruction)[k] = DC[k];
@@ -6798,7 +6845,7 @@ function tick(now) {
   const kf = Math.tan(camera.fov * Math.PI / 360) / Math.tan(Math.PI / 8);
   for (const a of axisLabels) a.scale.set(0.1 * kf, 0.025 * kf, 1);
   for (const f of fields) f.label.scale.set(0.2 * kf, 0.03 * kf, 1);
-  updateIdRays();
+  updateIdRays(); updateOutlines();
   for (const s of ships) {
     const d = camera.position.distanceTo(s.group.position), m = s.OD, sel = s === selected;
     s.beacon.visible = shipLabelsOn && !s.destroyed; s.beacon.scale.setScalar((sel ? 0.05 : 0.035) * kf); s.label.scale.set(0.2 * kf, 0.03 * kf, 1); s.reticle.scale.set(0.045 * kf, 0.045 * kf, 1);
