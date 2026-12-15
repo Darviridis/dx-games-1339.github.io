@@ -192,14 +192,16 @@
   <label class="opt"><input type="checkbox" id="dzChk"> Highlight craft danger zones</label>
   <div class="box" id="perfBox">
     <h2>Performance</h2>
-    <label class="opt"><input type="checkbox" id="perfAdaptive" checked> Adaptive resolution</label>
+    <label class="opt"><input type="checkbox" id="perfAdaptive"> Adaptive resolution</label>
+    <label class="lbl" for="perfMaxFps">Max framerate</label>
+    <select id="perfMaxFps"><option value="30">30 fps</option><option value="45" selected>45 fps</option><option value="60">60 fps</option><option value="90">90 fps</option><option value="120">120 fps</option><option value="0">Unlimited</option></select>
     <label class="lbl" for="perfMin">Lowest resolution scale (%)</label>
     <div class="row"><span></span><input type="range" id="perfMin" min="40" max="100" step="5" value="60"><input type="number" id="perfMinOut" class="nb" step="any" value="60"></div>
     <p class="tip" id="perfInfo">measuring…</p>
   </div>
   <div class="box" id="idrBox">
     <h2>Identification rays</h2>
-    <label class="opt"><input type="checkbox" id="idrOn" checked> Show identification rays</label>
+    <label class="opt"><input type="checkbox" id="idrOn"> Show identification rays</label>
     <label class="lbl" for="idrOp0">Opacity at 200 u and closer</label>
     <div class="row"><span></span><input type="range" id="idrOp0" min="0" max="1" step="0.01" value="0.05"><input type="number" id="idrOp0Out" class="nb" step="any" value="0.05"></div>
     <label class="lbl" for="idrOpA">Opacity at 500 u</label>
@@ -212,6 +214,13 @@
     <div class="row"><span></span><input type="range" id="idrW" min="0" max="10" step="0.1" value="3"><input type="number" id="idrWOut" class="nb" step="any" value="3"></div>
     <label class="lbl" for="idrPx">Minimum width on screen (px): keeps far crafts' rays visible</label>
     <div class="row"><span></span><input type="range" id="idrPx" min="0" max="12" step="0.5" value="5"><input type="number" id="idrPxOut" class="nb" step="any" value="5"></div>
+  </div>
+  <div class="box" id="haloBox">
+    <h2>Ship halos</h2>
+    <label class="opt"><input type="checkbox" id="haloOn" checked> Show ship halos</label>
+    <p class="tip">Sizes are diameters. Halos are full size from 750 u camera distance and shrink to 20% at 200 u and closer.</p>
+    <div id="haloCfg"></div>
+    <button type="button" class="exp" id="haloReset" style="margin-top:8px">Reset halo settings</button>
   </div>
   <div class="box" id="kBox">
     <h2>Effect scale (κ)</h2>
@@ -5129,7 +5138,7 @@ function createShip(o) {
   s.label = textSprite(360, 48, col, 24); s.label.scale.set(0.2, 0.03, 1); s.label.center.set(-0.09, 0.5); s.label.position.set(0, s.cy, 0); s.group.add(s.label);
   setText(s.label, s.name + '  ' + CLS_NAME[s.cls] + ' Ø' + fmt(OD_));
   s.group.rotation.y = o.yaw || 0; s.prevYaw = s.group.rotation.y;
-  scene.add(s.group); makeShield(s);
+  scene.add(s.group); makeShield(s); makeShipHalos(s);
   s.ribbon = { rb: makeRibbon(400), S: [], t: 0, last: 0, emitting: false, head: new V3() };
   s.hlGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, opacity: 0, fog: false }));
   s.hlGlow.visible = false; s.hlGlow.renderOrder = 12; scene.add(s.hlGlow);
@@ -5179,7 +5188,7 @@ function shipRay(oW, dW, s) {
 // Each ray is a single quad (2 triangles) that turns about the vertical axis to face the camera. No texture: the fade is computed in the shader.
 // Opacity follows the camera distance to the craft, linearly between key points: opMin at d0 (200 u) and closer, opNear at d1 (500 u), opMid at d2 (1000 u), opFar at d3 (2000 u) and beyond.
 // It runs from `down` u below to `up` u above the craft centre, is full strength along the hull and fades to nothing towards both ends. Depth-tested, so the hull hides the part inside it.
-const IDR = { on: true, opMin: 0.05, d0: 200, opNear: 0.15, opMid: 0.25, opFar: 0.6, d1: 500, d2: 1000, d3: 2000, width: 3, minPx: 5, up: 110, down: 25, fade: 1.5 }, IDR_DEF = Object.assign({}, IDR), IDR_CAP = 512;
+const IDR = { on: false, opMin: 0.05, d0: 200, opNear: 0.15, opMid: 0.25, opFar: 0.6, d1: 500, d2: 1000, d3: 2000, width: 3, minPx: 5, up: 110, down: 25, fade: 1.5 }, IDR_DEF = Object.assign({}, IDR), IDR_CAP = 512;
 const idRay = (() => {
   const g = new THREE.InstancedBufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, -1, 1, 0, 1, 1, 0]), 3)); g.setIndex([0, 1, 2, 2, 1, 3]);
@@ -5225,6 +5234,31 @@ function updateIdRays() {
   R.mesh.visible = n > 0; R.g.instanceCount = n; if (!n) return;
   R.aP.needsUpdate = R.aC.needsUpdate = R.aE.needsUpdate = R.aO.needsUpdate = true;
   const u = R.mat.uniforms; u.uUp.value = IDR.up; u.uDown.value = IDR.down; u.uW.value = Math.max(0, IDR.width); u.uPx.value = Math.max(0, IDR.minPx) * PX_ANGLE; u.uFade.value = Math.max(1, IDR.fade);
+}
+
+// ═════════════ SHIP HALOS: two round glows per craft (same soft sprite as the projectile halos): white inner, craft-coloured outer ═════════════
+// Sizes are diameters (u) per size class. Scale follows the camera distance to the craft: minScale at dMin and closer, 1 at dFull and beyond, linear between.
+const HALO = { on: true, opacity: 0.4, inner: [20, 20, 20, 25, 25], outer: [100, 100, 100, 125, 125], innerOp: 0.7, outerOp: 0.45, dMin: 200, dFull: 750, minScale: 0.2 };
+const HALO_DEF = { opacity: HALO.opacity, inner: HALO.inner.slice(), outer: HALO.outer.slice() };
+const haloScale = d => HALO.minScale + (1 - HALO.minScale) * clamp((d - HALO.dMin) / (HALO.dFull - HALO.dMin), 0, 1);
+function makeShipHalos(s) {
+  const mk = (color, opacity, order) => {
+    const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color, opacity, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    h.position.set(0, s.cy, 0); h.renderOrder = order; h.visible = false; s.group.add(h); return h;
+  };
+  s.haloOut = mk(s.col, HALO.outerOp, 4); s.haloIn = mk('#ffffff', HALO.innerOp, 4.1);
+}
+const _haloPos = new V3();
+function updateShipHalos() {
+  for (const s of ships) {
+    const show = HALO.on && !s.destroyed && !s.removed;
+    s.haloIn.visible = show && HALO.inner[s.cls] > 0; s.haloOut.visible = show && HALO.outer[s.cls] > 0;
+    if (!show) continue;
+    const k = haloScale(camera.position.distanceTo(shipCenter(s, _haloPos)));
+    s.haloIn.scale.setScalar(Math.max(1e-3, HALO.inner[s.cls] * k)); s.haloOut.scale.setScalar(Math.max(1e-3, HALO.outer[s.cls] * k));
+    s.haloOut.material.color.set(s.col);
+    s.haloIn.material.opacity = HALO.innerOp * HALO.opacity; s.haloOut.material.opacity = HALO.outerOp * HALO.opacity;
+  }
 }
 
 // ═════════════ SHIP MOVEMENT ═════════════
@@ -8036,7 +8070,7 @@ void main() {
 } catch (e) { composer = null; bloomPass = null; lensPass = null; console.warn('Post-processing unavailable:', e); }
 // ── GPU: adaptive resolution ───────────────────────────────────────────────────────
 // Declared here, above the settings-UI code that reads it (temporal dead zone otherwise), and after renderer / composer exist.
-const PERF = { adaptive: true, minPct: 60, scale: 1, fps: 0, cpu: 0, gpuBound: false };
+const PERF = { maxFps: 45, adaptive: false, minPct: 60, scale: 1, fps: 0, cpu: 0, gpuBound: false };
 const PERF_PR = Math.min(devicePixelRatio, 1.5);      // equals the pixel ratio the game normally uses at full quality (see renderer.setPixelRatio at startup)
 let _pfLast = 0, _pfN = 0, _pfSum = 0, _pfCpu = 0, _pfWin = 0, _pfGood = 0, _pfHold = 0, _pfBack = 1, _pfRise = -1e9, _pfMin = 1e9;
 let perfInfoEl = null;                                 // optional readout element (Camera settings > Performance)
@@ -8050,7 +8084,7 @@ function perfStep(now, cpuMs) {
   if (now - _pfWin < 500 || !_pfN) return;
   const dMs = _pfSum / _pfN, cMs = _pfCpu / _pfN; _pfN = _pfSum = _pfCpu = 0; _pfWin = now;
   PERF.fps = 1000 / dMs; PERF.cpu = cMs; PERF.gpuBound = cMs < 0.6 * dMs;
-  _pfMin = Math.min(_pfMin, dMs); const tgt = Math.min(20, Math.max(16.7, _pfMin));
+  _pfMin = Math.min(_pfMin, dMs); const tgt = Math.max(Math.min(20, Math.max(16.7, _pfMin)), PERF.maxFps ? 1000 / PERF.maxFps : 0);   // the frame cap is not a slowdown
   if (!PERF.adaptive) { if (PERF.scale !== 1) setRenderScale(1); }
   else if (dMs > tgt * 1.15 && PERF.gpuBound) {
     if (now - _pfRise < 8000) _pfBack = Math.min(8, _pfBack * 2);
@@ -8519,7 +8553,7 @@ function removeShip(s) {
   for (const o of ships) if (o.attackTarget === s) o.attackTarget = null;
   s.removed = true; clearTarget(s); repairShip(s); endBlastsOf(s); clearWreck(s); clearFlyers(s);
   if (s.dzViz) { for (const l of s.dzViz) { scene.remove(l); l.material.dispose(); } s.dzViz = null; }
-  scene.remove(s.group, s.hlGlow, s.atkLine, s.atkLbl, s.reticle, s.moveLine, s.wreck.group); s.atkLbl.material.map.dispose(); s.atkLbl.material.dispose(); disposeRibbon(s.ribbon.rb); s.hullMat.dispose(); s.edgeMat.dispose(); s.thrMat.dispose(); s.xrayMat.dispose(); s.shield.mat.dispose(); for (const f of s.shield.flashes) f.spr.material.dispose();
+  scene.remove(s.group, s.hlGlow, s.atkLine, s.atkLbl, s.reticle, s.moveLine, s.wreck.group); s.atkLbl.material.map.dispose(); s.atkLbl.material.dispose(); disposeRibbon(s.ribbon.rb); s.hullMat.dispose(); s.edgeMat.dispose(); s.thrMat.dispose(); s.xrayMat.dispose(); s.shield.mat.dispose(); s.haloIn.material.dispose(); s.haloOut.material.dispose(); for (const f of s.shield.flashes) f.spr.material.dispose();
   ships.splice(ships.indexOf(s), 1); s.card.remove();
 }
 // spawn controls
@@ -8606,10 +8640,24 @@ $('fovOut').addEventListener('input', e => { const v = parseFloat(e.target.value
   link('idrOp0', 'opMin', 1); link('idrOpA', 'opNear', 1); link('idrOpB', 'opMid', 1); link('idrOpC', 'opFar', 1); link('idrW', 'width', 100); link('idrPx', 'minPx', 50);
   $('idrOn').checked = IDR.on; $('idrOn').addEventListener('change', e => { IDR.on = e.target.checked; e.target.blur(); });
 }
+{ // ship halo settings
+  $('haloOn').checked = HALO.on; $('haloOn').addEventListener('change', e => { HALO.on = e.target.checked; e.target.blur(); });
+  const syncs = [];
+  astRow($('haloCfg'), 'Overall halo opacity', '', 0, 1, 0.05, () => HALO.opacity, v => { HALO.opacity = clamp(v, 0, 1); });
+  syncs.push(astSyncs[astSyncs.length - 1]);
+  CLS_NAME.forEach((name, i) => {
+    for (const [key, label, max] of [['inner', 'inner halo', 200], ['outer', 'outer halo', 600]]) {
+      astRow($('haloCfg'), name + ' ' + label, 'u', 0, max, 1, () => HALO[key][i], v => { HALO[key][i] = clamp(v, 0, max); });
+      syncs.push(astSyncs[astSyncs.length - 1]);
+    }
+  });
+  $('haloReset').addEventListener('click', e => { HALO.opacity = HALO_DEF.opacity; HALO.inner.splice(0, 5, ...HALO_DEF.inner); HALO.outer.splice(0, 5, ...HALO_DEF.outer); syncs.forEach(f => f()); e.target.blur(); });
+}
 let uiTransp = 0.4;   // 0 = opaque, 1 = invisible; only the elements drawn on the battlefield (selection ring, targeting / destination lines, markers)
 $('uiTr').addEventListener('input', e => { uiTransp = +e.target.value; $('uiTrOut').value = uiTransp; }); $('uiTr').addEventListener('change', e => e.target.blur());
 perfInfoEl = $('perfInfo');
 $('perfAdaptive').checked = PERF.adaptive; $('perfAdaptive').addEventListener('change', e => { PERF.adaptive = e.target.checked; e.target.blur(); });
+$('perfMaxFps').value = PERF.maxFps; $('perfMaxFps').addEventListener('change', e => { PERF.maxFps = +e.target.value; e.target.blur(); });
 $('perfMin').addEventListener('input', e => { PERF.minPct = +e.target.value; $('perfMinOut').value = PERF.minPct; setRenderScale(PERF.scale); }); $('perfMin').addEventListener('change', e => e.target.blur());
 $('perfMinOut').addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v)) { PERF.minPct = clamp(v, 40, 100); $('perfMin').value = PERF.minPct; setRenderScale(PERF.scale); } });
 $('uiTrOut').addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v)) { uiTransp = clamp(v, 0, 1); $('uiTr').value = uiTransp; } });
@@ -8704,7 +8752,7 @@ const EXPORTS = {
     ships: ships.map(s => ({ name: s.name, class: CLS_NAME[s.cls], cls: s.cls, formula: s.formula, cuboids: s.N, weapon: s.weapon, seed: s.seed, colour: s.col,
       x: +s.x.toFixed(2), z: +s.z.toFixed(2), yaw: +s.group.rotation.y.toFixed(4), speed: s.speed, accel: s.accel, trail: s.trail, shield: s.shieldOn, shieldPenetration: s.shieldPenPct, destroyed: s.destroyed })) }),
   camera: () => ({ view: viewSel.value, engagementVariant: $('engVar').value, fov: Object.assign({}, fovBy), cameraSpeed: speedMul, timeScale: simSpeed, kappa: Object.assign({}, KCFG),
-    shipLabels: shipLabelsOn, bloom: bloom.on, adaptiveResolution: PERF.adaptive, lowestScalePct: PERF.minPct, highlightDangerZones: dzVis.on, floorAndGrid: floorOn, distanceLabels: $('distLbl').checked, uiTransparency: uiTransp, identificationRays: Object.assign({}, IDR), smokeLighting: Object.assign({}, SMOKE_LIT) }),
+    shipLabels: shipLabelsOn, bloom: bloom.on, maxFps: PERF.maxFps, adaptiveResolution: PERF.adaptive, lowestScalePct: PERF.minPct, highlightDangerZones: dzVis.on, floorAndGrid: floorOn, distanceLabels: $('distLbl').checked, uiTransparency: uiTransp, identificationRays: Object.assign({}, IDR), shipHalos: Object.assign({}, HALO, { inner: HALO.inner.slice(), outer: HALO.outer.slice() }), smokeLighting: Object.assign({}, SMOKE_LIT) }),
   impact: () => {
     const destruction = {}, reactorBloom = {};
     for (const k in DC) (k in rxInputs ? reactorBloom : destruction)[k] = DC[k];
@@ -8930,8 +8978,15 @@ function executeScenario(sc) {
 // ═════════════ LOOP ═════════════
 let last = performance.now(), infoT = 0;
 const _v2 = new THREE.Vector2(), _lbA = new THREE.Vector3(), _lbB = new THREE.Vector3();
+let nextFrame = 0;                                     // frame cap: time the next frame is due
 function tick(now) {
-  requestAnimationFrame(tick); const cpu0 = performance.now();
+  requestAnimationFrame(tick);
+  if (PERF.maxFps > 0) {
+    const step = 1000 / PERF.maxFps;
+    if (now < nextFrame - 1) return;                   // 1 ms tolerance for timer jitter
+    nextFrame = Math.max(nextFrame + step, now);
+  }
+  const cpu0 = performance.now();
   const raw = Math.min((now - last) / 1000, 0.05); last = now;
   const rd = redrawOnce; redrawOnce = false;
   const dt = paused ? 0 : raw * simSpeed, sim = dt > 0; if (!paused) simClock += raw; const t = simClock;      // paused: game time stands still, camera and rendering keep running
@@ -8967,6 +9022,7 @@ function tick(now) {
   for (const a of axisLabels) a.scale.set(0.1 * kf, 0.025 * kf, 1);
   for (const f of fields) f.label.scale.set(0.2 * kf, 0.03 * kf, 1);
   updateIdRays();
+  updateShipHalos();
   for (const s of ships) {
     const d = camera.position.distanceTo(s.group.position), m = s.OD, sel = s === selected;
     s.beacon.visible = shipLabelsOn && !s.destroyed; s.beacon.scale.setScalar((sel ? 0.05 : 0.035) * kf); s.label.scale.set(0.2 * kf, 0.03 * kf, 1); s.reticle.scale.set(0.045 * kf, 0.045 * kf, 1);
