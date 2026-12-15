@@ -4968,7 +4968,7 @@ function stepHighlight(dt) {
   }
 }
 // ═════════════ SHIELDS: a translucent sphere that absorbs, deflects or lets through incoming fire ═════════════
-const SH = {"on": true, "color": "#4da6ff", "opacity": 0.075, "pulse": 0.65, "pulseTime": 10, "strong": 10, "hitDrop": 0.5, "recover": 15, "wave": 3, "waveTime": 1.4, "ringNone": 1.1, "ringFull": 2.5, "ringMid": 0.6667, "ringPen": 0.75, "ringOpacity": 0.5, "flashColor": "#3d8bff", "flashSize": 1.6, "flashTime": 1.7, "flashBright": 2.5, "ppDrift": 0.3, "ppDrag": 0.25, "rpColor": "#c9fe67", "rpCount": 8, "rpSize": 2.6, "rpLife": 6, "rpHalo": 2.3, "rpHaloOp": 0.35, "rpFlicker": 0.7, "rpFlickerAmt": 0.6, "pCount": 20, "pSize": 1.25, "pSpeed": 4, "pLife": 5.1, "pColor": "#5aa8ff", "ppColor": "#eeff00", "ppLife": 10, "pf1Time": 0.77, "pf1Curve": 0.9, "pf1Offset": -0.1, "pf1Disc": 0.6, "pf1Color": "#46ff5a", "pf1Delay": 0, "pf1RandDelay": 0.03, "pf1RandSize": 0.25, "pf1RandTime": 0.2, "pf1RandPos": 0.3, "pf2Time": 0.5, "pf2Curve": 1.5, "pf2Offset": 0.6, "pf2Disc": 1.25, "pf2Color": "#ffffff", "pf2Delay": 0.08, "pf2RandDelay": 0.1, "pf2RandSize": 0.55, "pf2RandTime": 0.2, "pf2RandPos": 0.35, "pf3Time": 1.7, "pf3Curve": 3.2, "pf3Offset": 0.3, "pf3Disc": 0.85, "pf3Color": "#ffff00", "pf3Delay": 0.26, "pf3RandDelay": 0.22, "pf3RandSize": 0.25, "pf3RandTime": 0.2, "pf3RandPos": 0.2, "scaleOn": true, "scaleRef": 10, "scaleMin": 0.1, "ppCount": 12, "radSmallSize": 5, "radSmallMul": 4, "radMidSize": 20, "radMidMul": 2, "radBigSize": 50, "radBigMul": 1, "ppSize": 0.7};
+const SH = {"on": true, "color": "#4da6ff", "opacity": 0.075, "pulse": 0.65, "pulseTime": 10, "strong": 10, "hitDrop": 0.5, "recover": 15, "wave": 3, "waveTime": 1.4, "ringNone": 1.1, "ringFull": 2.5, "ringMid": 0.6667, "ringPen": 0.75, "ringOpacity": 0.5, "flashColor": "#3d8bff", "flashSize": 1.6, "flashTime": 1.7, "flashBright": 2.5, "ppDrift": 0.7, "ppDrag": 0.25, "rpColor": "#c9fe67", "rpCount": 8, "rpSize": 2.6, "rpLife": 6, "rpHalo": 2.3, "rpHaloOp": 0.35, "rpFlicker": 0.7, "rpFlickerAmt": 0.8, "pCount": 20, "pSize": 1.25, "pSpeed": 4, "pLife": 5.1, "pColor": "#5aa8ff", "ppColor": "#eeff00", "ppLife": 10, "pf1Time": 0.77, "pf1Curve": 0.9, "pf1Offset": -0.1, "pf1Disc": 0.6, "pf1Color": "#46ff5a", "pf1Delay": 0, "pf1RandDelay": 0.03, "pf1RandSize": 0.25, "pf1RandTime": 0.2, "pf1RandPos": 0.3, "pf2Time": 0.5, "pf2Curve": 1.5, "pf2Offset": 0.6, "pf2Disc": 1.25, "pf2Color": "#ffffff", "pf2Delay": 0.08, "pf2RandDelay": 0.1, "pf2RandSize": 0.55, "pf2RandTime": 0.2, "pf2RandPos": 0.35, "pf3Time": 1.7, "pf3Curve": 3.2, "pf3Offset": 0.3, "pf3Disc": 0.85, "pf3Color": "#ffff00", "pf3Delay": 0.26, "pf3RandDelay": 0.22, "pf3RandSize": 0.25, "pf3RandTime": 0.2, "pf3RandPos": 0.2, "scaleOn": true, "scaleRef": 10, "scaleMin": 0.1, "ppCount": 12, "radSmallSize": 5, "radSmallMul": 4, "radMidSize": 20, "radMidMul": 2, "radBigSize": 50, "radBigMul": 1, "ppSize": 0.7};
 let shClock = 0;
 const shieldGeo = new THREE.SphereGeometry(1, 32, 24);     // low-poly reaction sphere
 const _shA = new THREE.Color(), _shB = new THREE.Color(), _shF = new THREE.Color();
@@ -5139,7 +5139,9 @@ function createShip(o) {
   setText(s.label, s.name + '  ' + CLS_NAME[s.cls] + ' Ø' + fmt(OD_));
   s.group.rotation.y = o.yaw || 0; s.prevYaw = s.group.rotation.y;
   scene.add(s.group); makeShield(s); makeShipHalos(s);
-  s.ribbon = { rb: makeRibbon(400), S: [], t: 0, last: 0, emitting: false, head: new V3() };
+  s.ribbon = { rb: makeRibbon(2000), S: [], t: 0, last: 0, emitting: false, head: new V3() };
+  s.trailFx = { mark: new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })), moving: false, idle: 1, age: 1e9, boost: 0 };
+  s.trailFx.mark.visible = false; scene.add(s.trailFx.mark);
   s.hlGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, opacity: 0, fog: false }));
   s.hlGlow.visible = false; s.hlGlow.renderOrder = 12; scene.add(s.hlGlow);
   s.atkLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(), new V3()]), new THREE.LineBasicMaterial({ color: 0xff5a5a, transparent: true, opacity: 0.85, depthTest: false }));
@@ -5238,7 +5240,7 @@ function updateIdRays() {
 
 // ═════════════ SHIP HALOS: two round glows per craft (same soft sprite as the projectile halos): white inner, craft-coloured outer ═════════════
 // Sizes are diameters (u) per size class. Scale follows the camera distance to the craft: minScale at dMin and closer, 1 at dFull and beyond, linear between.
-const HALO = { on: true, opacity: 0.4, inner: [20, 20, 20, 25, 25], outer: [100, 100, 100, 125, 125], innerOp: 0.7, outerOp: 0.45, dMin: 200, dFull: 750, minScale: 0.2 };
+const HALO = { on: true, opacity: 0.52, inner: [20, 20, 20, 25, 25], outer: [100, 100, 100, 125, 125], innerOp: 0.7, outerOp: 0.45, dMin: 200, dFull: 750, minScale: 0.2 };
 const HALO_DEF = { opacity: HALO.opacity, inner: HALO.inner.slice(), outer: HALO.outer.slice() };
 const haloScale = d => HALO.minScale + (1 - HALO.minScale) * clamp((d - HALO.dMin) / (HALO.dFull - HALO.dMin), 0, 1);
 function makeShipHalos(s) {
@@ -5320,28 +5322,65 @@ function stepShips(dt) {
 }
 
 // ═════════════ ENGINE TRAILS ═════════════
-const trailCfg = { on: true, life: 6, bright: 1, width: 1, tail: 0.2, fade: 1.5, minPx: 2, color: 'engine' };
-const ENGINE_COLOR = new THREE.Color(0x6fd0ff), _tcol = new THREE.Color();
+const trailCfg = {"on": true, "life": 60, "fadeTime": 30, "bright": 1, "width": 3, "opacity": 1, "tail": 3, "minPx": 8, "color": "#66ccff", "tipOpacity": 0.3, "colorLoss": 1,
+  "startOn": true, "startColor": "#9fe4ff", "startBright": 1.4, "startSize": 7, "startPx": 40, "startMs": 1550};
+const TRAIL_HEAD = 0.45;       // trail starts this many engine widths behind the thruster
+const _tcol = new THREE.Color(), _tgrey = new THREE.Color(), _tpt = new THREE.Color();
+// Trail start flash: when a standing ship starts to move, a glow stays where the trail began and the trail is briefly wider and brighter.
+function stepTrailStart(dt) {
+  const pxK = 2 * Math.tan(camera.fov * Math.PI / 360) / innerHeight, rdt = dt > 0 ? dt / simSpeed : 0;   // real seconds, frozen while paused
+  for (const s of ships) {
+    const F = s.trailFx;
+    if (dt > 0) {
+      const moving = Math.hypot(s.vx, s.vz) > 0 && !s.destroyed && s.engLevel > 0.003;
+      if (moving && !F.moving && F.idle > 0.3) { F.age = 0; F.mark.position.copy(s.engLocal).setZ(s.engLocal.z - s.engW * TRAIL_HEAD).applyQuaternion(s.group.quaternion).add(s.group.position); }
+      F.idle = moving ? 0 : F.idle + rdt; F.moving = moving;
+    }
+    const ms = F.age * 1000; F.age += rdt;
+    const q = trailCfg.startOn && trailCfg.on && ms < trailCfg.startMs ? 1 - ms / trailCfg.startMs : 0;
+    F.boost = q * trailCfg.startBright;
+    const m = F.mark; m.visible = F.boost > 0.003 && !s.destroyed && s.group.visible;
+    if (!m.visible) continue;
+    m.material.color.set(trailCfg.startColor).multiplyScalar(Math.max(1, trailCfg.startBright)); m.material.opacity = Math.min(1, F.boost);
+    m.scale.setScalar(Math.max(s.engW * trailCfg.startSize, trailCfg.startPx * pxK * camera.position.distanceTo(m.position)));
+  }
+}
 function stepTrails(dt) {
+  stepTrailStart(dt);
+  const pxK = 2 * Math.tan(camera.fov * Math.PI / 360) / innerHeight;
   for (const s of ships) {
     const T = s.ribbon, r = T.rb, S = T.S; T.t += dt;
     const v = Math.hypot(s.vx, s.vz), emit = trailCfg.on && !s.destroyed && v > 0 && s.trail > 0 && s.engLevel > 0.003;
-    const head = s.engLocal.clone().applyQuaternion(s.group.quaternion).add(s.group.position);
+    const head = s.engLocal.clone().setZ(s.engLocal.z - s.engW * TRAIL_HEAD).applyQuaternion(s.group.quaternion).add(s.group.position);
     const power = Math.min(1, v / Math.max(0.2, 0.3 * s.speed)) * s.engLevel;
     if (emit && !T.emitting) { S.push({ p: head.clone(), t: T.t, a: 0 }); T.last = T.t; }
     else if (!emit && T.emitting) S.push({ p: T.head.clone(), t: T.t, a: 0 });
-    else if (emit && T.t - T.last >= Math.max(0.02, trailCfg.life / 396)) { S.push({ p: head.clone(), t: T.t, a: power }); T.last = T.t; }
+    else if (emit && T.t - T.last >= Math.max(0.05, trailCfg.life / 1900) && (!S.length || head.distanceToSquared(S[S.length - 1].p) > 0.25)) { S.push({ p: head.clone(), t: T.t, a: power }); T.last = T.t; }
     T.emitting = emit; T.head.copy(head);
-    while (S.length && (T.t - S[0].t > trailCfg.life || S.length > 396)) S.shift();
+    while (S.length && T.t - S[0].t > trailCfg.life) S.shift();
+    if (S.length > 1990) {   // buffer full: thin out older points, so the path keeps its whole length
+      let w = 0; for (let i = 0; i < S.length; i++) if (i % 2 === 0 || i > S.length - 300) S[w++] = S[i]; S.length = w;
+    }
     const n = S.length + (emit ? 1 : 0);
     if (!trailCfg.on || n < 2) { r.geo.setDrawRange(0, 0); continue; }
-    _tcol.set(trailCfg.color === 'ship' ? s.col : ENGINE_COLOR).multiplyScalar(trailCfg.bright * s.trail);
-    const half = 0.4 * s.engW * 1.6 * trailCfg.width * Math.sqrt(s.trail);
+    _tcol.set(trailCfg.color).multiplyScalar(trailCfg.bright * s.trail);
+    const half = 0.4 * s.engW * 1.6 * trailCfg.width * Math.sqrt(s.trail) * (1 + 0.6 * s.trailFx.boost);
+    const fadeT = Math.max(0.05, Math.min(trailCfg.fadeTime, trailCfg.life));
+    const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+    // distance of every point from the ship, measured along the path
+    let len = 0, last = head;
+    for (let i = S.length - 1; i >= 0; i--) { len += last.distanceTo(S[i].p); S[i].d = len; last = S[i].p; }
+    const lum = 0.6 * (0.3 * _tcol.r + 0.59 * _tcol.g + 0.11 * _tcol.b); _tgrey.setRGB(lum, lum, lum);
+    _tcol.multiplyScalar(1 + s.trailFx.boost);   // brighter for a moment right after ignition
     for (let i = 0; i < n; i++) {
-      const sm = i < S.length ? S[i] : null, p = sm ? sm.p : head, k = sm ? Math.min(1, (T.t - sm.t) / trailCfg.life) : 0;
+      const sm = i < S.length ? S[i] : null, p = sm ? sm.p : head;
       const prev = i > 0 ? S[i - 1].p : p, next = i + 1 < S.length ? S[i + 1].p : emit ? head : p;
-      const w = Math.max(half * (1 + (trailCfg.tail - 1) * k), 0.5 * trailCfg.minPx * PX_ANGLE * camera.position.distanceTo(p));
-      ribVert(r, i, p, prev, next, w, _tcol, 0.8 * (sm ? sm.a : power) * Math.pow(1 - k, trailCfg.fade));
+      // g: 0 at the ship, 1 at the tip. It grows with distance and with age, so the trail dies away from its end
+      const age = sm ? T.t - sm.t : 0, g = sm ? Math.min(1, Math.max(len > 0 ? sm.d / len : 0, age / trailCfg.life)) : 0;
+      const alpha = (trailCfg.opacity + (trailCfg.tipOpacity - trailCfg.opacity) * g) * smooth((1 - g) / 0.3) * smooth((trailCfg.life - age) / fadeT);
+      const w = Math.max(half * (1 + (trailCfg.tail - 1) * g), 0.5 * trailCfg.minPx * pxK * camera.position.distanceTo(p) * (1 - 0.6 * g));
+      _tpt.copy(_tcol).lerp(_tgrey, trailCfg.colorLoss * smooth(g));
+      ribVert(r, i, p, prev, next, w, _tpt, alpha * (emit ? 1 : smooth(g * 8 + 0.3)));
     }
     ribFinish(r, n);
   }
@@ -8553,7 +8592,7 @@ function removeShip(s) {
   for (const o of ships) if (o.attackTarget === s) o.attackTarget = null;
   s.removed = true; clearTarget(s); repairShip(s); endBlastsOf(s); clearWreck(s); clearFlyers(s);
   if (s.dzViz) { for (const l of s.dzViz) { scene.remove(l); l.material.dispose(); } s.dzViz = null; }
-  scene.remove(s.group, s.hlGlow, s.atkLine, s.atkLbl, s.reticle, s.moveLine, s.wreck.group); s.atkLbl.material.map.dispose(); s.atkLbl.material.dispose(); disposeRibbon(s.ribbon.rb); s.hullMat.dispose(); s.edgeMat.dispose(); s.thrMat.dispose(); s.xrayMat.dispose(); s.shield.mat.dispose(); s.haloIn.material.dispose(); s.haloOut.material.dispose(); for (const f of s.shield.flashes) f.spr.material.dispose();
+  scene.remove(s.group, s.hlGlow, s.atkLine, s.atkLbl, s.reticle, s.moveLine, s.wreck.group); s.atkLbl.material.map.dispose(); s.atkLbl.material.dispose(); disposeRibbon(s.ribbon.rb); s.hullMat.dispose(); s.edgeMat.dispose(); s.thrMat.dispose(); s.xrayMat.dispose(); s.shield.mat.dispose(); scene.remove(s.trailFx.mark); s.trailFx.mark.material.dispose(); s.haloIn.material.dispose(); s.haloOut.material.dispose(); for (const f of s.shield.flashes) f.spr.material.dispose();
   ships.splice(ships.indexOf(s), 1); s.card.remove();
 }
 // spawn controls
@@ -8570,11 +8609,31 @@ $('spGo').addEventListener('click', () => {
   $('spGo').blur();
 });
 const trailBox = $('trailCfg');
-for (const [key, label, min, max, step] of [['life', 'Lifetime (s)', 0.5, 30, 0.5], ['bright', 'Brightness', 0, 3, 0.05], ['width', 'Width', 0.1, 5, 0.1], ['tail', 'Tail width', 0, 3, 0.05], ['fade', 'Fade curve', 0.3, 4, 0.1], ['minPx', 'Min width (px)', 0, 8, 0.5]]) {
-  const row = document.createElement('div'); row.className = 'row';
-  row.innerHTML = '<label>' + label + '</label><input type="range" min="' + min + '" max="' + max + '" step="' + step + '"><output></output>';
-  const inp = row.querySelector('input'), out = row.querySelector('output'), nb = numBox(inp, v => { trailCfg[key] = v; }); nb.set(trailCfg[key]); out.replaceWith(nb.el);
-  inp.addEventListener('input', () => { trailCfg[key] = +inp.value; nb.set(trailCfg[key]); }); inp.addEventListener('change', () => inp.blur()); trailBox.appendChild(row);
+{
+  const row = document.createElement('div'); row.className = 'row'; row.style.gridTemplateColumns = '1fr 92px';
+  const lab = document.createElement('label'); lab.textContent = 'Colour';
+  const col = document.createElement('input'); col.type = 'color'; col.value = trailCfg.color;
+  col.addEventListener('input', () => { trailCfg.color = col.value; }); col.addEventListener('change', () => col.blur());
+  row.append(lab, col); trailBox.append(row);
+  const add = (label, unit, min, max, step, get, set) => { astRow(trailBox, label, unit, min, max, step, get, v => set(Math.min(max, Math.max(min, v)))); return astSyncs[astSyncs.length - 1]; };
+  const num = (key, label, unit, min, max, step) => add(label, unit, min, max, step, () => trailCfg[key], v => { trailCfg[key] = v; });
+  num('width', 'Width', '×', 0.1, 5, 0.1); num('tail', 'Tail width', '×', 0, 3, 0.05);
+  num('life', 'Length (lifetime)', 's', 1, 600, 1); num('fadeTime', 'Fade time (soft end)', 's', 0.5, 120, 0.5);
+
+  let syncT;
+  const syncO = add('Opacity at the ship', '', 0, 1, 0.05, () => trailCfg.opacity, v => { trailCfg.opacity = v; if (syncT) syncT(); });
+  syncT = add('Transparency', '', 0, 1, 0.05, () => +(1 - trailCfg.opacity).toFixed(2), v => { trailCfg.opacity = +(1 - v).toFixed(2); syncO(); });
+  num('tipOpacity', 'Opacity at the tip', '', 0, 1, 0.05); num('colorLoss', 'Colour loss towards the tip', '', 0, 1, 0.05); num('bright', 'Brightness', '', 0, 4, 0.05); num('minPx', 'Min width on screen', 'px', 0, 8, 0.5);
+
+  // trail start flash
+  const tick = document.createElement('label'); tick.className = 'opt'; const on = document.createElement('input'); on.type = 'checkbox'; on.checked = trailCfg.startOn;
+  on.addEventListener('change', () => { trailCfg.startOn = on.checked; on.blur(); }); tick.append(on, ' Trail start flash'); trailBox.append(tick);
+  const row2 = document.createElement('div'); row2.className = 'row'; row2.style.gridTemplateColumns = '1fr 92px';
+  const lab2 = document.createElement('label'); lab2.textContent = 'Flash colour';
+  const col2 = document.createElement('input'); col2.type = 'color'; col2.value = trailCfg.startColor;
+  col2.addEventListener('input', () => { trailCfg.startColor = col2.value; }); col2.addEventListener('change', () => col2.blur());
+  row2.append(lab2, col2); trailBox.append(row2);
+  num('startBright', 'Flash intensity', '', 0, 3, 0.05); num('startSize', 'Flash size', '×', 1, 30, 0.5); num('startPx', 'Flash min size on screen', 'px', 0, 200, 2); num('startMs', 'Flash duration', 'ms', 50, 3000, 10);
 }
 $('trailOn').addEventListener('change', e => { trailCfg.on = e.target.checked; if (!trailCfg.on) for (const s of ships) s.ribbon.S.length = 0; e.target.blur(); });
 const hlBox = $('hlCfg');
