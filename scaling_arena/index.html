@@ -2929,6 +2929,66 @@
             "glowColor": "#4da6ff",
             "endGlow": 1,
             "type": "accpart"
+          },
+          {
+            "delay": 0,
+            "dur": 1,
+            "rate": 40,
+            "ramp": 1,
+            "radius": 0.85,
+            "reach": 16.7,
+            "speed": 13,
+            "swirl": 0.5,
+            "size": 1.42,
+            "sizeEnd": 0.1,
+            "opacity": 0.7,
+            "color": "#ffffff",
+            "follow": true,
+            "randReach": 0,
+            "randSpeed": 0,
+            "randSize": 0,
+            "randSwirl": 0,
+            "randOpacity": 0,
+            "randWhite": 0,
+            "randTarget": 0,
+            "curve": 2.5,
+            "endRate": 1,
+            "endReach": 0.45,
+            "endRadius": 1,
+            "endSpeed": 3.3,
+            "endSwirl": 0.05,
+            "endPSize": 1,
+            "endOpacity": 1,
+            "colorEnd": "#ffd6e2",
+            "glow": 0.8,
+            "glowOp": 0,
+            "glowColor": "#ff4da3",
+            "endGlow": 1.55,
+            "type": "accpart"
+          },
+          {
+            "type": "lightning",
+            "delay": 0,
+            "strands": 3,
+            "tendrils": 7,
+            "radius": 2.95,
+            "width": 0.4,
+            "lumps": 0.7,
+            "jag": 0.15,
+            "curl": 1,
+            "life": 0.042,
+            "gap": 0.003,
+            "randTime": 0.8,
+            "crawl": 0.5,
+            "after": 0.07,
+            "color": "#e8ffff",
+            "glowColor": "#3d5bf0",
+            "glow": 1.6,
+            "bright": 2.05,
+            "opacity": 0.35,
+            "flash": 0.9,
+            "from": 0.8,
+            "endRate": 3
           }
         ],
         "launch": [
@@ -3111,7 +3171,6 @@
             "type": "smoke"
           },
           {
-            "type": "rays",
             "delay": 0,
             "rays": 8,
             "layout": "ring",
@@ -3137,7 +3196,8 @@
             "randLen": 0.35,
             "randWidth": 0.25,
             "randBright": 0.2,
-            "randDelay": 0.1
+            "randDelay": 0.1,
+            "type": "rays"
           }
         ],
         "travel": [
@@ -5116,6 +5176,15 @@ const FXT = {
     nR('brightEnd', 'Brightness at the end (× start)', '×', 0, 5, 0.05, 1), cR('colorEnd', 'Colour at the end', '#8fd0ff'), nR('colorCurve', 'Colour change curve', '', 0.2, 5, 0.1, 1),
     nR('emit', 'Emission: soft glow around the ring', '', 0, 3, 0.05, 0), nR('hot', 'Emission: white-hot core', '', 0, 1, 0.05, 0),
     nR('light', 'Light cast on surroundings (0 = none)', '', 0, 6, 0.1, 0), nR('lightSize', 'Light radius (× κ)', 'u', 1, 100, 0.5, 20)] },
+  lightning: { name: 'Lightning arcs (flickering)', ph: 'pt', rows: [
+    nR('delay', 'Start delay', 's', 0, 30, 0.05, 0), nR('strands', 'Arcs per burst', '', 1, 12, 1, 5), nR('tendrils', 'Thin side tendrils per burst', '', 0, 16, 1, 5),
+    nR('radius', 'Reach from the centre (× κ)', 'u', 0.1, 20, 0.05, 1.6), nR('width', 'Arc thickness (× κ)', 'u', 0.01, 3, 0.01, 0.16), nR('lumps', 'Uneven thickness (bright clumps)', '', 0, 1, 0.05, 0.7),
+    nR('jag', 'Jaggedness', '', 0, 1, 0.05, 0.45), nR('curl', 'Curl (0 = straight bolts, 1 = hooks and loops)', '', 0, 1, 0.05, 0.6),
+    nR('life', 'Burst duration', 's', 0.02, 1, 0.01, 0.08), nR('gap', 'Pause between bursts', 's', 0, 2, 0.01, 0.16), nR('randTime', 'Random timing (± fraction)', '', 0, 1, 0.05, 0.6),
+    nR('crawl', 'Writhing during a burst', '', 0, 1, 0.05, 0.25), nR('after', 'Faint afterimage', 's', 0, 1, 0.01, 0.07),
+    cR('color', 'Core colour', '#e8ffff'), cR('glowColor', 'Glow colour', '#3fd8f0'), nR('glow', 'Glow width (× thickness)', '×', 1, 8, 0.1, 3.2),
+    nR('bright', 'Brightness', '', 0, 3, 0.05, 1.3), nR('opacity', 'Opacity', '', 0, 1, 0.05, 1), nR('flash', 'Centre flash on each burst (× reach, 0 = none)', '×', 0, 5, 0.1, 1.8),
+    nR('from', 'Reach at the start of pre-launch (× reach)', '×', 0.05, 2, 0.05, 0.5, 'p'), nR('endRate', 'Burst frequency at the end of pre-launch (×)', '×', 0.2, 5, 0.1, 2, 'p')] },
   lens: { name: 'Heat-wave lens spheres', ph: 'p', rows: [
     nR('delay', 'Start delay', 's', 0, 30, 0.05, 0), nR('interval', 'Spawn interval (below half the lifetime = 3+ spheres nested at once)', 's', 0.1, 10, 0.1, 0.4, 'p'),
     nR('life', 'Time to grow to max radius and fade out', 's', 0.5, 20, 0.1, 1.4, 'p'), nR('radius', 'Max radius', 'u', 1, 80, 0.5, 9, 'p'),
@@ -6795,6 +6864,49 @@ function inflowFx(E, ctx) {                // a timed inflow at a hull / rock po
     return t >= dur;
   } });
 }
+const BOLT_N = 33;                          // points per arc: 5 control points, subdivided 3 times
+function boltPath(a, b, E, R, bow) {         // jagged path from a to b, optionally bowed into a hook / loop
+  const side = rndVec().cross(b.clone().sub(a)).normalize(), h = a.distanceTo(b) * bow;
+  let pts = [0, 1, 2, 3, 4].map(i => a.clone().lerp(b, i / 4).addScaledVector(side, Math.sin(Math.PI * i / 4) * h).addScaledVector(rndVec(), i % 4 ? E.jag * R * 0.3 : 0));
+  for (let lv = 0; lv < 3; lv++) {
+    const out = [pts[0]];
+    for (let i = 1; i < pts.length; i++) { const p = pts[i - 1], q = pts[i]; out.push(p.clone().lerp(q, 0.5).addScaledVector(rndVec(), p.distanceTo(q) * E.jag * 0.6), q); }
+    pts = out;
+  }
+  return pts;
+}
+function boltBurst(it) {                     // new shapes (unit reach): arcs chain into each other, tendrils fork off them
+  const E = it.E, main = Math.round(E.strands), pick = () => rndVec().multiplyScalar(0.35 + 0.65 * Math.random());
+  let end = pick(); const paths = [];
+  it.bolts.forEach((bt, i) => {
+    let a, b, w = 1;
+    if (i < main) { a = i && Math.random() < 0.7 ? end : pick(); b = pick(); end = b; w = 0.6 + 0.6 * Math.random(); }
+    else { const src = paths[Math.floor(Math.random() * main)]; a = src[Math.floor(Math.random() * BOLT_N)]; b = a.clone().addScaledVector(a.clone().normalize().add(rndVec()), 0.35 + 0.3 * Math.random()); w = 0.3; }
+    bt.pts = boltPath(a, b, E, 1, i < main ? E.curl * (Math.random() * 1.4 - 0.7) : 0); bt.w = w; bt.ph = Math.random() * 6.28; paths.push(bt.pts);
+  });
+}
+const _bp = [...Array(BOLT_N)].map(() => new V3()), _bc = new THREE.Color();
+function stepBolts(it, o, dt) {
+  const E = it.E, on = o.clock >= E.delay, k = o.k, h = o.pre ? o.h : 1;
+  it.t += dt; it.wait -= dt;
+  if (on && it.wait <= 0) { boltBurst(it); it.t = 0; it.life = E.life * rndF(E.randTime); it.wait = it.life + E.gap * rndF(E.randTime) / (o.pre ? 1 + (E.endRate - 1) * h : 1); }
+  const live = on && it.t < it.life, fade = live ? 1 : on && it.t < it.life + E.after ? 0.22 * (1 - (it.t - it.life) / E.after) : 0;
+  const R = E.radius * k * (o.pre ? E.from + (1 - E.from) * h : 1);
+  it.flash.visible = E.flash > 0 && fade > 0; it.flash.position.copy(o.pos); it.flash.scale.setScalar(Math.max(1e-3, R * E.flash)); it.flash.material.opacity = 0.45 * fade * E.opacity;
+  for (const bt of it.bolts) {
+    if (!bt.pts || !fade) { bt.rib.forEach(r => r.geo.setDrawRange(0, 0)); continue; }
+    for (let i = 0; i < BOLT_N; i++) { _bp[i].copy(bt.pts[i]); if (live && dt > 0) bt.pts[i].addScaledVector(rndVec(), E.crawl * dt * 1.5); _bp[i].multiplyScalar(R).add(o.pos); }
+    bt.rib.forEach((r, layer) => {
+      _bc.set(layer ? E.color : E.glowColor).multiplyScalar(E.bright);
+      for (let i = 0; i < BOLT_N; i++) {
+        const u = i / (BOLT_N - 1), taper = Math.min(1, 4 * Math.sin(Math.PI * u) + 0.15), lump = 1 + E.lumps * (0.7 * Math.sin(u * 17 + bt.ph) + 0.5 * Math.sin(u * 41 + bt.ph * 3));
+        const w = E.width * k * bt.w * taper * Math.max(0.15, lump) * (layer ? 0.5 : 0.5 * E.glow);
+        ribVert(r, i, _bp[i], _bp[Math.max(0, i - 1)], _bp[Math.min(BOLT_N - 1, i + 1)], w, _bc, E.opacity * fade * (layer ? 1 : 0.45));
+      }
+      ribFinish(r, BOLT_N);
+    });
+  }
+}
 function fxStart(E, ph, ctx) {
   if (E.type === 'accpart') return inflowFx(E, ctx);
   if (E.type === 'rays') return rayFx(E, ctx);
@@ -6852,10 +6964,16 @@ function mkItem(E, sh) {
   if (T === 'halo') it.spr = spr();
   else if (T === 'accum') { it.mesh = new THREE.Mesh(E.shape === 'core' ? coreGeo : sphereGeo, new THREE.MeshBasicMaterial({ color: E.color })); it.mesh.renderOrder = 20; it.mesh.visible = false; scene.add(it.mesh); }
   else if (T === 'ribbon') it.rib = { rb: makeRibbon(160), S: [], clock: 0, last: -1, live: true, fade: E.fade, col: new THREE.Color(E.color) };
-  else if (T !== 'particles' && T !== 'smoke' && T !== 'lens' && T !== 'accpart' && T !== 'rays' && T !== 'ring') return null;
+  else if (T !== 'particles' && T !== 'smoke' && T !== 'lens' && T !== 'accpart' && T !== 'rays' && T !== 'ring' && T !== 'lightning') return null;
+  if (T === 'lightning') {
+    it.t = 0; it.wait = 0; it.life = 0; it.flash = spr(); it.flash.material.color.set(E.glowColor);
+    it.bolts = [...Array(Math.round(E.strands) + Math.round(E.tendrils))].map(() => ({ rib: [0, 1].map(() => { const r = makeRibbon(BOLT_N); r.mesh.renderOrder = 21; return r; }) }));
+  }
   return it;
 }
 function freeItem(it) {
+  if (it.flash) { scene.remove(it.flash); it.flash.material.dispose(); it.flash = null; }
+  if (it.bolts) { for (const bt of it.bolts) bt.rib.forEach(disposeRibbon); it.bolts = null; }
   if (it.spr) { scene.remove(it.spr); it.spr.material.dispose(); it.spr = null; }
   if (it.mesh) { scene.remove(it.mesh); it.mesh.material.dispose(); it.mesh = null; }
 }
@@ -6878,6 +6996,8 @@ function stepItem(it, o, dt) {
     m.position.copy(o.pos); m.material.color.set(E.color).lerp(_fxc.set(E.colorEnd), h);
   } else if (it.type === 'accpart') {
     if (on) accumInflow(it, o, dt);
+  } else if (it.type === 'lightning') {
+    if (it.bolts) stepBolts(it, o, dt);
   } else if (it.type === 'ring') {
     const p = o.p; if (!on || !p) return;
     if (it.next === undefined) it.next = Math.min(p.t, E.delay * p.vEff);
