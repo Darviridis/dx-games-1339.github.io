@@ -6801,7 +6801,7 @@ $('projNew').addEventListener('click', () => {
 // field is one group move). Shots are never affected: asteroidShot() only plays entry / exit effects. Ships shove asteroids away; a rubber band pulls them home again.
 const fields = []; let fieldCounter = 0, selField = null;
 const PUSH = { on: true, speedMul: 7.5, maxMul: 10, delay: 3, rate: 0.35, minSpd: 0.3, side: 40, climb: 35 };      // push speed (× ship speed), max push distance (× ship hull size), return delay (s), return pull (1/s), push speed floor (× cruise speed), sideways angle from the ship course (deg), up / down angle from the map plate (deg)
-const AST_CFG = { count: 32, radius: 120, h0: -25, h1: 25, bigHigh: 1, iceRatio: 0.2, rockRatio: 0.8, highPct: 2, highMin: 25, highMax: 100, seed: '', mix: {}, sizes: {} };      // iceRatio / rockRatio: relative weights (0.2 / 0.8 = 20 % ice, 80 % rock); highPct = chance (%) that an asteroid of any class spawns high, at highMin..highMax above the plate      // bigHigh = chance (%) that a Large / Extra rock spawns in the upper band (centre above the map plate); otherwise it spawns at or below it
+const AST_CFG = { count: 560, radius: 380, h0: -25, h1: 131, bigHigh: 1, iceRatio: 0.2, rockRatio: 0.8, highPct: 2, highMin: 25, highMax: 100, seed: '1950053', mix: {}, sizes: {} };      // iceRatio / rockRatio: relative weights (0.2 / 0.8 = 20 % ice, 80 % rock); highPct = chance (%) that an asteroid of any class spawns high, at highMin..highMax above the plate      // bigHigh = chance (%) that a Large / Extra rock spawns in the upper band (centre above the map plate); otherwise it spawns at or below it
 for (const T of AST_TYPES) { AST_CFG.mix[T.key] = T.mix; AST_CFG.sizes[T.key] = [T.min, T.max]; }
 const AST_COL = { dust: '#8b7e71', chip: '#5f564d' }, FIELD_COLS = ['#ffd27a', '#9be3ff', '#c8ff9b', '#ffa6d1', '#d6b0ff'];
 const astMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: ROCK.roughness, metalness: 0.05 });
@@ -6813,8 +6813,8 @@ astMat.onBeforeCompile = sh => {           // per-instance heat glow: the instan
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uHeatC;\nvarying float vHeat;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uHeatC * vHeat;');
 };
 // ---- ice asteroids: three overlapping cuboids (unit space, scaled by the asteroid's dims) in white / light blue-cyan; no heat shader (ice never glows) ----
-const ICE_FX = { rate: 70, durMin: 10, durMax: 30, speedMin: 1.6, speedMax: 3, spread: 0.15, drag: 1.1, lifeMin: 1.6, lifeMax: 2.6, size0: 0.2, size1: 0.7, opacity: 0.42, lift: 0.03,
-  shCount: 45, shSpeedMin: 4, shSpeedMax: 20, shLife: 4, shSize: 0.15, shDrag: 0.7, shFall: 1.2, shOpacity: 1, colRand: 0.3 };      // live ice effect settings (vapor emitters + shards), edited in Map > Asteroid field > Ice effects
+const ICE_FX = { rate: 100, durMin: 10, durMax: 30, speedMin: 15, speedMax: 25, spread: 3.55, drag: 1.1, lifeMin: 5.3, lifeMax: 6.2, size0: 2, size1: 3, opacity: 0.05, lift: 0.03,
+  shCount: 45, shSpeedMin: 10.5, shSpeedMax: 27.5, shLife: 6.4, shSize: 0.28, shDrag: 0.7, shFall: 1.2, shOpacity: 1, colRand: 0.3 };      // live ice effect settings (vapor emitters + shards), edited in Map > Asteroid field > Ice effects
 const ICE_PARTS = [[-0.18, -0.12, 0.0, 0.64, 0.76, 0.70], [0.20, 0.10, -0.08, 0.60, 0.80, 0.58], [0.0, -0.22, 0.20, 0.50, 0.50, 0.60]];      // cx, cy, cz, sx, sy, sz (they overlap, so the cluster is one connected body)
 const iceEnv = (() => {                      // small procedural sky box (bright top, dark bottom, a few bright patches) so the ice has something to reflect
   const faces = [];
@@ -9015,7 +9015,7 @@ const showImpact = v => { for (const el of panel.querySelectorAll('[data-imp]'))
 $('impactSel').addEventListener('change', e => { showImpact(e.target.value); e.target.blur(); });
 showImpact($('impactSel').value);
 addEventListener('resize', () => { frame(); if (!userMoved) setView(); });
-{ const v = matchMedia('(max-width:700px), (pointer:coarse)').matches ? 'none' : 'crafts'; $('settingsSel').value = v; showSection(v); }
+{ $('settingsSel').value = 'scenarios'; showSection('scenarios'); }      // the page opens on Settings > Scenarios (Demo 2 is selected and executed at the end of the script)
 
 // ═════════════ EXPORT JSON (one button per settings option) ═════════════
 function exportJSON(name, data) {
@@ -9319,9 +9319,9 @@ const SCENARIOS = [
       { at: 22, ship: 'Cruiser 12', act: 'target', target: 'Dreadnought 6' },   // both cruisers switch their attack to Dreadnought 6
       { at: 22, ship: 'Cruiser 11', act: 'target', target: 'Dreadnought 6' },
       { at: 24, ship: 'Battleship 8', act: 'destroy' },             // explosion (destroy effect)
+      { at: 29, ship: 'Dreadnought 5', act: 'bloom' },              // reactor bloom
       { at: 38, ship: 'Dreadnought 9', act: 'destroy' },            // destruction
       { at: 40, act: 'labels', on: true },                          // ship labels back on (no ship needed)
-      { at: 45, ship: 'Dreadnought 5', act: 'bloom' },             // reactor bloom
       { at: 50, ship: 'Cruiser 12', act: 'destroy' }                // explosion (destroy effect)
     ],
     cameraMove: { dur: 30, pos: [3067, 586, 5659], dist: 1210 } }    // the camera glides (position + rotation) to this camera position / tactical distance over 30 s of game time       // resume: the snap was taken while paused, so the demo un-pauses itself when it loads
