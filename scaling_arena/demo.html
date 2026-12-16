@@ -9306,7 +9306,7 @@ const DEMO2_SCENE = {   // from scaling-arena-snap-20261216-002437.json
     {"name": "Asteroid field 3", "x": 3512.807, "z": 4486.37, "seed": "1950053", "settings": {"count": 560, "radius": 380, "h0": -25, "h1": 131, "bigHigh": 1, "iceRatio": 0.2, "rockRatio": 0.8, "highPct": 2, "highMin": 25, "highMax": 100, "mix": {"S": 50, "M": 30, "L": 15, "X": 5}, "sizes": {"S": [2, 4], "M": [4, 7], "L": [7, 11], "X": [11, 16]}}}
   ],
   gasAreas: [],
-  lighting: {"sunColor": "#e5f6ff", "sunInt": 3, "azimuth": 150, "elevation": 8, "ambColor": "#5685d2", "ambInt": 0.1}, gasWind: {"dir": 40, "speed": 6}
+  lighting: {"sunColor": "#e5f6ff", "sunInt": 3, "azimuth": 150, "elevation": 8, "ambColor": "#5685d2", "ambInt": 0.44}, gasWind: {"dir": 40, "speed": 6}
 };
 const SCENARIOS = [
   { id: 'default', name: 'Default arena', scene: DEFAULT_SCENE },
@@ -9316,7 +9316,7 @@ const SCENARIOS = [
     { at: 40, ship: 'Dreadnought 9', act: 'bloom' }                     // reactor bloom
   ] },
   { id: 'demo-2', name: 'Demo 2', scene: DEMO2_SCENE, resume: true,
-    ui: { shipLabels: false, idRays: true },                         // switches set when the scenario loads: ship labels off, craft identification rays on
+    ui: { shipLbl: false, idrOn: true, floorChk: false, distLbl: false },   // settings-panel switches set when the scenario loads (checkbox id: on / off): ship labels off, identification rays on, floor and grid off, distance labels off
     events: [                                                       // timed effects, seconds of game time after Execute
       { at: 22, ship: 'Cruiser 12', act: 'target', target: 'Dreadnought 6' },   // both cruisers switch their attack to Dreadnought 6
       { at: 22, ship: 'Cruiser 11', act: 'target', target: 'Dreadnought 6' },
@@ -9324,7 +9324,8 @@ const SCENARIOS = [
       { at: 25, ship: 'Dreadnought 5', act: 'target', target: 'Battleship 7' },   // 1 s after Battleship 8 explodes
       { at: 29, ship: 'Dreadnought 5', act: 'bloom' },              // reactor bloom
       { at: 38, ship: 'Dreadnought 9', act: 'destroy' },            // destruction
-      { at: 40, act: 'labels', on: true },                          // ship labels back on (no ship needed)
+      { at: 35, act: 'camera', move: { dur: 8, pos: [2614, 301, 4655], dist: 991, look: 'Dreadnought 5' } },   // gradual camera transfer (8 s) to camera x 2614, y 301, z 4655, tactical distance 991, turning to point at Dreadnought 5 by the end
+      { at: 40, act: 'ui', set: { shipLbl: true, floorChk: true, distLbl: true } },   // the UI comes on: ship labels (+ markers), floor and grid, distance labels (no ship needed)
       { at: 50, ship: 'Cruiser 12', act: 'destroy' }                // explosion (destroy effect)
     ],
     cameraMove: { dur: 30, pos: [3067, 586, 5659], dist: 1210 } }    // the camera glides (position + rotation) to this camera position / tactical distance over 30 s of game time       // resume: the snap was taken while paused, so the demo un-pauses itself when it loads
@@ -9333,7 +9334,8 @@ const SCENARIOS = [
 let scenClock = null;                  // { t, list } while a scenario with events runs, otherwise null (clearScene resets it)
 function setUiSwitch(id, on) { const el = $(id); if (el && el.checked !== !!on) { el.checked = !!on; el.dispatchEvent(new Event('change')); } }   // flips a settings-panel checkbox the same way a click would
 const SCEN_ACTS = {
-  labels: (s, e) => setUiSwitch('shipLbl', e.on !== false),                                                                                    // ship labels (also asteroid field names / outlines) on or off
+  camera: (s, e) => { if (scenClock) scenClock.cam = startScenarioCamera(e.move); },                                                        // starts a camera glide (same settings as a scenario's cameraMove); replaces a glide still running
+  ui: (s, e) => { for (const id in e.set) setUiSwitch(id, e.set[id]); },                                                                       // flips settings-panel checkboxes: { checkbox id: on / off }
   target: (s, e) => { const t = ships.find(o => o.name === e.target); if (!s.destroyed && t && t !== s && !t.destroyed) s.attackTarget = t; },   // order this ship to attack the ship named in the event's 'target'
   destroy: s => { if (!s.destroyed) destroyShip(s); },
   crit: s => { if (!s.destroyed && !s.rx && !s.ac) startAcc(s); },
@@ -9347,12 +9349,25 @@ function startScenarioCamera(M) {
   const tilt1 = Math.asin(clamp((P.y - f0.y) / D, -1, 1)), yaw1 = M.yawDeg !== undefined ? M.yawDeg * DEG : Math.atan2(P.x - f0.x, P.z - f0.z);
   const f1 = new V3(P.x - D * Math.sin(yaw1) * Math.cos(tilt1), f0.y, P.z - D * Math.cos(yaw1) * Math.cos(tilt1));
   let dy = yaw1 - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));                                     // the short way round
-  return { dur: Math.max(0.1, M.dur || 30), f0, f1, d0: tac.dist, d1: D, t0: tac.tilt, t1: tilt1, y0: yaw, dy, last: null };
+  const K = { dur: Math.max(0.1, M.dur || 30), f0, f1, d0: tac.dist, d1: D, t0: tac.tilt, t1: tilt1, y0: yaw, dy, last: null, P, look: null, start: scenClock ? scenClock.t : 0 };      // start: scenario time the glide began (0 for the scenario's own cameraMove)
+  const tgt = M.look ? ships.find(o => o.name === M.look) : null;                                         // look: ship name; the camera ends up pointing at it (position and distance stay as given)
+  if (tgt) { K.look = tgt; scenCameraAim(K); }
+  return K;
+}
+const _scA = new V3(), _scU = new V3();
+function scenCameraAim(K) {                                                                              // end pose that points the camera at K.look from K.P: the focus sits on the line from the camera to the ship, d1 away; re-aimed every frame, so a moving ship stays centred
+  shipCenter(K.look, _scA); _scU.copy(K.P).sub(_scA);
+  if (_scU.lengthSq() < 1e-6) return;
+  _scU.normalize();
+  const t = Math.asin(clamp(_scU.y, 0, 1)), y = Math.atan2(_scU.x, _scU.z), ct = Math.cos(t);
+  K.t1 = t; K.f1.set(K.P.x - K.d1 * Math.sin(y) * ct, K.P.y - K.d1 * Math.sin(t), K.P.z - K.d1 * Math.cos(y) * ct);
+  let dy = y - K.y0; K.dy = Math.atan2(Math.sin(dy), Math.cos(dy));                                      // the short way round
 }
 function stepScenarioCamera(C, K) {
   const L = K.last;
   if (L && (Math.abs(tac.dist - L.d) > 1e-4 || Math.abs(yaw - L.y) > 1e-5 || Math.abs(tac.tilt - L.t) > 1e-5 || tac.focus.distanceToSquared(L.f) > 1e-6) || !tactical || follow || engage) { C.cam = null; return; }   // the user took over
-  const u = clamp(C.t / K.dur, 0, 1), e = u * u * (3 - 2 * u);
+  if (K.look) scenCameraAim(K);
+  const u = clamp((C.t - K.start) / K.dur, 0, 1), e = u * u * (3 - 2 * u);
   tac.focus.lerpVectors(K.f0, K.f1, e); tac.dist = K.d0 + (K.d1 - K.d0) * e; tac.tilt = K.t0 + (K.t1 - K.t0) * e; yaw = K.y0 + K.dy * e;
   placeTactical();
   K.last = { d: tac.dist, y: yaw, t: tac.tilt, f: tac.focus.clone() };
@@ -9375,7 +9390,8 @@ function executeScenario(sc) {
   if (Lg) { Object.assign(LIGHT, Lg); sun.color.set(LIGHT.sunColor); sun.intensity = LIGHT.sunInt; ambient.color.set(LIGHT.ambColor); ambient.intensity = LIGHT.ambInt; updateSun(); }
   if (Wd) Object.assign(GAS_WIND, Wd);
   const n = loadScene(sc.scene);
-  if (sc.ui) { if ('shipLabels' in sc.ui) setUiSwitch('shipLbl', sc.ui.shipLabels); if ('idRays' in sc.ui) setUiSwitch('idrOn', sc.ui.idRays); }
+  if (sc.ui) for (const id in sc.ui) setUiSwitch(id, sc.ui[id]);
+  astSyncs.forEach(fn => fn());                                              // the lighting sliders (Lighting & asteroids) show the scenario's light values
   if (sc.resume && paused) setPaused(false);
   scenClock = (sc.events && sc.events.length) || sc.cameraMove ? { t: 0, list: (sc.events || []).map(e => Object.assign({ done: false }, e)).sort((a, b) => a.at - b.at), cam: sc.cameraMove ? startScenarioCamera(sc.cameraMove) : null } : null;
   toast('Scenario loaded: ' + sc.name + ' (' + n.ships + ' ships, ' + n.fields + ' asteroid fields, ' + n.gas + ' gas clouds)');
