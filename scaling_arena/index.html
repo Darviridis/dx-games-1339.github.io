@@ -52,6 +52,8 @@
   .num { display: flex; align-items: center; gap: 2px; color: #93a0b6; font-size: 10px; }
   .num input { width: 36px; box-sizing: border-box; padding: 2px 3px; font: inherit; font-size: 12px; color: #dbe3f0; background: #101722; border: 1px solid #36445e; border-radius: 4px; -moz-appearance: textfield; }
   .num input:disabled { opacity: 0.6; cursor: not-allowed; }
+  .clr { display: flex; align-items: center; gap: 4px; color: #93a0b6; font-size: 10px; margin-left: auto; }
+  .clr input { width: 28px; height: 20px; padding: 0; border: 1px solid #36445e; border-radius: 4px; background: #101722; cursor: pointer; }
   .num input::-webkit-inner-spin-button, .num input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   .box { border: 1px solid #2a3446; border-radius: 8px; padding: 9px; margin-top: 10px; }
   .box h2 { font-size: 13px; margin: 0 0 4px; }
@@ -2253,18 +2255,18 @@
     },
     "R": {
       "name": "Riptide Accelerator",
-      "v": 595,
+      "v": 855,
       "cd": 2.6,
       "volley": 1,
       "band": [
         144,
         4530
       ],
-      "hit": 0.57,
+      "hit": 0.6,
       "coreRadius": 0.1,
-      "coreLen": 1,
+      "coreLen": 3,
       "core": "#e4f0ff",
-      "power": 5,
+      "power": 9.5,
       "plLight": 1,
       "plRadius": 30,
       "plColor": "#4d9dff",
@@ -2577,13 +2579,13 @@
             "type": "halo"
           },
           {
-            "tail": 3.24,
-            "width": 0.9,
+            "tail": 0,
+            "width": 1.24,
             "taper": 0.3,
-            "opacity": 0.32,
+            "opacity": 0.51,
             "curve": 1.7,
             "maxLen": 10,
-            "fade": 12.5,
+            "fade": 8,
             "color": "#a6ceff",
             "type": "ribbon"
           }
@@ -3623,17 +3625,17 @@
     },
     "C3": {
       "name": "Cannon 3",
-      "v": 275,
+      "v": 335,
       "cd": 4,
       "volley": 1,
       "band": [
         30,
-        600
+        2250
       ],
       "hit": 0.3,
-      "coreRadius": 0.1,
+      "coreRadius": 0.15,
       "coreLen": 0.9,
-      "core": "#e4f0ff",
+      "core": "#ffdd00",
       "power": 2.3,
       "plLight": 1,
       "plRadius": 15,
@@ -3655,7 +3657,7 @@
       },
       "kOverride": 0,
       "kMax": 0,
-      "vMin": 0,
+      "vMin": 210,
       "vMax": 0,
       "preTime": 0,
       "phases": {
@@ -3713,48 +3715,45 @@
           },
           {
             "delay": 0,
-            "count": 25,
-            "dur": 0,
-            "taper": "even",
-            "rate": 30,
+            "rays": 6,
+            "layout": "centre",
             "dir": "shot",
-            "motion": "target",
-            "speedMode": "rel",
-            "speed": 0.75,
-            "cone": 25,
-            "scatter": 0,
-            "dist": 65,
-            "hold": 0,
-            "vt": 0,
-            "acc": 0,
-            "cap": 0,
-            "drag": 0.5,
-            "lift": 0,
-            "fade": 5,
-            "size": 3,
-            "grow": 1.5,
-            "opacity": 0.4,
+            "angle": 35,
+            "roll": "random",
+            "puffs": 29,
+            "dist": 60,
+            "near": 0.2,
+            "dur": 0.08,
+            "size": 2.05,
+            "sizeFar": 2.75,
+            "grow": 1.7,
+            "opacity": 0.15,
+            "fadeIn": 0.1,
+            "fade": 6.9,
+            "drift": 12.2,
+            "drag": 0.2,
+            "side": 6.7,
             "color": "#aab0b8",
             "color2": "#6c717a",
             "colRand": 0.3,
-            "randSpeed": 0.7,
-            "randDist": 0.1,
-            "randSize": 0.2,
-            "randLife": 0.2,
-            "randPos": 0.2,
-            "type": "smoke"
+            "randDist": 1,
+            "randSize": 0.25,
+            "randLife": 0.25,
+            "randDrift": 0.2,
+            "randPos": 0.3,
+            "type": "multismoke"
           }
         ],
         "travel": [
           {
             "delay": 0,
-            "color": "#4d9dff",
+            "color": "#f9ff9e",
             "colorEnd": "#ffffff",
-            "size": 3,
+            "size": 4.3,
             "sizeFrom": 1,
             "opacity": 0.75,
             "opFrom": 1,
-            "offset": 0.5,
+            "offset": 0.1,
             "time": 0.2,
             "inner": 0,
             "innerFrom": 0.5,
@@ -3772,14 +3771,14 @@
             "type": "halo"
           },
           {
-            "tail": 0.1,
+            "tail": 0,
             "width": 0.9,
             "taper": 0.5,
             "opacity": 0.35,
             "curve": 1.2,
             "maxLen": 10,
             "fade": 9,
-            "color": "#a6ceff",
+            "color": "#fcffcf",
             "type": "ribbon"
           }
         ],
@@ -3847,7 +3846,7 @@
             "dmgSize": 1.08,
             "heatSize": 1.44,
             "heatTime": 16,
-            "color": "#2a6bff",
+            "color": "#ff6666",
             "type": "heat"
           },
           {
@@ -3939,7 +3938,7 @@
           },
           {
             "delay": 0,
-            "color": "#2a6bff",
+            "color": "#ff6666",
             "colorEnd": "#ffffff",
             "size": 11.52,
             "sizeFrom": 0.6,
@@ -4000,7 +3999,7 @@
             "dmgSize": 1.08,
             "heatSize": 1.44,
             "heatTime": 16,
-            "color": "#2a6bff",
+            "color": "#ff6666",
             "type": "heat"
           },
           {
@@ -4433,9 +4432,26 @@ const PART_ROWS = smoke => [
       nR('flicker', 'Flicker rate (0 = none)', 'Hz', 0, 10, 0.1, 0), nR('flickerAmt', 'Flicker depth', '', 0, 1, 0.05, 0.5)]),
   nR('randSpeed', 'Random speed (± fraction)', '', 0, 0.9, 0.05, 0.2), nR('randDist', 'Random distance (± fraction, target motion)', '', 0, 0.9, 0.05, 0.15),
   nR('randSize', 'Random size (± fraction)', '', 0, 0.9, 0.05, 0.3), nR('randLife', 'Random fade time (± fraction)', '', 0, 0.9, 0.05, 0.3), nR('randPos', 'Start position scatter', 'u', 0, 3, 0.05, 0.1)];
+// Smoke multi-emitter: several emitters, each sending a line of puffs along its own ray inside a cone. The whole cloud is created at once, already in place along the rays
+// (up to the target distance), then drifts slowly outward along the rays and randomly sideways while it grows and fades. Distances and speeds are world units (not × κ) in Launch,
+// and × κ in Contact / Exit like the other hull smoke; puff sizes and the position scatter are × κ.
+const MS_ROWS = [
+  nR('delay', 'Delay after the shot', 's', 0, 30, 0.1, 0, 'lcx'),
+  nR('rays', 'Emitters (one ray each)', '', 1, 16, 1, 4, 'lcx'), sR('layout', 'Ray layout', [['ring', 'Ring: all rays on the cone surface'], ['centre', 'Centre ray along the direction + ring']], 'ring', 'lcx'),
+  sR('dir', 'Direction (cone axis)', DIR_OPTS, 'shot', 'lcx'),
+  nR('angle', 'Cone angle (full opening)', '°', 0, 120, 1, 30, 'lcx'), sR('roll', 'Ring rotation', [['random', 'Random for every shot'], ['fixed', 'Fixed']], 'random', 'lcx'),
+  nR('puffs', 'Puffs per emitter', '', 1, 60, 1, 10, 'lcx'), nR('dist', 'Target distance (farthest puff)', 'u', 1, 500, 1, 60, 'lcx'), nR('near', 'Nearest puff (share of the distance)', '', 0, 0.9, 0.05, 0.1, 'lcx'),
+  nR('dur', 'Reveal time (0 = the whole cloud at once; otherwise puffs appear near to far)', 's', 0, 10, 0.05, 0, 'lcx'),
+  nR('size', 'Puff size', 'u', 0.05, 12, 0.05, 3, 'lcx'), nR('sizeFar', 'Size at the far end (× size at the near end)', '×', 0.2, 4, 0.05, 1.5, 'lcx'), nR('grow', 'Growth until the end (× size)', '×', 1, 6, 0.1, 1.5, 'lcx'),
+  nR('opacity', 'Opacity', '', 0, 1, 0.05, 0.4, 'lcx'), nR('fadeIn', 'Fade-in when the puff appears', 's', 0, 2, 0.01, 0.1, 'lcx'), nR('fade', 'Drift and fade-out time', 's', 0.5, 30, 0.1, 5, 'lcx'),
+  nR('drift', 'Drift speed along the ray', 'u/s', 0, 40, 0.1, 3, 'lcx'), nR('drag', 'Drift slowdown (air drag)', '', 0, 3, 0.05, 0.2, 'lcx'), nR('side', 'Random sideways drift (max per puff)', 'u/s', 0, 20, 0.1, 1.5, 'lcx'),
+  cR('color', 'Colour', '#aab0b8', 'lcx'), cR('color2', 'End colour', '#6c717a', 'lcx'), nR('colRand', 'Colour randomization range (± fraction of the colour)', '', 0, 1, 0.05, 0.3, 'lcx'),
+  nR('randDist', 'Random position along the ray (share of the puff spacing)', '', 0, 1, 0.05, 1, 'lcx'), nR('randSize', 'Random size (± fraction)', '', 0, 0.9, 0.05, 0.25, 'lcx'),
+  nR('randLife', 'Random fade time (± fraction)', '', 0, 0.9, 0.05, 0.25, 'lcx'), nR('randDrift', 'Random drift speed (± fraction)', '', 0, 0.9, 0.05, 0.4, 'lcx'), nR('randPos', 'Start position scatter', 'u', 0, 5, 0.05, 0.3, 'lcx')];
 const FXT = {
   particles: { name: 'Particle emitter', ph: 'plcxt', rows: PART_ROWS(false) },
   smoke: { name: 'Smoke emitter', ph: 'plcxt', rows: PART_ROWS(true) },
+  multismoke: { name: 'Smoke multi-emitter (rays in a cone)', ph: 'lcx', rows: MS_ROWS },
   halo: { name: 'Halo / flash', ph: 'plcxt', rows: [
     nR('delay', 'Start delay', 's', 0, 30, 0.05, 0), cR('color', 'Colour', '#ffffff'), cR('colorEnd', 'Colour at the end of the phase', '#ffffff', 'p'),
     nR('size', 'Size (at full progress)', 'u', 0, 60, 0.05, 3), nR('sizeFrom', 'Start size (× size)', '×', 0, 2, 0.01, 1, 'plcx'),
@@ -4469,7 +4485,7 @@ const FXT = {
   hole: { name: 'Glowing hole (ships only)', ph: 'cx', rows: [nR('delay', 'Start delay', 's', 0, 30, 0.05, 0, 'cx'), nR('size', 'Size (× normal)', '×', 0.2, 4, 0.05, 1, 'cx')] }
 };
 const fxDefaults = type => { const o = {}; for (const r of FXT[type].rows) o[r.key] = r.def; return o; };
-const newFx = (type, letter, over) => Object.assign({ type }, fxDefaults(type), (type === 'particles' || type === 'smoke') ? { dir: DIRDEF[letter] } : {}, over || {});
+const newFx = (type, letter, over) => Object.assign({ type }, fxDefaults(type), (type === 'particles' || type === 'smoke' || type === 'multismoke') ? { dir: DIRDEF[letter] } : {}, over || {});
 const hexMix = (a, b, t) => { const p = h => { h = String(h).replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }, A = p(a), B = p(b); return '#' + A.map((x, i) => Math.round(x + (B[i] - x) * t).toString(16).padStart(2, '0')).join(''); };
 const AST_DEF_S = { flashSize: 1, flashLight: 0.6, heatPeak: 1.6, heatRise: 0.12, heatFade: 40, haloSize: 1, haloGlow: 1 };
 
@@ -4501,7 +4517,10 @@ function migrateLegacy(w) {
   if (w.lnFlash > 0) add('launch', 'halo', { color: w.lnFlashColor || '#ffffff', size: w.lnFlashDisc || 0, sizeFrom: 0.5, opacity: 1, offset: g('lnFlashOffset', 0.8), time: g('lnFlashTime', 0.3), inner: 0.5, innerFrom: 0.5, innerTime: 0.7,
     light: w.lnFlash, lightSize: g('lnFlashSize', 30), lightCurve: g('lnFlashCurve', 1.6), lightColor: w.lnFlashColor || '#ffffff' });
   for (const P of ['ln', 'l2']) if ((grp(P, 1).count || 0) > 0) add('launch', 'particles', grp(P, 1));
-  if (w.lnSmokeCount > 0) add('launch', 'smoke', Object.assign({ count: w.lnSmokeCount, dur: g('lnSmokeDur', 0), delay: g('lnSmokeDelay', 0), motion: g('lnSmokeSpreadType', 'target'), speedMode: 'rel', speed: w.lnSmokeSpeed, cone: w.lnSmokeSpread, dist: w.lnSmokeDist,
+  if (g('lnSmokeKind', 'single') === 'multi') add('launch', 'multismoke', { delay: g('msDelay', 0), rays: g('msRays', 4), layout: g('msLayout', 'ring'), angle: g('msAngle', 30), roll: g('msRoll', 'random'), puffs: g('msPuffs', 10), dist: g('msDist', 60), near: g('msNear', 0.1),
+    dur: g('msDur', 0), size: g('msSize', 3), sizeFar: g('msSizeFar', 1.5), grow: g('msGrow', 1.5), opacity: g('msOpacity', 0.4), fadeIn: g('msFadeIn', 0.1), fade: g('msFade', 5), drift: g('msDrift', 3), drag: g('msDrag', 0.2), side: g('msSide', 1.5),
+    color: g('lnSmokeColor', '#aab0b8'), color2: g('lnSmokeColor2', '#6c717a'), colRand: g('lnSmokeColRand', 0.3), randDist: g('msRandDist', 1), randSize: g('msRandSize', 0.25), randLife: g('msRandLife', 0.25), randDrift: g('msRandDrift', 0.4), randPos: g('msRandPos', 0.3), dir: 'shot' });
+  else if (w.lnSmokeCount > 0) add('launch', 'smoke', Object.assign({ count: w.lnSmokeCount, dur: g('lnSmokeDur', 0), delay: g('lnSmokeDelay', 0), motion: g('lnSmokeSpreadType', 'target'), speedMode: 'rel', speed: w.lnSmokeSpeed, cone: w.lnSmokeSpread, dist: w.lnSmokeDist,
     fade: w.lnSmokeFade, size: w.lnSmokeSize, grow: w.lnSmokeGrow, opacity: w.lnSmokeOpacity, randSpeed: w.lnSmokeRandSpeed, randDist: w.lnSmokeRandDist, randSize: w.lnSmokeRandSize, randLife: w.lnSmokeRandLife, randPos: w.lnSmokeRandPos,
     color: g('lnSmokeColor', '#aab0b8'), color2: g('lnSmokeColor2', '#6c717a'), colRand: g('lnSmokeColRand', 0.3), dir: 'shot' }, mo('lnSmoke')));
   // travel
@@ -4529,7 +4548,7 @@ function migrateLegacy(w) {
       motion: ed > 0 ? 'target' : 'drag', dist: ed > 0 ? ed : 80, randDist: 0, color: g('exitColor', '#9aa0a8'), color2: g('exitColor', '#9aa0a8'), colRand: g('exitColRand', 0.3), dir: 'normal', randSpeed: 0.45, randSize: 0.265, randLife: 0.15 / 0.85, randPos: 0.1 }, mo('exit'))); }
   add('exit', 'heat', heat); add('exit', 'hole', {});
   w.phases = ph;
-  for (const k of Object.keys(w)) if (/^(ln|l2|b1|b2|contact|ctFlash|rib|rt|exit)/.test(k) || ['halo', 'haloSize', 'haloOffset', 'haloOpacity', 'muzzle', 'tint', 'heat', 'dmgSize', 'heatSize', 'heatTime', 'riptide', 'exLife'].includes(k)) delete w[k];
+  for (const k of Object.keys(w)) if (/^(ln|l2|b1|b2|contact|ctFlash|rib|rt|exit|ms[A-Z])/.test(k) || ['halo', 'haloSize', 'haloOffset', 'haloOpacity', 'muzzle', 'tint', 'heat', 'dmgSize', 'heatSize', 'heatTime', 'riptide', 'exLife'].includes(k)) delete w[k];
   return w;
 }
 function normalizeProjectile(w) {
@@ -5139,7 +5158,7 @@ function createShip(o) {
   setText(s.label, s.name + '  ' + CLS_NAME[s.cls] + ' Ø' + fmt(OD_));
   s.group.rotation.y = o.yaw || 0; s.prevYaw = s.group.rotation.y;
   scene.add(s.group); makeShield(s); makeShipHalos(s);
-  s.ribbon = { rb: makeRibbon(2000), S: [], t: 0, last: 0, emitting: false, head: new V3() };
+  s.ribbon = { rb: makeRibbon(2000), S: [], t: 0, last: 0, emitting: false, head: new V3(), sm: new V3() };
   s.trailFx = { mark: new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })), moving: false, idle: 1, age: 1e9, boost: 0 };
   s.trailFx.mark.visible = false; scene.add(s.trailFx.mark);
   s.hlGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, opacity: 0, fog: false }));
@@ -5322,7 +5341,7 @@ function stepShips(dt) {
 }
 
 // ═════════════ ENGINE TRAILS ═════════════
-const trailCfg = {"on": true, "life": 60, "fadeTime": 30, "bright": 1, "width": 3, "opacity": 1, "tail": 3, "minPx": 8, "color": "#66ccff", "tipOpacity": 0.3, "colorLoss": 1,
+const trailCfg = {"matchShip": true, "on": true, "life": 60, "fadeTime": 30, "bright": 1, "width": 3, "opacity": 1, "tail": 3, "minPx": 8, "color": "#66ccff", "tipOpacity": 0.3, "colorLoss": 0.25,
   "startOn": true, "startColor": "#9fe4ff", "startBright": 1.4, "startSize": 7, "startPx": 40, "startMs": 1550};
 const TRAIL_HEAD = 0.45;       // trail starts this many engine widths behind the thruster
 const _tcol = new THREE.Color(), _tgrey = new THREE.Color(), _tpt = new THREE.Color();
@@ -5341,49 +5360,237 @@ function stepTrailStart(dt) {
     F.boost = q * trailCfg.startBright;
     const m = F.mark; m.visible = F.boost > 0.003 && !s.destroyed && s.group.visible;
     if (!m.visible) continue;
-    m.material.color.set(trailCfg.startColor).multiplyScalar(Math.max(1, trailCfg.startBright)); m.material.opacity = Math.min(1, F.boost);
+    m.material.color.set(trailCfg.matchShip ? s.col : trailCfg.startColor).multiplyScalar(Math.max(1, trailCfg.startBright)); m.material.opacity = Math.min(1, F.boost);
     m.scale.setScalar(Math.max(s.engW * trailCfg.startSize, trailCfg.startPx * pxK * camera.position.distanceTo(m.position)));
   }
 }
+// The ribbon is built from the recorded path in four steps:
+//  1. the control points are the recorded points (a smoothed copy of the thruster position, so the hull's swing does not kink the path), plus the live
+//     nozzle and the live smoothed head. A centripetal Catmull-Rom spline runs through them. The vertices belong to the recorded data (not to the
+//     current trail length), so nothing crawls from frame to frame;
+//  2. the trail leaves the nozzle along the hull/velocity direction via a phantom control point, so there is no straight stub that meets the curve at an angle;
+//  3. the half-width is capped by the local radius of curvature, with a Lipschitz envelope so it tapers smoothly into a tight turn instead of folding over
+//     (this replaces the old "snap to the previous vertex" clamp, which produced a fan of slivers);
+//  4. the strip is oriented in the ground plane (ships move in XZ, so it is stable) and blends to camera-facing only when the camera gets low,
+//     falling back to the plane orientation whenever the trail points along the view axis (where cross(tangent, view) is ill-conditioned).
+const TR_N = 2000, trX = new Float64Array(TR_N), trY = new Float64Array(TR_N), trZ = new Float64Array(TR_N), trT = new Float64Array(TR_N), trD = new Float64Array(TR_N), trCap = new Float64Array(TR_N);
+const TR_C = TR_N + 8, trCX = new Float64Array(TR_C), trCY = new Float64Array(TR_C), trCZ = new Float64Array(TR_C), trCT = new Float64Array(TR_C);
+let trCnt = 0;                                      // real control points live at indices 1..trCnt; 0 and trCnt+1 are phantom end points
+const TR_SLOPE = 0.5, TR_RADIUS_K = 0.65, TR_MIN_W = 0.12;
+const _blF = new V3();
+const TR_SMOOTH_W = 3.0;                           // smoothing radius of the centreline, in ribbon half-widths (bigger = rounder corners)
+const trSX = new Float64Array(TR_N), trSY = new Float64Array(TR_N), trSZ = new Float64Array(TR_N), trST = new Float64Array(TR_N), trSW = new Float64Array(TR_N);
+const trSX2 = new Float64Array(TR_N), trSY2 = new Float64Array(TR_N), trSZ2 = new Float64Array(TR_N);
+const _trP = new V3(), _trD = new V3(), _trS = new V3(), _trV = new V3(), _trC = new V3(), _trPrev = new V3(0, 0, 1), _trSide = new V3(1, 0, 0);
+const trH3 = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
+const trSmooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+const trBaseW = s => 0.4 * s.engW * 1.6 * trailCfg.width * Math.sqrt(s.trail);
+function trAdd(x, y, z, t) {                         // appends a control point, skipping ones that coincide with the previous
+  if (trCnt >= TR_N + 4) return;
+  if (trCnt > 0) { const dx = x - trCX[trCnt], dy = y - trCY[trCnt], dz = z - trCZ[trCnt]; if (dx * dx + dy * dy + dz * dz < 1e-4) return; }
+  trCnt++; trCX[trCnt] = x; trCY[trCnt] = y; trCZ[trCnt] = z; trCT[trCnt] = t;
+}
+function trAng(ax, ay, az, bx, by, bz) {             // angle between two vectors (0 if either is zero)
+  const cx = ay * bz - az * by, cy = az * bx - ax * bz, cz = ax * by - ay * bx;
+  return Math.atan2(Math.sqrt(cx * cx + cy * cy + cz * cz), ax * bx + ay * by + az * bz);
+}
+function trCR(p0, p1, p2, p3, t0, t1, t2, t3, t) {   // Barry-Goldman evaluation of one coordinate of a (centripetal) Catmull-Rom segment
+  const a1 = ((t1 - t) * p0 + (t - t0) * p1) / (t1 - t0), a2 = ((t2 - t) * p1 + (t - t1) * p2) / (t2 - t1), a3 = ((t3 - t) * p2 + (t - t2) * p3) / (t3 - t2);
+  const b1 = ((t2 - t) * a1 + (t - t0) * a2) / (t2 - t0), b2 = ((t3 - t) * a2 + (t - t1) * a3) / (t3 - t1);
+  return ((t2 - t) * b1 + (t - t1) * b2) / (t2 - t1);
+}
+function drawTrail(s, head, emit) {
+  const T = s.ribbon, r = T.rb, S = T.S, C = trailCfg;
+  if (!C.on) { r.geo.setDrawRange(0, 0); return; }
+  const base = trBaseW(s), half = base * (1 + 0.6 * s.trailFx.boost);
+  s.ribbon.blind = 0; s.ribbon.bW = 0; s.ribbon.bX = 0; s.ribbon.bY = 0; s.ribbon.bZ = 0;   // bW/bX/bY/bZ: weighted centre of the blinding part of the ribbon
+  // 1. control points, newest (at the ship) to oldest
+  trCnt = 0;
+  if (emit) { trAdd(head.x, head.y, head.z, T.t); trAdd(T.sm.x, T.sm.y, T.sm.z, T.t); }
+  for (let i = S.length - 1; i >= 0; i--) { const p = S[i].p; trAdd(p.x, p.y, p.z, S[i].t); }
+  const M = trCnt;
+  if (M < 2) { r.geo.setDrawRange(0, 0); return; }
+  // phantom end points: the nozzle end gets one behind the ship's heading (so the trail leaves the thruster along the hull / velocity direction)
+  if (emit) {
+    const yaw = s.group.rotation.y, v = Math.sqrt(s.vx * s.vx + s.vz * s.vz);
+    let bx = -Math.sin(yaw), bz = -Math.cos(yaw);
+    if (v > 1e-3) { bx = bx * 0.5 - 0.5 * s.vx / v; bz = bz * 0.5 - 0.5 * s.vz / v; const l = Math.sqrt(bx * bx + bz * bz); if (l > 1e-3) { bx /= l; bz /= l; } else { bx = -Math.sin(yaw); bz = -Math.cos(yaw); } }
+    const L = Math.max(2 * trH3(trCX[2] - trCX[1], trCY[2] - trCY[1], trCZ[2] - trCZ[1]), base * 0.5);
+    trCX[0] = trCX[1] - bx * L; trCY[0] = trCY[1]; trCZ[0] = trCZ[1] - bz * L;
+  } else { trCX[0] = 2 * trCX[1] - trCX[2]; trCY[0] = 2 * trCY[1] - trCY[2]; trCZ[0] = 2 * trCZ[1] - trCZ[2]; }
+  trCX[M + 1] = 2 * trCX[M] - trCX[M - 1]; trCY[M + 1] = 2 * trCY[M] - trCY[M - 1]; trCZ[M + 1] = 2 * trCZ[M] - trCZ[M - 1];
+  // 2. sample the spline: more samples where it bends or the chord is long
+  let n = 0;
+  const put = (x, y, z, t) => { trX[n] = x; trY[n] = y; trZ[n] = z; trT[n] = t; n++; };
+  let j = 1;
+  for (; j < M && n < TR_N - 12; j++) {
+    const i0 = j - 1, i1 = j, i2 = j + 1, i3 = j + 2;
+    const d01 = trH3(trCX[i1] - trCX[i0], trCY[i1] - trCY[i0], trCZ[i1] - trCZ[i0]), d12 = trH3(trCX[i2] - trCX[i1], trCY[i2] - trCY[i1], trCZ[i2] - trCZ[i1]), d23 = trH3(trCX[i3] - trCX[i2], trCY[i3] - trCY[i2], trCZ[i3] - trCZ[i2]);
+    const t0 = 0, t1 = Math.max(Math.sqrt(d01), 1e-3), t2 = t1 + Math.max(Math.sqrt(d12), 1e-3), t3 = t2 + Math.max(Math.sqrt(d23), 1e-3);
+    const a1 = trAng(trCX[i1] - trCX[i0], trCY[i1] - trCY[i0], trCZ[i1] - trCZ[i0], trCX[i2] - trCX[i1], trCY[i2] - trCY[i1], trCZ[i2] - trCZ[i1]);
+    const a2 = trAng(trCX[i2] - trCX[i1], trCY[i2] - trCY[i1], trCZ[i2] - trCZ[i1], trCX[i3] - trCX[i2], trCY[i3] - trCY[i2], trCZ[i3] - trCZ[i2]);
+    const sub = Math.min(10, Math.max(1, Math.ceil(Math.max(d12 / Math.max(base * 0.75, 0.05), Math.max(a1, a2) / 0.12))));
+    for (let k = 0; k < sub; k++) {
+      const u = k / sub, t = t1 + u * (t2 - t1);
+      put(trCR(trCX[i0], trCX[i1], trCX[i2], trCX[i3], t0, t1, t2, t3, t), trCR(trCY[i0], trCY[i1], trCY[i2], trCY[i3], t0, t1, t2, t3, t), trCR(trCZ[i0], trCZ[i1], trCZ[i2], trCZ[i3], t0, t1, t2, t3, t), trCT[i1] + (trCT[i2] - trCT[i1]) * u);
+    }
+  }
+  put(trCX[j], trCY[j], trCZ[j], trCT[j]);   // j = M normally; if the sample buffer filled up first, the strip simply ends there
+  if (n < 2) { r.geo.setDrawRange(0, 0); return; }
+  trD[0] = 0; for (let i = 1; i < n; i++) trD[i] = trD[i - 1] + trH3(trX[i] - trX[i - 1], trY[i] - trY[i - 1], trZ[i] - trZ[i - 1]);
+  let len = trD[n - 1];
+  if (len < 0.05) { r.geo.setDrawRange(0, 0); return; }
+  // 2b. SMOOTHING. The spline interpolates the recorded points exactly, so a cusp / tight corner in the recorded path (ships brake almost to a stop and
+  //     turn on the spot) stays a corner in the ribbon. Resample at an even spacing and low-pass the centreline: corners get a rounded radius of a few
+  //     ribbon widths. The smoothing fades to zero at the nozzle, so the trail still starts exactly at the thruster.
+  {
+    const ds = Math.max(base * 0.4, len / 1500, 0.02), m = Math.min(TR_N - 12, Math.max(2, Math.ceil(len / ds) + 1)), st = len / (m - 1);
+    let k = 0;
+    for (let i = 0; i < m; i++) {
+      const d = i * st; while (k < n - 2 && trD[k + 1] < d) k++;
+      const sp = trD[k + 1] - trD[k], u = sp > 1e-9 ? clamp((d - trD[k]) / sp, 0, 1) : 0;
+      trSX[i] = trX[k] + (trX[k + 1] - trX[k]) * u; trSY[i] = trY[k] + (trY[k + 1] - trY[k]) * u; trSZ[i] = trZ[k] + (trZ[k + 1] - trZ[k]) * u; trST[i] = trT[k] + (trT[k + 1] - trT[k]) * u;
+    }
+    const sigma = Math.max(TR_SMOOTH_W * base, 0.01), passes = clamp(Math.round(2 * (sigma / st) * (sigma / st)), 0, 600);   // each pass adds a variance of 0.5 st^2, so sigma^2 = 0.5 * passes * st^2
+    // each pass moves a point half-way to the mean of its neighbours, weighted by how far it is from the nozzle (0 at the nozzle, 1 after ~3 widths) and from the tail
+    for (let i = 0; i < m; i++) { const d = i * st; trSW[i] = trSmooth(d / Math.max(1e-3, base * 3)) * trSmooth((len - d) / Math.max(1e-3, base * 1)); }
+    let ax = trSX, ay = trSY, az = trSZ, bx = trSX2, by = trSY2, bz = trSZ2;
+    for (let p = 0; p < passes; p++) {
+      bx[0] = ax[0]; by[0] = ay[0]; bz[0] = az[0]; bx[m - 1] = ax[m - 1]; by[m - 1] = ay[m - 1]; bz[m - 1] = az[m - 1];
+      for (let i = 1; i < m - 1; i++) {
+        const w = 0.5 * trSW[i];
+        bx[i] = ax[i] + w * (0.5 * (ax[i - 1] + ax[i + 1]) - ax[i]); by[i] = ay[i] + w * (0.5 * (ay[i - 1] + ay[i + 1]) - ay[i]); bz[i] = az[i] + w * (0.5 * (az[i - 1] + az[i + 1]) - az[i]);
+      }
+      let t = ax; ax = bx; bx = t; t = ay; ay = by; by = t; t = az; az = bz; bz = t;
+    }
+    for (let i = 0; i < m; i++) { trX[i] = ax[i]; trY[i] = ay[i]; trZ[i] = az[i]; trT[i] = trST[i]; }
+    n = m; trD[0] = 0; for (let i = 1; i < n; i++) trD[i] = trD[i - 1] + trH3(trX[i] - trX[i - 1], trY[i] - trY[i - 1], trZ[i] - trZ[i - 1]);
+    len = trD[n - 1];
+    if (len < 0.05) { r.geo.setDrawRange(0, 0); return; }
+  }
+  // 3. curvature cap: half-width <= 0.65 * local radius of curvature, then a slope-limited envelope so it tapers smoothly into a tight turn
+  for (let i = 1; i < n - 1; i++) {
+    const ax = trX[i] - trX[i - 1], ay = trY[i] - trY[i - 1], az = trZ[i] - trZ[i - 1], bx = trX[i + 1] - trX[i], by = trY[i + 1] - trY[i], bz = trZ[i + 1] - trZ[i];
+    const ang = trAng(ax, ay, az, bx, by, bz), ds = 0.5 * (trH3(ax, ay, az) + trH3(bx, by, bz));
+    trCap[i] = ang > 1e-5 && ds > 1e-6 ? TR_RADIUS_K * ds / ang : 1e9;
+  }
+  trCap[0] = n > 2 ? trCap[1] : 1e9; trCap[n - 1] = n > 2 ? trCap[n - 2] : 1e9;
+  for (let i = 1; i < n; i++) trCap[i] = Math.min(trCap[i], trCap[i - 1] + TR_SLOPE * (trD[i] - trD[i - 1]));
+  for (let i = n - 2; i >= 0; i--) trCap[i] = Math.min(trCap[i], trCap[i + 1] + TR_SLOPE * (trD[i + 1] - trD[i]));
+  // 4. colour, orientation and ribbon
+  const pxK = 2 * Math.tan(camera.fov * Math.PI / 360) / innerHeight;
+  camera.getWorldDirection(_blF);
+  _tcol.set(C.matchShip ? s.col : C.color).multiplyScalar(C.bright * s.trail);
+  const lum = 0.6 * (0.3 * _tcol.r + 0.59 * _tcol.g + 0.11 * _tcol.b); _tgrey.setRGB(lum, lum, lum);
+  _tcol.multiplyScalar(1 + s.trailFx.boost);
+  const fadeT = Math.max(0.05, Math.min(C.fadeTime, C.life)), born = trSmooth(len / Math.max(1e-3, base * 1.5));   // a trail that has just started fades in
+  for (let i = 0; i < n; i++) {
+    const d = trD[i], age = i === 0 && emit ? 0 : T.t - trT[i], g = clamp(Math.max(d / len, age / C.life), 0, 1);
+    const gw = Math.max(d / Math.max(len, base * 8), age / C.life);        // the widening is spread over a minimum length, so a short trail is no fan
+    const nose = 0.3 + 0.7 * trSmooth(d / Math.max(1e-3, base * 1.5));     // rounded start at the thruster
+    const alpha = (C.opacity + (C.tipOpacity - C.opacity) * g) * trSmooth((1 - g) / 0.3) * trSmooth((C.life - age) / fadeT) * born * (emit ? 1 : trSmooth(g * 8 + 0.3));
+    _trP.set(trX[i], trY[i], trZ[i]);
+    // tangent (centred difference; keeps the previous one if the samples coincide)
+    const i0 = Math.max(0, i - 1), i1 = Math.min(n - 1, i + 1);
+    _trD.set(trX[i1] - trX[i0], trY[i1] - trY[i0], trZ[i1] - trZ[i0]);
+    if (_trD.lengthSq() < 1e-12) _trD.copy(_trPrev); else _trD.normalize();
+    _trPrev.copy(_trD);
+    // orientation: ground-plane side vector, blended to camera-facing as the camera drops towards the horizon
+    _trV.copy(camera.position).sub(_trP); const dist = _trV.length(); if (dist > 1e-9) _trV.multiplyScalar(1 / dist);
+    const hl = Math.sqrt(_trD.x * _trD.x + _trD.z * _trD.z), havePlane = hl > 0.05;
+    _trC.crossVectors(_trD, _trV); const sc = _trC.length(); if (sc > 1e-6) _trC.multiplyScalar(1 / sc);
+    if (havePlane) {
+      _trS.set(-_trD.z / hl, 0, _trD.x / hl);
+      let wc = (1 - trSmooth((Math.abs(_trV.y) - 0.12) / 0.2)) * trSmooth((sc - 0.08) / 0.25);   // camera-facing only when the camera is low and the trail is not along the view axis
+      if (wc > 0 && sc > 1e-6) { if (_trC.dot(_trS) < 0) _trC.negate(); _trS.multiplyScalar(1 - wc).addScaledVector(_trC, wc); }
+    } else if (sc > 1e-6) _trS.copy(_trC); else _trS.copy(_trSide);
+    if (_trS.lengthSq() < 1e-12) _trS.copy(_trSide); else _trS.normalize();
+    if (i > 0 && _trS.dot(_trSide) < 0) _trS.negate();                    // keep the same side along the whole strip, so it never twists
+    _trSide.copy(_trS);
+    // width: wanted width (with the screen-pixel floor, corrected for the foreshortening of the side vector), capped by the curvature envelope
+    const app = Math.max(0.3, Math.sqrt(Math.max(0, 1 - _trS.dot(_trV) ** 2)));
+    let w = Math.max(half * (1 + (C.tail - 1) * clamp(gw, 0, 1)), 0.5 * C.minPx * pxK * dist * (1 - 0.6 * g) / app) * nose;
+    w = Math.max(Math.min(w, trCap[i]), TR_MIN_W * w);
+    _trS.multiplyScalar(w);
+    // blinding: only when the ribbon runs straight INTO the camera, i.e. the camera sits in the ribbon's path (inside its width, measured in 3D) and
+    // looks along it. A camera that is merely far away, or close but off to the side, or that just looks at the engine, does not trigger it.
+    { const vx = _trP.x - camera.position.x, vy = _trP.y - camera.position.y, vz = _trP.z - camera.position.z, al = vx * _blF.x + vy * _blF.y + vz * _blF.z;
+      if (al > 0.05) {
+        const dl2 = vx * vx + vy * vy + vz * vz, dl = Math.sqrt(dl2), ta = vx * _trD.x + vy * _trD.y + vz * _trD.z;
+        const perp = Math.sqrt(Math.max(0, dl2 - ta * ta)),                                   // distance of the camera from the ribbon's centre line
+              we = Math.max(w, base),                                                          // never narrower than the nominal ribbon width
+              hit = 1 - trSmooth((perp / we - 1.2) / 2.0),                                     // full inside ~1.2 widths of the centre line, none beyond ~3.2
+              along = trSmooth((Math.abs(_trD.x * _blF.x + _trD.y * _blF.y + _trD.z * _blF.z) - 0.8) / 0.17),   // the view direction runs along the ribbon
+              near = 1 - trSmooth((dl - 6 * base) / (24 * base));                              // the part of the ribbon that is actually at the camera, not a far-away one
+        const bv = hit * along * near * Math.min(1, alpha * 1.5); if (bv > s.ribbon.blind) s.ribbon.blind = bv;
+        const bw = bv * bv * bv; if (bw > 1e-6) { s.ribbon.bW += bw; s.ribbon.bX += bw * _trP.x; s.ribbon.bY += bw * _trP.y; s.ribbon.bZ += bw * _trP.z; }
+      } }
+    _tpt.copy(_tcol).lerp(_tgrey, C.colorLoss * trSmooth(g));
+    for (let j = 0; j < 2; j++) {
+      const q = 2 * i + j, o = 3 * q, sg = j ? 1 : -1;
+      r.pos[o] = _trP.x + sg * _trS.x; r.pos[o + 1] = _trP.y + sg * _trS.y; r.pos[o + 2] = _trP.z + sg * _trS.z;
+      r.col[o] = _tpt.r; r.col[o + 1] = _tpt.g; r.col[o + 2] = _tpt.b; r.alp[q] = alpha;
+    }
+  }
+  ribFinish(r, n);
+}
+// Blinding halo: a huge screen-filling glow that fades in when the camera looks straight along / through an engine trail (where the flat ribbon fans out),
+// tinted with the trail colour, and fades out again as soon as the camera leaves the trail.
+const blindEl = document.createElement('div');
+blindEl.id = 'trailBlind';
+blindEl.style.cssText = 'position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;mix-blend-mode:screen;will-change:opacity;';
+document.body.appendChild(blindEl);
+const coreEl = document.createElement('div');   // inner halo: smaller, pure white, stronger, centred on the ribbon's own centre line as it appears on screen
+coreEl.id = 'trailBlindCore';
+coreEl.style.cssText = 'position:fixed;left:0;top:0;z-index:3;pointer-events:none;opacity:0;border-radius:50%;will-change:opacity,transform;' +
+  'background:radial-gradient(circle closest-side at 50% 50%, rgba(255,255,255,1) 0%, rgba(255,255,255,0.97) 10%, rgba(255,255,255,0.88) 20%, rgba(255,255,255,0.72) 30%, rgba(255,255,255,0.54) 40%, ' +
+  'rgba(255,255,255,0.37) 50%, rgba(255,255,255,0.23) 60%, rgba(255,255,255,0.12) 70%, rgba(255,255,255,0.05) 80%, rgba(255,255,255,0.015) 90%, rgba(255,255,255,0) 100%);';   // gaussian-like falloff: no visible edge
+document.body.appendChild(coreEl);
+const BLIND = { strength: 0.95, rise: 6, fall: 3, cur: 0, rgb: '102,204,255', coreSize: 0.7, coreStrength: 1.0, cx: 0, cy: 0, hasC: false };   // coreSize: diameter as a fraction of the screen's short side
+const _blP = new V3();
+function stepBlind(dt) {
+  let best = 0, bs = null;
+  for (const s of ships) { const b = trailCfg.on ? (s.ribbon.blind || 0) : 0; if (b > best) { best = b; bs = s; } }
+  const k = 1 - Math.exp(-(best > BLIND.cur ? BLIND.rise : BLIND.fall) * Math.max(dt, 1 / 60));
+  BLIND.cur += (best - BLIND.cur) * k;
+  if (bs) { const c = new THREE.Color(trailCfg.matchShip ? bs.col : trailCfg.color); BLIND.rgb = Math.round(255 * Math.min(1, c.r * 0.6 + 0.4)) + ',' + Math.round(255 * Math.min(1, c.g * 0.6 + 0.4)) + ',' + Math.round(255 * Math.min(1, c.b * 0.6 + 0.4)); }
+  if (bs && bs.ribbon.bW > 1e-6) {   // screen position of the ribbon's centre (where the camera is looking through it)
+    const T = bs.ribbon; _blP.set(T.bX / T.bW, T.bY / T.bW, T.bZ / T.bW).project(camera);
+    const tx = (_blP.x * 0.5 + 0.5) * innerWidth, ty = (-_blP.y * 0.5 + 0.5) * innerHeight;
+    if (!BLIND.hasC || BLIND.cur < 0.01) { BLIND.cx = tx; BLIND.cy = ty; BLIND.hasC = true; } else { const kc = 1 - Math.exp(-18 * Math.max(dt, 1 / 60)); BLIND.cx += (tx - BLIND.cx) * kc; BLIND.cy += (ty - BLIND.cy) * kc; }
+  }
+  if (BLIND.cur < 0.004) { if (blindEl.style.opacity !== '0') blindEl.style.opacity = '0'; if (coreEl.style.opacity !== '0') coreEl.style.opacity = '0'; BLIND.hasC = false; return; }
+  { const sz = BLIND.coreSize * Math.min(innerWidth, innerHeight) * (0.7 + 0.3 * Math.min(1, BLIND.cur));
+    coreEl.style.width = coreEl.style.height = sz + 'px';
+    coreEl.style.transform = 'translate(' + (BLIND.cx - sz / 2) + 'px,' + (BLIND.cy - sz / 2) + 'px)';
+    coreEl.style.opacity = String(Math.min(1, Math.pow(BLIND.cur, 0.7) * 1.25 * BLIND.coreStrength)); }   // ramps up faster than the outer halo and reaches full opacity
+  blindEl.style.background = 'radial-gradient(ellipse 85% 85% at 50% 50%, rgba(255,255,255,0.95) 0%, rgba(' + BLIND.rgb + ',0.85) 18%, rgba(' + BLIND.rgb + ',0.5) 45%, rgba(' + BLIND.rgb + ',0.18) 72%, rgba(' + BLIND.rgb + ',0) 100%)';
+  blindEl.style.opacity = String(Math.min(1, BLIND.cur * BLIND.strength));
+}
 function stepTrails(dt) {
   stepTrailStart(dt);
-  const pxK = 2 * Math.tan(camera.fov * Math.PI / 360) / innerHeight;
   for (const s of ships) {
     const T = s.ribbon, r = T.rb, S = T.S; T.t += dt;
-    const v = Math.hypot(s.vx, s.vz), emit = trailCfg.on && !s.destroyed && v > 0 && s.trail > 0 && s.engLevel > 0.003;
+    const v = Math.sqrt(s.vx * s.vx + s.vz * s.vz), emit = trailCfg.on && !s.destroyed && v > 0 && s.trail > 0 && s.engLevel > 0.003;
     const head = s.engLocal.clone().setZ(s.engLocal.z - s.engW * TRAIL_HEAD).applyQuaternion(s.group.quaternion).add(s.group.position);
-    const power = Math.min(1, v / Math.max(0.2, 0.3 * s.speed)) * s.engLevel;
+    const base = trBaseW(s);
+    // the recorded path follows a smoothed copy of the nozzle (lagging only ~0.4 ribbon half-widths behind it, just enough to filter the swing), so the hull's swing in a turn does not kink the path
+    if (emit && !T.emitting) T.sm.copy(head);
+    else if (emit && dt > 0) T.sm.lerp(head, 1 - Math.exp(-dt / clamp(0.4 * base / Math.max(v, 1e-3), 0.02, 0.2)));
     if (emit && !T.emitting) { S.push({ p: head.clone(), t: T.t, a: 0 }); T.last = T.t; }
     else if (!emit && T.emitting) S.push({ p: T.head.clone(), t: T.t, a: 0 });
-    else if (emit && T.t - T.last >= Math.max(0.05, trailCfg.life / 1900) && (!S.length || head.distanceToSquared(S[S.length - 1].p) > 0.25)) { S.push({ p: head.clone(), t: T.t, a: power }); T.last = T.t; }
+    else if (emit) {   // a point every half ribbon half-width of path, so the spline always has enough data in a turn
+      const md = Math.max(0.2, base * 0.5);
+      if (!S.length || T.sm.distanceToSquared(S[S.length - 1].p) >= md * md) { S.push({ p: T.sm.clone(), t: T.t, a: Math.min(1, v / Math.max(0.2, 0.3 * s.speed)) * s.engLevel }); T.last = T.t; }
+    }
     T.emitting = emit; T.head.copy(head);
     while (S.length && T.t - S[0].t > trailCfg.life) S.shift();
     if (S.length > 1990) {   // buffer full: thin out older points, so the path keeps its whole length
       let w = 0; for (let i = 0; i < S.length; i++) if (i % 2 === 0 || i > S.length - 300) S[w++] = S[i]; S.length = w;
     }
-    const n = S.length + (emit ? 1 : 0);
-    if (!trailCfg.on || n < 2) { r.geo.setDrawRange(0, 0); continue; }
-    _tcol.set(trailCfg.color).multiplyScalar(trailCfg.bright * s.trail);
-    const half = 0.4 * s.engW * 1.6 * trailCfg.width * Math.sqrt(s.trail) * (1 + 0.6 * s.trailFx.boost);
-    const fadeT = Math.max(0.05, Math.min(trailCfg.fadeTime, trailCfg.life));
-    const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
-    // distance of every point from the ship, measured along the path
-    let len = 0, last = head;
-    for (let i = S.length - 1; i >= 0; i--) { len += last.distanceTo(S[i].p); S[i].d = len; last = S[i].p; }
-    const lum = 0.6 * (0.3 * _tcol.r + 0.59 * _tcol.g + 0.11 * _tcol.b); _tgrey.setRGB(lum, lum, lum);
-    _tcol.multiplyScalar(1 + s.trailFx.boost);   // brighter for a moment right after ignition
-    for (let i = 0; i < n; i++) {
-      const sm = i < S.length ? S[i] : null, p = sm ? sm.p : head;
-      const prev = i > 0 ? S[i - 1].p : p, next = i + 1 < S.length ? S[i + 1].p : emit ? head : p;
-      // g: 0 at the ship, 1 at the tip. It grows with distance and with age, so the trail dies away from its end
-      const age = sm ? T.t - sm.t : 0, g = sm ? Math.min(1, Math.max(len > 0 ? sm.d / len : 0, age / trailCfg.life)) : 0;
-      const alpha = (trailCfg.opacity + (trailCfg.tipOpacity - trailCfg.opacity) * g) * smooth((1 - g) / 0.3) * smooth((trailCfg.life - age) / fadeT);
-      const w = Math.max(half * (1 + (trailCfg.tail - 1) * g), 0.5 * trailCfg.minPx * pxK * camera.position.distanceTo(p) * (1 - 0.6 * g));
-      _tpt.copy(_tcol).lerp(_tgrey, trailCfg.colorLoss * smooth(g));
-      ribVert(r, i, p, prev, next, w, _tpt, alpha * (emit ? 1 : smooth(g * 8 + 0.3)));
-    }
-    ribFinish(r, n);
+    drawTrail(s, head, emit);
   }
+  stepBlind(dt);
   for (const s of ships) { s.glow.material.opacity = 0.85 * s.engLevel * (0.85 + 0.15 * Math.sin(performance.now() * 0.02 + s.id)); s.plateMat.color.setRGB(0.81 * s.engLevel + 0.1, 0.95 * s.engLevel + 0.1, s.engLevel + 0.1); }
 }
 
@@ -5825,16 +6032,39 @@ function flashFx(E, ctx, ph) {                         // timed halo: glow disc 
       L.position.copy(lp); L.color.set(E.lightColor); L.distance = E.lightSize * k; F.t = 0; F.dur = T; F.amt = E.light * 6; F.curve = E.lightCurve; }
   }
 }
+const _msU = new V3(), _msV = new V3(), _msR = new V3(), _msS = new V3(), _msP = new V3(), _msUp = new V3(0, 1, 0), _msX = new V3(1, 0, 0);
+function multiSmokeFx(E, ctx, ph) {                    // smoke multi-emitter: a cloud laid out along several rays in a cone, created in place at once (puffs may be revealed near to far)
+  const at = ctx.pos(), k = Kp(at, ctx.wp), dir = fxDirV(E, ctx.dir, ctx.nrm ? ctx.nrm() : null).normalize(), dm = ph === 'l' ? 1 : k;      // contact / exit: distances and speeds are × κ
+  const nR = Math.max(1, Math.round(E.rays)), nP = Math.max(1, Math.round(E.puffs)), dist = E.dist * dm, near = clamp(E.near, 0, 0.95);
+  if (!(dist > 0)) return;
+  _msU.crossVectors(dir, _msUp); if (_msU.lengthSq() < 1e-6) _msU.crossVectors(dir, _msX);      // basis perpendicular to the direction: the ring of rays is laid out in it
+  _msU.normalize(); _msV.crossVectors(dir, _msU);
+  const half = E.angle * Math.PI / 360, centre = E.layout === 'centre', nRing = centre ? nR - 1 : nR, roll = E.roll === 'fixed' ? 0 : Math.random() * 6.2832;
+  for (let r = 0; r < nR; r++) {
+    const isC = centre && r === 0, ri = centre ? r - 1 : r, phi = roll + 6.2832 * ri / Math.max(1, nRing), a = isC ? 0 : half;
+    _msR.copy(dir).multiplyScalar(Math.cos(a)).addScaledVector(_msU, Math.sin(a) * Math.cos(phi)).addScaledVector(_msV, Math.sin(a) * Math.sin(phi));      // this emitter's ray
+    for (let j = 0; j < nP; j++) {
+      const f = clamp((j + 0.5 + (Math.random() - 0.5) * E.randDist) / nP, 0, 1), D = dist * (near + (1 - near) * f);
+      const [sc0, sc1] = smokeRand(E.color, E.color2, E.colRand);
+      const sz = Math.max(0.01, E.size * k * (1 + (E.sizeFar - 1) * D / dist) * rndF(E.randSize)), life = Math.max(0.3, E.fade * rndF(E.randLife));
+      const pos = _msP.copy(at).addScaledVector(_msR, D).addScaledVector(rndVec(), E.randPos * k);
+      _msS.copy(rndVec()); _msS.addScaledVector(_msR, -_msS.dot(_msR)); if (_msS.lengthSq() < 1e-6) _msS.copy(_msU); _msS.normalize();           // random direction across the ray
+      const vel = _msS.multiplyScalar(E.side * dm * Math.random()).addScaledVector(_msR, E.drift * dm * rndF(E.randDrift));
+      spawn(pos, vel, sz, sz * E.grow, life, sc0, false, E.opacity, E.drag, 0, sc1, E.delay + E.dur * f, Math.min(1, E.fadeIn / life), 0, 0, 0);      // E.delay: the puffs wait with the cloud already in its place
+    }
+  }
+}
 function fxStart(E, ph, ctx) {
   const T = E.type;
   if (T === 'particles' || T === 'smoke') {
     if (fxDur(E) > 0) fxEmit.push({ E, ctx, ph, t: 0, acc: 0, i: 0 });
     else { const at = ctx.pos(), kp = Kp(at, ctx.wp), dir = fxDirV(E, ctx.dir, ctx.nrm ? ctx.nrm() : null), n = Math.round(E.count); for (let i = 0; i < n; i++) emitOne(E, ctx.wp, at, dir, kp, i, n, ph); }
-  } else if (T === 'halo') flashFx(E, ctx, ph);
+  } else if (T === 'multismoke') multiSmokeFx(E, ctx, ph);
+  else if (T === 'halo') flashFx(E, ctx, ph);
   else if (T === 'heat' && ctx.heat) ctx.heat(E, Kat(ctx.pos(), ctx.wp));
   else if (T === 'hole' && ctx.hole) ctx.hole(E);
 }
-function playFx(list, ph, ctx) { for (const E of list) { if (E.delay > 0) later(E.delay, () => fxStart(E, ph, ctx)); else fxStart(E, ph, ctx); } }
+function playFx(list, ph, ctx) { for (const E of list) { if (E.delay > 0 && E.type !== 'multismoke') later(E.delay, () => fxStart(E, ph, ctx)); else fxStart(E, ph, ctx); } }
 function stepSmokeEmitters(dt) {                        // steps delayed effects and emitters with a duration (name kept: called from the main loop)
   for (let i = fxLater.length - 1; i >= 0; i--) { const L = fxLater[i]; L.t -= dt; if (L.t <= 0) { fxLater.splice(i, 1); L.fn(); } }
   for (let i = fxEmit.length - 1; i >= 0; i--) {
@@ -6777,14 +7007,17 @@ function stepFields(dt) {
       if (!pushing) {
         a.idle += dt;
         if (a.idle < PUSH.delay) { const d = Math.exp(-dt * 2.5); a.vx *= d; a.vy *= d; a.vz *= d; }                          // coasts to a stop
+        else if (a.pin) { a.vx = a.vy = a.vz = 0; }                                                                                              // blast-pushed rock: no rubber band, it stays at its new position
         else { const d = Math.exp(-dt * 6); a.vx *= d; a.vy *= d; a.vz *= d; const r = Math.exp(-PUSH.rate * sstep(PUSH.delay, PUSH.delay + 1.5, a.idle) * dt); a.ox *= r; a.oy *= r; a.oz *= r; }   // rubber band: pull grows with the distance
       }
       a.ox += a.vx * dt; a.oy += a.vy * dt; a.oz += a.vz * dt;
       const L = Math.hypot(a.ox, a.oy, a.oz);
-      if (L > a.cap && L > 0) { const r = a.cap / L; a.ox *= r; a.oy *= r; a.oz *= r; const vn = (a.vx * a.ox + a.vy * a.oy + a.vz * a.oz) / (a.cap * a.cap || 1); if (vn > 0) { a.vx -= a.ox * vn; a.vy -= a.oy * vn; a.vz -= a.oz * vn; } }
+      const capE = a.pin ? Math.max(a.cap, a.pinL) : a.cap;     // a pinned rock may sit anywhere inside the distance the blast carried it
+      if (L > capE && L > 0) { const r = capE / L; a.ox *= r; a.oy *= r; a.oz *= r; const vn = (a.vx * a.ox + a.vy * a.oy + a.vz * a.oz) / (capE * capE || 1); if (vn > 0) { a.vx -= a.ox * vn; a.vy -= a.oy * vn; a.vz -= a.oz * vn; } }
       { const fl = Math.min(a.hy, a.rc) - a.hy; if (a.oy < fl) { a.oy = fl; if (a.vy < 0) a.vy = 0; } }      // the map plate: a rock never sinks below it
       if (L > f.dispMax) f.dispMax = L;
-      if (!pushing && a.idle >= PUSH.delay && L < 0.02) { a.ox = a.oy = a.oz = a.vx = a.vy = a.vz = 0; f.moving.delete(a); }
+      if (!pushing && a.pin && a.idle >= PUSH.delay) { a.vx = a.vy = a.vz = 0; f.moving.delete(a); }                       // settled at its new position: stays there for good
+      else if (!pushing && a.idle >= PUSH.delay && L < 0.02) { a.ox = a.oy = a.oz = a.vx = a.vy = a.vz = 0; f.moving.delete(a); }
       setInst(f, a); dirty[a.mk] = true;
       if (a.marks) for (const d of a.marks) astMarkPlace(a, d);                  // scorch marks ride on the rock
     }
@@ -7555,6 +7788,7 @@ function dangerZoneBlast(src, C, kind) {
     const dir = d > 1e-4 ? new V3(dx / d, dy / d, dz / d) : new V3(0, 1, 0);
     a.bvx = dir.x * v0; a.bvy = dir.y * v0; a.bvz = dir.z * v0; a.bT = T; a.bt = T;
     a.bcap = Math.hypot(a.ox, a.oy, a.oz) + v0 * T * 0.5 * 1.15;    // the speed fades out linearly, so the rock travels v0 * T / 2
+    a.pin = true; a.pinL = Math.max(a.pinL || 0, a.bcap);            // pinned: the rubber band never pulls this rock back, it stays where the blast left it
     f.moving.add(a);
   }
   for (const [f, a] of goneAst) vanishAst(f, a, C);
@@ -8552,12 +8786,25 @@ function stepAccs(dt) {
 // ═════════════ PANEL ═════════════
 function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 3000); }
 const list = $('list');
+// Manual craft colour: everything that is derived from s.col follows at once (card chip, label, beacon, move line / marker, danger zones, hull tint);
+// the halos, identification ray, trails and projectile tints read s.col every frame. Snap records it (ships[].col) and the loader reads it back.
+const _scTint = new THREE.Color(), _scCol = new THREE.Color();
+function setShipColour(s, hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+  s.col = hex;
+  s.hullMat.color.copy(_scTint.set(0x70829c).lerp(_scCol.set(hex), 0.22));
+  s.beacon.material.color.set(hex); s.moveLine.material.color.set(hex);
+  s.label.userData.color = hex; setText(s.label, s.name + '  ' + CLS_NAME[s.cls] + ' Ø' + fmt(s.OD));
+  if (s.markerObj) s.markerObj.traverse(o => { if (!o.isSprite) return; if (o.userData && o.userData.c) { o.userData.color = hex; setText(o, 'x ' + Math.round(s.target.x) + ', z ' + Math.round(s.target.z)); } else o.material.color.set(hex); });
+  if (s.dzViz) for (const l of s.dzViz) l.material.color.set(hex);
+  if (s.card) { s.card.querySelector('.chip').style.background = hex; s.card.style.setProperty('--c', hex); const ci = s.card.querySelector('[data-k=col]'); if (ci && ci.value !== hex) ci.value = hex; }
+}
 function buildCard(s) {
   const box = document.createElement('div'); box.className = 'ship';
   box.innerHTML = '<div class="head"><span class="chip" style="background:' + s.col + '"></span><span class="name"></span><label class="num" title="Maximum speed (u/s)">Spd<input type="number" min="0" step="any" data-k="speed"></label><label class="num" title="Acceleration (u/s²)">Acc<input type="number" min="0" step="any" data-k="accel"></label><label class="num" title="Trail strength">Trail<input type="number" min="0" step="any" data-k="trail"></label><button type="button" class="go">Go to</button></div>'
     + '<div class="pos"><span class="ptxt"></span><span class="acts"><button type="button" data-act="attack" title="With this ship selected, click another ship to order it to shoot">Attack</button><button type="button" data-act="move" title="Click empty space to move">Move</button><button type="button" data-act="repair">Repair</button><button type="button" data-act="explode">Explode</button><button type="button" data-act="bloom" title="Reactor bloom: the reactor overloads, turns the hull into a ball of light and explodes">Bloom</button><button type="button" data-act="remove" title="Remove from the map">✕</button></span></div>'
     + '<div class="info"><span class="meta"></span><select data-k="weapon">' + WKEYS.map(k => '<option value="' + k + '">' + WEAPONS[k].name + '</option>').join('') + '</select><span class="stat"></span></div>'
-    + '<div class="info"><span class="acts"><button type="button" data-act="shield" title="Switch this craft\'s shield on or off">Shield</button><button type="button" data-act="accel" title="Accelerator critical: burst points along a ray through the hull, vapor / ignition streams, then explosions">Crit</button></span><label class="num shpen" title="Chance that a shot gets through the shield (%)">Penetration %<input type="number" min="0" max="100" step="1" data-k="shieldPenPct"></label></div>';
+    + '<div class="info"><span class="acts"><button type="button" data-act="shield" title="Switch this craft\'s shield on or off">Shield</button><button type="button" data-act="accel" title="Accelerator critical: burst points along a ray through the hull, vapor / ignition streams, then explosions">Crit</button></span><label class="num shpen" title="Chance that a shot gets through the shield (%)">Penetration %<input type="number" min="0" max="100" step="1" data-k="shieldPenPct"></label><label class="clr" title="Craft colour: its labels, halo, beacon, markers and danger zones">Colour<input type="color" data-k="col"></label></div>';
   s.card = box; box.querySelector('.name').textContent = s.name;
   box.querySelector('.meta').textContent = CLS_NAME[s.cls].slice(0, 4) + '·F' + s.formula + '·Ø' + fmt(s.OD) + '·N' + s.N;
   box.querySelector('[data-k=weapon]').value = s.weapon; s.statEl = box.querySelector('.stat');
@@ -8580,6 +8827,8 @@ function buildCard(s) {
     inp.addEventListener('input', () => { const v = parseFloat(inp.value); if (isFinite(v) && v >= 0) s[inp.dataset.k] = inp.dataset.k === 'shieldPenPct' ? Math.min(100, v) : v; });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
   }
+  const colIn = box.querySelector('[data-k=col]'); colIn.value = s.col;
+  colIn.addEventListener('input', () => setShipColour(s, colIn.value)); colIn.addEventListener('change', () => colIn.blur());
   box.querySelector('[data-k=weapon]').addEventListener('change', e => { s.weapon = e.target.value; if (s.beam) endBeam(s.beam, true); if (s.charge) endCharge(s.charge); s.cd = 0.5; e.target.blur(); });
   box.addEventListener('click', e => { if (!s.destroyed && !e.target.closest('input, button, select')) select(selected === s ? null : s); });
   s.posEl = box.querySelector('.ptxt'); s.goBtn = box.querySelector('.go');
@@ -8611,7 +8860,9 @@ $('spGo').addEventListener('click', () => {
 const trailBox = $('trailCfg');
 {
   const row = document.createElement('div'); row.className = 'row'; row.style.gridTemplateColumns = '1fr 92px';
-  const lab = document.createElement('label'); lab.textContent = 'Colour';
+  const match = document.createElement('label'); match.className = 'opt'; const mc = document.createElement('input'); mc.type = 'checkbox'; mc.checked = trailCfg.matchShip;
+  mc.addEventListener('change', () => { trailCfg.matchShip = mc.checked; mc.blur(); }); match.append(mc, ' Match ship colour'); trailBox.append(match);
+  const lab = document.createElement('label'); lab.textContent = 'Colour (when not matching)';
   const col = document.createElement('input'); col.type = 'color'; col.value = trailCfg.color;
   col.addEventListener('input', () => { trailCfg.color = col.value; }); col.addEventListener('change', () => col.blur());
   row.append(lab, col); trailBox.append(row);
@@ -8829,7 +9080,7 @@ for (const el of panel.querySelectorAll('[data-sec]')) {
 
 // ═════════════ SCENES: Snap · clear · load · Scenarios ═════════════
 // One scene format is used by all three: Snap writes it, the loader reads it, and every entry of SCENARIOS is one of these objects.
-// Read by the loader: camera, ships, asteroidFields, gasAreas. Everything else in a Snap file (objects, lighting, game, viewport …) is information only.
+// Read by the loader: camera, ships, asteroidFields, gasAreas (a scenario also applies lighting and gasWind). Everything else in a Snap file (objects, lighting, game, viewport …) is information only.
 const SCENE_FORMAT = 'scaling-arena-scene', SCENE_VERSION = 1;
 const snapR = v => Math.round(v * 1000) / 1000, snapV = v => [snapR(v.x), snapR(v.y), snapR(v.z)];
 
@@ -8923,6 +9174,7 @@ function takeSnap() {
 
 // ---- clear: remove EVERYTHING that belongs to the scene (craft, fields, gas, every running effect). The map itself (floor, grids, border), lights and the settings stay.
 function clearScene() {
+  scenClock = null;
   clearTapPend(); drag = null; hover = null; fdrag = null;
   const safe = f => { try { f(); } catch (e) { console.warn('clearScene:', e); } };
   for (const o of disList.slice()) safe(() => { if (o.onEnd) o.onEnd(); }); disList.length = 0; astGhosts.length = 0;       // running disintegrations (their stand-in rocks)
@@ -9019,11 +9271,110 @@ const DEFAULT_SCENE = {
   ],
   asteroidFields: [], gasAreas: []
 };
+const DEMO1_SCENE = {   // from scaling-arena-snap-20261215-235814.json
+  camera: {"mode": "tactical", "yawDeg": -99.695, "fov": 40, "tactical": {"focus": [3780.483, 10.56, 3727.809], "dist": 1477.811, "tiltDeg": 33.919}},
+  ships: [
+    {"name": "Cruiser 5", "cls": 2, "formula": 1, "N": 15, "weapon": "L", "seed": 490657, "col": "#d6a8ff", "x": 3390.366, "z": 3609.031, "yaw": 0.8891, "vx": 0, "vz": 0, "speed": 2.2, "accel": 0.456, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Dreadnought 7", "moveTarget": null, "selected": false},
+    {"name": "Dreadnought 7", "cls": 4, "formula": 1, "N": 26, "weapon": "L", "seed": 150377, "col": "#7affd9", "x": 4010.675, "z": 3563.572, "yaw": 0.2112, "vx": 0, "vz": 0, "speed": 1.61, "accel": 0.252, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Cruiser 5", "moveTarget": null, "selected": false},
+    {"name": "Cruiser 8", "cls": 2, "formula": 1, "N": 22, "weapon": "L", "seed": 674514, "col": "#ff7a7a", "x": 3486.192, "z": 3565.624, "yaw": 1.1081, "vx": 0, "vz": 0, "speed": 2.2, "accel": 0.456, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Dreadnought 7", "moveTarget": null, "selected": false},
+    {"name": "Dreadnought 9", "cls": 4, "formula": 1, "N": 26, "weapon": "R", "seed": 234878, "col": "#7fd8ff", "x": 5001.577, "z": 4774.824, "yaw": 2.983, "vx": 0, "vz": 0, "speed": 1.61, "accel": 0.252, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Cruiser 5", "moveTarget": null, "selected": false},
+    {"name": "Dreadnought 10", "cls": 4, "formula": 2, "N": 33, "weapon": "R", "seed": 116839, "col": "#ffb86b", "x": 3453.58, "z": 3406.274, "yaw": 1.0667, "vx": 0, "vz": 0, "speed": 1.61, "accel": 0.252, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Dreadnought 9", "moveTarget": null, "selected": false},
+    {"name": "Battleship 11", "cls": 3, "formula": 1, "N": 18, "weapon": "C3", "seed": 610866, "col": "#9dff9d", "x": 4068.077, "z": 3826.657, "yaw": 1.1458, "vx": 0, "vz": 0, "speed": 1.88, "accel": 0.343, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Cruiser 5", "moveTarget": null, "selected": false}
+  ],
+  asteroidFields: [
+    {"name": "Asteroid field 1", "x": 3730.872, "z": 3713.972, "seed": "177028633", "settings": {"count": 214, "radius": 330, "h0": -25, "h1": 78, "bigHigh": 1, "iceRatio": 0.2, "rockRatio": 0.8, "highPct": 2, "highMin": 25, "highMax": 100, "mix": {"S": 50, "M": 30, "L": 15, "X": 5}, "sizes": {"S": [2, 4], "M": [4, 7], "L": [7, 11], "X": [11, 16]}}},
+    {"name": "Asteroid field 3", "x": 4551.879, "z": 4504.988, "seed": "177028633", "settings": {"count": 845, "radius": 620, "h0": -33, "h1": 78, "bigHigh": 1, "iceRatio": 0.2, "rockRatio": 0.8, "highPct": 2, "highMin": 25, "highMax": 100, "mix": {"S": 50, "M": 30, "L": 15, "X": 5}, "sizes": {"S": [2, 4], "M": [4, 7], "L": [7, 11], "X": [11, 16]}}}
+  ],
+  gasAreas: [],
+  lighting: {"sunColor": "#e5f6ff", "sunInt": 3, "azimuth": 150, "elevation": 8, "ambColor": "#5685d2", "ambInt": 0.1}, gasWind: {"dir": 40, "speed": 6}
+};
+const DEMO2_SCENE = {   // from scaling-arena-snap-20261216-002437.json
+  camera: {"mode": "tactical", "yawDeg": 21.772, "fov": 40, "tactical": {"focus": [3616.859, 10.56, 4780.817], "dist": 491.921, "tiltDeg": 26.585}},
+  ships: [
+    {"name": "Dreadnought 5", "cls": 4, "formula": 2, "N": 26, "weapon": "R", "seed": 33, "col": "#ff66bf", "x": 4187.135, "z": 3563.744, "yaw": 5.8978, "vx": -0.605, "vz": 1.492, "speed": 1.61, "accel": 0.252, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Battleship 8", "moveTarget": {"x": 4009.234, "z": 4002.248}, "selected": false},
+    {"name": "Dreadnought 6", "cls": 4, "formula": 2, "N": 26, "weapon": "R", "seed": 44, "col": "#7afdff", "x": 3115.593, "z": 4936.672, "yaw": 2.3998, "vx": 1.088, "vz": -1.187, "speed": 1.61, "accel": 0.252, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Dreadnought 5", "moveTarget": {"x": 3389.019, "z": 4638.316}, "selected": false},
+    {"name": "Battleship 7", "cls": 3, "formula": 1, "N": 18, "weapon": "L", "seed": 44, "col": "#95dbfe", "x": 3980, "z": 4620, "yaw": 3.8403, "vx": 0, "vz": 0, "speed": 1.88, "accel": 0.343, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Cruiser 12", "moveTarget": null, "selected": false},
+    {"name": "Battleship 8", "cls": 3, "formula": 1, "N": 18, "weapon": "L", "seed": 44, "col": "#7abfff", "x": 3675.538, "z": 4852.711, "yaw": 3.706, "vx": 0, "vz": 0, "speed": 1.88, "accel": 0.343, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Dreadnought 9", "moveTarget": null, "selected": false},
+    {"name": "Dreadnought 9", "cls": 4, "formula": 1, "N": 26, "weapon": "C3", "seed": 44, "col": "#fff0b8", "x": 3358.201, "z": 4166.096, "yaw": -0.0014, "vx": 0, "vz": 0, "speed": 1.61, "accel": 0.252, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": null, "moveTarget": null, "selected": false},
+    {"name": "Cruiser 11", "cls": 2, "formula": 1, "N": 22, "weapon": "C3", "seed": 3, "col": "#ffa970", "x": 3747.834, "z": 4356.725, "yaw": -2.3738, "vx": -1.528, "vz": -1.583, "speed": 2.2, "accel": 0.456, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Battleship 8", "moveTarget": {"x": 3464.927, "z": 4063.698}, "selected": false},
+    {"name": "Cruiser 12", "cls": 2, "formula": 1, "N": 22, "weapon": "C3", "seed": 331212, "col": "#ff8fb1", "x": 3629.047, "z": 4170.391, "yaw": 3.7767, "vx": -1.305, "vz": -1.771, "speed": 2.2, "accel": 0.456, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Battleship 8", "moveTarget": {"x": 3536.227, "z": 4044.438}, "selected": false}
+  ],
+  asteroidFields: [
+    {"name": "Asteroid field 1", "x": 3985, "z": 4095, "seed": "1950053", "settings": {"count": 1034, "radius": 410, "h0": -25, "h1": 25, "bigHigh": 1, "iceRatio": 0.2, "rockRatio": 0.8, "highPct": 2, "highMin": 25, "highMax": 100, "mix": {"S": 50, "M": 30, "L": 15, "X": 5}, "sizes": {"S": [2, 4], "M": [4, 7], "L": [7, 11], "X": [11, 16]}}},
+    {"name": "Asteroid field 3", "x": 3512.807, "z": 4486.37, "seed": "1950053", "settings": {"count": 560, "radius": 380, "h0": -25, "h1": 131, "bigHigh": 1, "iceRatio": 0.2, "rockRatio": 0.8, "highPct": 2, "highMin": 25, "highMax": 100, "mix": {"S": 50, "M": 30, "L": 15, "X": 5}, "sizes": {"S": [2, 4], "M": [4, 7], "L": [7, 11], "X": [11, 16]}}}
+  ],
+  gasAreas: [],
+  lighting: {"sunColor": "#e5f6ff", "sunInt": 3, "azimuth": 150, "elevation": 8, "ambColor": "#5685d2", "ambInt": 0.1}, gasWind: {"dir": 40, "speed": 6}
+};
 const SCENARIOS = [
-  { id: 'default', name: 'Default arena', scene: DEFAULT_SCENE }
+  { id: 'default', name: 'Default arena', scene: DEFAULT_SCENE },
+  { id: 'demo-1', name: 'Demo 1', scene: DEMO1_SCENE, events: [          // timed effects, seconds of game time after Execute (they stand still while paused and follow the game speed)
+    { at: 10, ship: 'Cruiser 8', act: 'destroy' },                      // explosion (destroy effect)
+    { at: 30, ship: 'Dreadnought 9', act: 'crit' },                     // accelerator critical
+    { at: 40, ship: 'Dreadnought 9', act: 'bloom' }                     // reactor bloom
+  ] },
+  { id: 'demo-2', name: 'Demo 2', scene: DEMO2_SCENE, resume: true,
+    ui: { shipLabels: false, idRays: true },                         // switches set when the scenario loads: ship labels off, craft identification rays on
+    events: [                                                       // timed effects, seconds of game time after Execute
+      { at: 22, ship: 'Cruiser 12', act: 'target', target: 'Dreadnought 6' },   // both cruisers switch their attack to Dreadnought 6
+      { at: 22, ship: 'Cruiser 11', act: 'target', target: 'Dreadnought 6' },
+      { at: 24, ship: 'Battleship 8', act: 'destroy' },             // explosion (destroy effect)
+      { at: 38, ship: 'Dreadnought 9', act: 'destroy' },            // destruction
+      { at: 40, act: 'labels', on: true },                          // ship labels back on (no ship needed)
+      { at: 45, ship: 'Dreadnought 5', act: 'bloom' },             // reactor bloom
+      { at: 50, ship: 'Cruiser 12', act: 'destroy' }                // explosion (destroy effect)
+    ],
+    cameraMove: { dur: 30, pos: [3067, 586, 5659], dist: 1210 } }    // the camera glides (position + rotation) to this camera position / tactical distance over 30 s of game time       // resume: the snap was taken while paused, so the demo un-pauses itself when it loads
 ];
+// Timed scenario events. Each runs once, in order, when the scenario clock reaches its time. Unknown / already destroyed ships are skipped.
+let scenClock = null;                  // { t, list } while a scenario with events runs, otherwise null (clearScene resets it)
+function setUiSwitch(id, on) { const el = $(id); if (el && el.checked !== !!on) { el.checked = !!on; el.dispatchEvent(new Event('change')); } }   // flips a settings-panel checkbox the same way a click would
+const SCEN_ACTS = {
+  labels: (s, e) => setUiSwitch('shipLbl', e.on !== false),                                                                                    // ship labels (also asteroid field names / outlines) on or off
+  target: (s, e) => { const t = ships.find(o => o.name === e.target); if (!s.destroyed && t && t !== s && !t.destroyed) s.attackTarget = t; },   // order this ship to attack the ship named in the event's 'target'
+  destroy: s => { if (!s.destroyed) destroyShip(s); },
+  crit: s => { if (!s.destroyed && !s.rx && !s.ac) startAcc(s); },
+  bloom: s => { if (s.destroyed || s.rx) return; if (s.ac) clearAcc(s); startBloom(s); }      // a ship in accelerator critical would refuse the bloom, so the crit state is ended first (its hull damage stays)
+};
+// Scenario camera move: the tactical camera orbits to a given camera position and distance. Position (x y z) and tactical distance fix the tilt (from the height) and the focus point;
+// the yaw comes from the direction between the current focus and the target position, so the camera swings around the action. Smooth ease in / out; any manual camera input cancels it.
+function startScenarioCamera(M) {
+  if (!tactical || follow || engage) return null;
+  const P = new V3(M.pos[0], M.pos[1], M.pos[2]), f0 = tac.focus.clone(), D = M.dist;
+  const tilt1 = Math.asin(clamp((P.y - f0.y) / D, -1, 1)), yaw1 = M.yawDeg !== undefined ? M.yawDeg * DEG : Math.atan2(P.x - f0.x, P.z - f0.z);
+  const f1 = new V3(P.x - D * Math.sin(yaw1) * Math.cos(tilt1), f0.y, P.z - D * Math.cos(yaw1) * Math.cos(tilt1));
+  let dy = yaw1 - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));                                     // the short way round
+  return { dur: Math.max(0.1, M.dur || 30), f0, f1, d0: tac.dist, d1: D, t0: tac.tilt, t1: tilt1, y0: yaw, dy, last: null };
+}
+function stepScenarioCamera(C, K) {
+  const L = K.last;
+  if (L && (Math.abs(tac.dist - L.d) > 1e-4 || Math.abs(yaw - L.y) > 1e-5 || Math.abs(tac.tilt - L.t) > 1e-5 || tac.focus.distanceToSquared(L.f) > 1e-6) || !tactical || follow || engage) { C.cam = null; return; }   // the user took over
+  const u = clamp(C.t / K.dur, 0, 1), e = u * u * (3 - 2 * u);
+  tac.focus.lerpVectors(K.f0, K.f1, e); tac.dist = K.d0 + (K.d1 - K.d0) * e; tac.tilt = K.t0 + (K.t1 - K.t0) * e; yaw = K.y0 + K.dy * e;
+  placeTactical();
+  K.last = { d: tac.dist, y: yaw, t: tac.tilt, f: tac.focus.clone() };
+  if (u >= 1) C.cam = null;
+}
+function stepScenarioEvents(dt) {
+  const C = scenClock; if (!C) return;
+  C.t += dt;
+  if (C.cam) stepScenarioCamera(C, C.cam);
+  for (const e of C.list) {
+    if (e.done || C.t < e.at) continue;
+    e.done = true;
+    const sh = ships.find(o => o.name === e.ship), fn = SCEN_ACTS[e.act];
+    if (fn && (sh || !e.ship)) fn(sh, e);
+  }
+}
 function executeScenario(sc) {
-  clearScene(); const n = loadScene(sc.scene);
+  clearScene();
+  const Lg = sc.scene.lighting, Wd = sc.scene.gasWind;                       // optional: a scenario can also set the sun / ambient light and the gas wind
+  if (Lg) { Object.assign(LIGHT, Lg); sun.color.set(LIGHT.sunColor); sun.intensity = LIGHT.sunInt; ambient.color.set(LIGHT.ambColor); ambient.intensity = LIGHT.ambInt; updateSun(); }
+  if (Wd) Object.assign(GAS_WIND, Wd);
+  const n = loadScene(sc.scene);
+  if (sc.ui) { if ('shipLabels' in sc.ui) setUiSwitch('shipLbl', sc.ui.shipLabels); if ('idRays' in sc.ui) setUiSwitch('idrOn', sc.ui.idRays); }
+  if (sc.resume && paused) setPaused(false);
+  scenClock = (sc.events && sc.events.length) || sc.cameraMove ? { t: 0, list: (sc.events || []).map(e => Object.assign({ done: false }, e)).sort((a, b) => a.at - b.at), cam: sc.cameraMove ? startScenarioCamera(sc.cameraMove) : null } : null;
   toast('Scenario loaded: ' + sc.name + ' (' + n.ships + ' ships, ' + n.fields + ' asteroid fields, ' + n.gas + ' gas clouds)');
 }
 {
@@ -9052,7 +9403,7 @@ function tick(now) {
   moveCamera(raw);
   if (sim) {
     for (const s of ships) { if (!s.destroyed) { stepDamage(s, dt); } }
-    stepShips(dt);
+    stepShips(dt); stepScenarioEvents(dt);
     stepFields(dt); stepGas(dt);
     stepHighlight(dt);
     stepShields(dt);
@@ -9085,6 +9436,7 @@ function tick(now) {
   for (const s of ships) {
     const d = camera.position.distanceTo(s.group.position), m = s.OD, sel = s === selected;
     s.beacon.visible = shipLabelsOn && !s.destroyed; s.beacon.scale.setScalar((sel ? 0.05 : 0.035) * kf); s.label.scale.set(0.2 * kf, 0.03 * kf, 1); s.reticle.scale.set(0.045 * kf, 0.045 * kf, 1);
+    if (s.markerObj) s.markerObj.visible = shipLabelsOn;                                       // destination markers follow the ship-label switch
     if (s.markerObj) { const [pin, lab] = s.markerObj.children; pin.scale.set(0.03 * kf, 0.03 * kf, 1); lab.scale.set(0.18 * kf, 0.0225 * kf, 1); }
     const uiA = 1 - uiTransp;
     s.beacon.material.opacity = (sel ? 1 : clamp((d - 4 * m) / (8 * m), 0, 1)) * uiA;
