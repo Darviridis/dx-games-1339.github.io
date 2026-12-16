@@ -1,0 +1,12 @@
+{
+  "name": "space-tactical-simulator",
+  "version": "1.0.0",
+  "description": "A tactical space combat game that runs in the browser: build a fleet, deploy it, watch the battle.",
+  "private": true,
+  "scripts": {
+    "test": "node tools/test.js",
+    "balance": "node tools/balance.js --help",
+    "serve": "python3 -m http.server 8080 --directory sts"
+  },
+  "engines": { "node": ">=18" }
+}
