@@ -156,65 +156,72 @@ const HULLS = {
 };
 // Weapon types by id. The first is CONST.weapon itself; the Balance tab adds more.
 const WEAPONS = { smallCannon: CONST.weapon };
-// Conditions and formulas are labelled JS functions over ctx (no expression parser).
-// ctx.craft fields used: hasMovementOrder, hasAttackOrder, hasTask(id), inAsteroidField, preferredRange,
-// preferenceForDanger, opportunism, intelligence. Evaluated by the FACTORS section (step 2).
-const ROLES = {
-  scout: {
-    id: 'scout', name: 'Scout', roleEvaluationRadius: 1000,
-    goals: [
-      { id: 'scoutMovement', tasks: ['moveScout'], factors: [
-        { id: 'alreadyMoving', label: 'Already moving',      kind: 'flat', when: c => c.craft.hasMovementOrder,  value: -20 },
-        { id: 'notMoving',     label: 'Not moving',          kind: 'flat', when: c => !c.craft.hasMovementOrder, value: 90 },
-        { id: 'attackingNow',  label: 'Attacking currently', kind: 'flat', when: c => c.craft.hasAttackOrder,    value: -20 } ] },
-      { id: 'basicAttack', tasks: ['keepRange', 'attackTarget'], factors: [
-        { id: 'enemyInRange', label: 'Enemy in range',   kind: 'perObject',  query: 'enemies', value: 15 },
-        { id: 'noEnemy',      label: 'No enemy present', kind: 'countZero',  query: 'enemies', value: -100 } ] }
-    ]
-  }
+// ---- definition libraries ----
+// Goals, tasks and roles are plain JSON-safe data: no functions. A factor names an input (INPUTS) and a kind (FACTOR_KINDS),
+// a task names an action (ACTIONS) and cancel conditions (CANCELS). The built-in definitions hold no special code.
+// Factor: { id, label, kind, ... }
+//   flat:      input (yes/no), args?, not?, value, showNa?
+//   perObject: query (SETS), value
+//   countZero: query, within?, value
+//   curve:     query, points              (curve over the distance to each object)
+//   curveOf:   input (number), args?, points
+//   valueFrom: input (number), args?, scale?, scaleBy? (input)   -> input x scale x scaleBy
+const GOALS = {
+  scoutMovement: { id: 'scoutMovement', name: 'Scout movement', tasks: ['moveScout'], factors: [
+    { id: 'alreadyMoving', label: 'Already moving',      kind: 'flat', input: 'craft.hasOrder', args: { component: 'hull' }, value: -20 },
+    { id: 'notMoving',     label: 'Not moving',          kind: 'flat', input: 'craft.hasOrder', args: { component: 'hull' }, not: true, value: 90 },
+    { id: 'attackingNow',  label: 'Attacking currently', kind: 'flat', input: 'craft.hasOrder', args: { component: 'weaponGroup' }, value: -20 } ] },
+  basicAttack: { id: 'basicAttack', name: 'Basic attack', tasks: ['keepRange', 'attackTarget'], factors: [
+    { id: 'enemyInRange', label: 'Enemy in range',   kind: 'perObject', query: 'enemies', value: 15 },
+    { id: 'noEnemy',      label: 'No enemy present', kind: 'countZero', query: 'enemies', value: -100 } ] }
 };
-// [ASSUMED] demo roles. The spec defines only Scout (D14: the content of other roles is open). These recombine the Scout role's own goals so a
-// player can change a craft's role and compare behaviours: Long scout (same goals, radius 2000), Gunner (Basic attack only), Wanderer (Scout movement only).
-ROLES.longScout = { id: 'longScout', name: 'Long scout', roleEvaluationRadius: 2000, goals: ROLES.scout.goals };
-ROLES.gunner = { id: 'gunner', name: 'Gunner', roleEvaluationRadius: 1000, goals: [ROLES.scout.goals[1]] };
-ROLES.wanderer = { id: 'wanderer', name: 'Wanderer', roleEvaluationRadius: 1000, goals: [ROLES.scout.goals[0]] };
 const TASKS = {
-  moveScout: { id: 'moveScout', component: 'hull', deadline: 'default', replaces: false, pointScoreMode: 'sum',
+  moveScout: { id: 'moveScout', name: 'Move scout', component: 'hull', deadline: 'default', replaces: false, pointScoreMode: 'sum',
     cancelWhen: [], factors: [],
-    action: { type: 'moveToSampledPoint', samples: c => c.craft.intelligence, radius: 'role',
+    action: { type: 'moveToSampledPoint', samples: { input: 'craft.intelligence' }, radius: 'role',
       pointFactors: [
         { id: 'distEnemy',   label: 'Distance to enemy',  kind: 'curve', query: 'enemies', points: [[50, -20], [300, 0]] },
         { id: 'distAlly',    label: 'Distance to allies', kind: 'curve', query: 'allies',  points: [[50, -100], [300, 0]] },
         { id: 'noAllies200', label: 'No allies in range', kind: 'countZero', query: 'allies', within: 200, value: 50 },
-        { id: 'laziness',    label: 'Laziness',           kind: 'flat', when: () => true, value: -20 },
-        { id: 'notMoving',   label: 'Not moving',         kind: 'flat', when: c => !c.craft.hasMovementOrder, value: 25 } ] } },
-  keepRange: { id: 'keepRange', component: 'hull', deadline: 'default', replaces: true, pointScoreMode: 'gate',
+        { id: 'laziness',    label: 'Laziness',           kind: 'flat', input: 'always', value: -20 },
+        { id: 'notMoving',   label: 'Not moving',         kind: 'flat', input: 'craft.hasOrder', args: { component: 'hull' }, not: true, value: 25 } ] } },
+  keepRange: { id: 'keepRange', name: 'Keep range', component: 'hull', deadline: 'default', replaces: true, pointScoreMode: 'gate',
     referenceTarget: 'furthestOfFiringOrAimedWeapons', cancelWhen: [],
     factors: [
-      { id: 'currentRange', label: 'Current range', kind: 'curveOf', metric: c => c.distToRef / c.craft.preferredRange,
+      { id: 'currentRange', label: 'Current range', kind: 'curveOf', input: 'craft.referenceTarget.relativeDistance',
         points: [[0.4, 100], [0.6, 50], [0.8, 0], [1.0, -50], [1.25, 0], [1.5, 50], [1.75, 100]] },
-      { id: 'adjusting',  label: 'Already adjusting distance', kind: 'flat', when: c => c.craft.hasTask('keepRange'), value: -100 },
-      { id: 'underCover', label: 'Currently under cover',      kind: 'flat', when: c => c.craft.inAsteroidField,       value: -25, showNa: true } ],
-    action: { type: 'moveToSampledPoint', samples: c => c.craft.intelligence, radius: 'role',
+      { id: 'adjusting',  label: 'Already adjusting distance', kind: 'flat', input: 'craft.hasTask', args: { task: 'keepRange' }, value: -100 },
+      { id: 'underCover', label: 'Currently under cover',      kind: 'flat', input: 'craft.inCover', value: -25, showNa: true } ],
+    action: { type: 'moveToSampledPoint', samples: { input: 'craft.intelligence' }, radius: 'role',
       pointFactors: [
-        { id: 'distRel', label: 'Distance to target (relative)', kind: 'curveOf', metric: c => c.distPointToRef / c.craft.preferredRange,
+        { id: 'distRel', label: 'Distance to target (relative)', kind: 'curveOf', input: 'point.relativeRange',
           points: [[1 / 3, -60], [0.5, 0], [1, 60], [2, 0], [3, -60]] },
-        { id: 'danger',  label: 'Danger', kind: 'formula', expr: c => 5 * c.enemiesAroundRef(300) * c.craft.preferenceForDanger },
+        { id: 'danger',  label: 'Danger', kind: 'valueFrom', input: 'point.dangerCount', args: { radius: 300 }, scale: 5, scaleBy: 'craft.preferenceForDanger' },
         { id: 'explosionZone', label: 'In explosion zone', kind: 'perObject', query: 'dangerZonesContainingPoint', value: -50 } ] } },
-  attackTarget: { id: 'attackTarget', component: 'weaponGroup', deadline: 120, replaces: false, pointScoreMode: 'sum',
-    cancelWhen: ['hitsByGroup>=5', 'targetGone', 'targetOutsideRadius'],
+  attackTarget: { id: 'attackTarget', name: 'Attack target', component: 'weaponGroup', deadline: 120, replaces: false, pointScoreMode: 'sum',
+    cancelWhen: [{ id: 'hitsByGroup', n: 5 }, { id: 'targetGone' }, { id: 'targetOutsideRadius' }],
     factors: [
-      { id: 'noTarget',       label: 'Weapon group has no target', kind: 'flat', when: c => c.group.target == null, value: 50 },
-      { id: 'allHaveTargets', label: 'All weapons have targets',   kind: 'flat', when: c => c.craft.noGroupWithoutTarget, value: -100 },
-      { id: 'hitChanceLow',   label: 'Weapon hit chance low',      kind: 'curveOf', metric: c => c.group.hitChance, points: [[0.01, 100], [0.30, 0]] },
-      { id: 'allFiring',      label: 'All weapons are firing',     kind: 'flat', when: c => c.group.allFiring, value: -10 } ],
-    action: { type: 'assignGroupTarget', candidates: 'enemiesInRadius',
+      { id: 'noTarget',       label: 'Weapon group has no target', kind: 'flat', input: 'group.hasTarget', not: true, value: 50 },
+      { id: 'allHaveTargets', label: 'All weapons have targets',   kind: 'flat', input: 'craft.groups.allHaveTargets', value: -100 },
+      { id: 'hitChanceLow',   label: 'Weapon hit chance low',      kind: 'curveOf', input: 'group.hitChance', points: [[0.01, 100], [0.30, 0]] },
+      { id: 'allFiring',      label: 'All weapons are firing',     kind: 'flat', input: 'group.allFiring', value: -10 } ],
+    action: { type: 'attackTarget', candidates: 'enemiesInRadius',
       candidateFactors: [
-        { id: 'dist',  label: 'Distance to target', kind: 'curveOf', metric: c => c.distToCandidate, points: [[200, 50], [2000, -150]] },
-        { id: 'value', label: 'Target value',       kind: 'formula', expr: c => c.candidate.hullCost * 0.1 * c.craft.opportunism },
-        { id: 'hit',   label: 'Target hit chance',  kind: 'curveOf', metric: c => c.group.hitChanceOn(c.candidate), points: [[0.30, -50], [0.90, 50]] },
-        { id: 'shootUs',     label: 'They shoot us',        kind: 'flat', when: c => c.candidate.shotUsWithin(30),     value: 25 },
-        { id: 'shootAllies', label: 'They shoot our allies', kind: 'flat', when: c => c.candidate.shotAlliesWithin(30), value: 10 } ] } }
+        { id: 'dist',  label: 'Distance to target', kind: 'curveOf', input: 'obj.distance', points: [[200, 50], [2000, -150]] },
+        { id: 'value', label: 'Target value',       kind: 'valueFrom', input: 'obj.hullCost', scale: 0.1, scaleBy: 'craft.opportunism' },
+        { id: 'hit',   label: 'Target hit chance',  kind: 'curveOf', input: 'obj.hitChanceFromMe', points: [[0.30, -50], [0.90, 50]] },
+        { id: 'shootUs',     label: 'They shoot us',         kind: 'flat', input: 'obj.shotMeWithin',     args: { window: 30 }, value: 25 },
+        { id: 'shootAllies', label: 'They shoot our allies', kind: 'flat', input: 'obj.shotAlliesWithin', args: { window: 30 }, value: 10 } ] } }
+};
+// A role lists goal ids from GOALS. Every craft is a DEFAULT_ROLE unless told otherwise.
+const DEFAULT_ROLE = 'scout';
+const ROLES = {
+  scout: { id: 'scout', name: 'Scout', roleEvaluationRadius: 1000, goals: ['scoutMovement', 'basicAttack'] },
+  // [ASSUMED] demo roles. The spec defines only Scout (D14: the content of other roles is open). These recombine the Scout role's own goals so a
+  // player can change a craft's role and compare behaviours: Long scout (same goals, radius 2000), Gunner (Basic attack only), Wanderer (Scout movement only).
+  longScout: { id: 'longScout', name: 'Long scout', roleEvaluationRadius: 2000, goals: ['scoutMovement', 'basicAttack'] },
+  gunner:    { id: 'gunner',    name: 'Gunner',     roleEvaluationRadius: 1000, goals: ['basicAttack'] },
+  wanderer:  { id: 'wanderer',  name: 'Wanderer',   roleEvaluationRadius: 1000, goals: ['scoutMovement'] }
 };
 // ==== END: DATA ====
 
@@ -282,13 +289,72 @@ function pickCraft(v, crafts, sx, sy, hitPx) {
 
 // A line with added:false is listed in the trace but is not part of the sum (gate mode, T28).
 const sumLines = lines => lines.reduce((s, l) => (l.added === false ? s : s + l.value), 0);
-// A query only sees what the snapshot holds, i.e. objects inside the radius (invariant 3).
-function queryObjects(query, ctx) {
-  if (query === 'enemies') return ctx.enemies;
-  if (query === 'allies') return ctx.allies;
-  if (query === 'dangerZonesContainingPoint') return ctx.crafts.filter(o => dist(ctx.point, o.pos) <= o.dangerLarge); // large zone, own zone excluded (D19)
-  throw new Error('unknown query ' + query);
+// ---- registries: sets and inputs. Kinds are code; definitions only name them. An unknown name is an error. ----
+function lookup(registry, id, what) {
+  if (!Object.prototype.hasOwnProperty.call(registry, id)) throw new Error('unknown ' + what + ' ' + id);
+  return registry[id];
 }
+// Object sets. A set only holds what the snapshot holds, i.e. objects inside the radius (invariant 3).
+const SETS = {
+  enemies: ctx => ctx.enemies,
+  allies: ctx => ctx.allies,
+  dangerZonesContainingPoint: ctx => ctx.crafts.filter(o => dist(ctx.point, o.pos) <= o.dangerLarge) // large zone, own zone excluded (D19)
+};
+const queryObjects = (query, ctx) => lookup(SETS, query, 'query')(ctx);
+// Inputs: the values a factor or an action may read. type 'bool' or 'number'; read(ctx, args). A number may be null (not applicable).
+// ctx.group exists for weaponGroup tasks, ctx.point for sample points, ctx.candidate for candidate scoring.
+const INPUTS = {
+  'always':                      { type: 'bool',   read: () => true },
+  'craft.hasOrder':              { type: 'bool',   read: (c, a) => (a.component === 'hull' ? c.craft.hasMovementOrder : c.craft.hasAttackOrder) }, // 'hull' | 'weaponGroup' (any group)
+  'craft.hasTask':               { type: 'bool',   read: (c, a) => c.craft.hasTask(a.task) },
+  'craft.inCover':               { type: 'bool',   read: c => c.craft.inAsteroidField },
+  'craft.groups.allHaveTargets': { type: 'bool',   read: c => c.craft.noGroupWithoutTarget },
+  'craft.intelligence':          { type: 'number', read: c => c.craft.intelligence },
+  'craft.preferenceForDanger':   { type: 'number', read: c => c.craft.preferenceForDanger },
+  'craft.opportunism':           { type: 'number', read: c => c.craft.opportunism },
+  'craft.referenceTarget.relativeDistance': { type: 'number', read: c => c.distToRef / c.craft.preferredRange },
+  'group.hasTarget':             { type: 'bool',   read: c => c.group.target != null },
+  'group.allFiring':             { type: 'bool',   read: c => c.group.allFiring },
+  'group.hitChance':             { type: 'number', read: c => c.group.hitChance },
+  'point.relativeRange':         { type: 'number', read: c => c.distPointToRef / c.craft.preferredRange },
+  'point.dangerCount':           { type: 'number', read: (c, a) => c.enemiesAroundRef(a.radius) },
+  'obj.distance':                { type: 'number', read: c => c.distToCandidate },
+  'obj.hullCost':                { type: 'number', read: c => c.candidate.hullCost },
+  'obj.hitChanceFromMe':         { type: 'number', read: c => c.group.hitChanceOn(c.candidate) },
+  'obj.shotMeWithin':            { type: 'bool',   read: (c, a) => c.candidate.shotUsWithin(a.window) },
+  'obj.shotAlliesWithin':        { type: 'bool',   read: (c, a) => c.candidate.shotAlliesWithin(a.window) }
+};
+const readInput = (id, args, ctx) => lookup(INPUTS, id, 'input').read(ctx, args || {});
+// Factor kinds: (factor, ctx, { add, subj, origin }) pushes zero or more contribution lines.
+const FACTOR_KINDS = {
+  flat(f, ctx, { add, subj }) {
+    if (!!readInput(f.input, f.args, ctx) !== !!f.not) add(f.value, subj); else if (f.showNa) add(0, Object.assign({ na: true }, subj));
+  },
+  perObject(f, ctx, { add, origin }) {
+    for (const o of queryObjects(f.query, ctx)) add(f.value, { objectId: o.id, dist: dist(origin, o.pos) });
+  },
+  countZero(f, ctx, { add, subj, origin }) {
+    let objs = queryObjects(f.query, ctx);
+    if (f.within != null) objs = objs.filter(o => dist(origin, o.pos) <= f.within);
+    if (objs.length === 0) add(f.value, subj);
+  },
+  curve(f, ctx, { add, origin }) {
+    for (const o of queryObjects(f.query, ctx)) {
+      const d = dist(origin, o.pos), v = curve(f.points, d);
+      if (v !== 0) add(v, { objectId: o.id, dist: d });
+    }
+  },
+  curveOf(f, ctx, { add, subj }) {
+    const m = readInput(f.input, f.args, ctx);
+    if (m == null) add(0, Object.assign({ na: true, note: 'no value to read' }, subj));
+    else add(curve(f.points, m), Object.assign({ metric: m }, subj));
+  },
+  valueFrom(f, ctx, { add, subj }) {
+    let v = readInput(f.input, f.args, ctx) * (f.scale != null ? f.scale : 1);
+    if (f.scaleBy) v *= readInput(f.scaleBy, null, ctx);
+    add(v, subj);
+  }
+};
 // Returns contribution lines { factorId, label, value, objectId?, dist?, metric?, na?, added? }.
 // Distances of per-object factors are measured from ctx.point when a sample point is being scored, else from the craft.
 // [ASSUMED] flat factors that do not apply leave no line (T26: "does not appear"), except where showNa is set (Under cover).
@@ -299,26 +365,7 @@ function evaluate(factors, ctx) {
   const subj = ctx.subjectId != null ? { objectId: ctx.subjectId } : {};
   for (const f of factors) {
     const add = (value, extra) => out.push(Object.assign({ factorId: f.id, label: f.label, value }, extra));
-    if (f.kind === 'flat') {
-      if (f.when(ctx)) add(f.value, subj); else if (f.showNa) add(0, Object.assign({ na: true }, subj));
-    } else if (f.kind === 'perObject') {
-      for (const o of queryObjects(f.query, ctx)) add(f.valueFn ? f.valueFn(o, ctx) : f.value, { objectId: o.id, dist: dist(origin, o.pos) });
-    } else if (f.kind === 'countZero') {
-      let objs = queryObjects(f.query, ctx);
-      if (f.within != null) objs = objs.filter(o => dist(origin, o.pos) <= f.within);
-      if (objs.length === 0) add(f.value, subj);
-    } else if (f.kind === 'curve') {
-      for (const o of queryObjects(f.query, ctx)) {
-        const d = dist(origin, o.pos), v = curve(f.points, d);
-        if (v !== 0) add(v, { objectId: o.id, dist: d });
-      }
-    } else if (f.kind === 'curveOf') {
-      const m = f.metric(ctx);
-      if (m == null) add(0, Object.assign({ na: true, note: 'no value to read' }, subj));
-      else add(curve(f.points, m), Object.assign({ metric: m }, subj));
-    } else if (f.kind === 'formula') {
-      add(f.expr(ctx), subj);
-    } else throw new Error('unknown factor kind ' + f.kind);
+    lookup(FACTOR_KINDS, f.kind, 'factor kind')(f, ctx, { add, subj, origin });
   }
   return out;
 }
@@ -346,7 +393,7 @@ const keepOnMap = p => { if (!CONST.mapClamp) return p; const h = CONST.worldSiz
 function planMoveToSampledPoint(task, ctx, world, onTie) {
   const a = task.action, inj = world.injectedPoints;
   const pts = Array.isArray(inj) && inj.length ? inj.map(p => p.slice())
-    : Array.from({ length: a.samples(ctx) }, () => keepOnMap(samplePointInDisk(world, ctx.craft.pos, ctx.radius)));
+    : Array.from({ length: readInput(a.samples.input, a.samples.args, ctx) }, () => keepOnMap(samplePointInDisk(world, ctx.craft.pos, ctx.radius)));
   const items = pts.map((p, i) => {
     const contributions = evaluate(a.pointFactors, pointContext(ctx, p));
     return { id: 'P' + (i + 1), pos: p, contributions, score: sumLines(contributions) };
@@ -360,7 +407,7 @@ function planMoveToSampledPoint(task, ctx, world, onTie) {
 }
 
 // Candidate scoring: every enemy in the radius except those the group already targets or has queued (D7). Vetoed only without candidates.
-function planAssignGroupTarget(task, ctx, world, onTie) {
+function planAttackTarget(task, ctx, world, onTie) {
   const g = ctx.group, taken = new Set(g.queuedTargets);
   if (g.target != null) taken.add(g.target);
   const excluded = ctx.enemies.filter(e => taken.has(e.id)).map(e => e.id);
@@ -373,7 +420,11 @@ function planAssignGroupTarget(task, ctx, world, onTie) {
   return { kind: 'candidates', items, bestId: best ? best.id : null, score: best ? best.score : 0, excluded,
     vetoed: !best, vetoReason: best ? '' : 'no candidate', payload: best ? { kind: 'attack', groupId: g.id, targetId: best.id } : null };
 }
-const PLANNERS = { moveToSampledPoint: planMoveToSampledPoint, assignGroupTarget: planAssignGroupTarget };
+// Action registry: what a task can map to. component = the category the task is issued to; plan = its planning step.
+const ACTIONS = {
+  moveToSampledPoint: { component: 'hull', plan: planMoveToSampledPoint },
+  attackTarget: { component: 'weaponGroup', plan: planAttackTarget }
+};
 // ==== END: PLAN ====
 // ==== SECTION: ENGINE ==== (step 3b)
 
@@ -386,7 +437,7 @@ const refreshStates = craft => { for (const k of Object.keys(craft.tasks)) craft
 function addCraft(world, def) {
   const hull = HULLS[def.hull];
   if (!hull) throw new Error('unknown hull ' + def.hull);
-  const craft = Object.assign({ role: 'scout', side: 'A', pos: [0, 0], intelligence: CONST.intelligence, preferredRange: 500,
+  const craft = Object.assign({ role: DEFAULT_ROLE, side: 'A', pos: [0, 0], intelligence: CONST.intelligence, preferredRange: 500,
     preferenceForDanger: 0, opportunism: 1, inAsteroidField: false, hp: hull.hp, nextThinkTick: Infinity }, def);
   craft.pos = craft.pos.slice();   // movement replaces the array; never alias scenario data
   craft.groups = (def.groups || []).map(g => ({ id: g.id, target: g.target == null ? null : g.target, firing: !!g.firing,
@@ -455,7 +506,7 @@ function evaluateTask(craft, def, ctx, world, group, onTie) {
   if (def.pointScoreMode === 'gate' && base <= CONST.taskMinScore) {
     e.score = base; e.status = 'rejected'; e.reason = 'situation score not above ' + CONST.taskMinScore + ', no point evaluated'; return e;
   }
-  e.plan = PLANNERS[def.action.type](def, tctx, world, onTie);
+  e.plan = lookup(ACTIONS, def.action.type, 'action').plan(def, tctx, world, onTie);
   if (e.plan.vetoed) { e.score = base; e.status = 'vetoed'; e.reason = e.plan.vetoReason; return e; }
   const added = def.pointScoreMode === 'sum'; // D17: gate lists the best point but does not add it
   e.contributions.push({ factorId: 'bestPlan', label: (e.plan.kind === 'points' ? 'Best point ' : 'Best candidate ') + e.plan.bestId,
@@ -476,7 +527,8 @@ function thinkCycle(craft, world) {
   const tie = level => t => ev('TieDraw', Object.assign({ level }, t));
   const finish = () => { trace.draws = world.draws - draws0; return trace; };
 
-  for (const g of role.goals) {
+  const goals = role.goals.map(id => lookup(GOALS, id, 'goal'));
+  for (const g of goals) {
     const contributions = evaluate(g.factors, ctx), score = sumLines(contributions);
     trace.goals.push({ id: g.id, contributions, score, eligible: score > CONST.goalMinScore });
   }
@@ -486,7 +538,7 @@ function thinkCycle(craft, world) {
   const winner = pickBest(eligible, world, tie('goal'));
   trace.winnerGoalId = winner.id;
 
-  const goal = role.goals.find(g => g.id === winner.id);   // only the winner's tasks are evaluated (invariant 2)
+  const goal = GOALS[winner.id];   // only the winner's tasks are evaluated (invariant 2)
   for (const tid of goal.tasks) {
     const def = TASKS[tid];
     for (const g of (def.component === 'hull' ? [null] : craft.groups)) {
@@ -523,15 +575,15 @@ function thinkCycle(craft, world) {
 const radiusOf = craft => (craft.radius != null ? craft.radius : ROLES[craft.role].roleEvaluationRadius);
 const findCraft = (world, id) => world.crafts.find(c => c.id === id) || null;
 
-// cancelWhen names (data strings) -> { reason, test }. A task ends with reason 'completed' when its goal is reached, 'cancelled' otherwise.
-function cancelRule(name) {
-  const m = /^hitsByGroup>=(\d+)$/.exec(name);
-  if (m) return { reason: 'completed', test: inst => (inst.hits || 0) >= +m[1] };
-  if (name === 'targetGone') return { reason: 'cancelled', test: (inst, craft, world) => !findCraft(world, inst.payload.targetId) };
-  if (name === 'targetOutsideRadius') return { reason: 'cancelled', test: (inst, craft, world) => {
-    const t = findCraft(world, inst.payload.targetId); return !!t && dist(craft.pos, t.pos) > radiusOf(craft); } };
-  throw new Error('unknown cancelWhen ' + name);
-}
+// Cancel condition registry. A task's cancelWhen lists { id, ...args }. reason: 'completed' when the task's goal is reached, else 'cancelled'.
+// label is the text shown in the task queue and logged as the cause.
+const CANCELS = {
+  hitsByGroup: { reason: 'completed', label: a => 'hitsByGroup>=' + a.n, test: (inst, craft, world, a) => (inst.hits || 0) >= a.n },
+  targetGone: { reason: 'cancelled', label: () => 'targetGone', test: (inst, craft, world) => !findCraft(world, inst.payload.targetId) },
+  targetOutsideRadius: { reason: 'cancelled', label: () => 'targetOutsideRadius', test: (inst, craft, world) => {
+    const t = findCraft(world, inst.payload.targetId); return !!t && dist(craft.pos, t.pos) > radiusOf(craft); } }
+};
+const cancelLabel = c => lookup(CANCELS, c.id, 'cancel condition').label(c);
 // Removes a task from its list and logs TaskEnded { reason: deadline | completed | cancelled | replaced }.
 function endTask(craft, world, inst, reason, cause) {
   const list = getList(craft, inst.component), i = list.indexOf(inst);
@@ -559,9 +611,9 @@ function upkeepTasks(craft, world) {
   for (const comp of Object.keys(craft.tasks)) for (const inst of craft.tasks[comp].slice()) {
     if (world.tick >= inst.deadlineTick) { endTask(craft, world, inst, 'deadline'); continue; }
     const def = TASKS[inst.taskId];
-    for (const name of (def ? def.cancelWhen : [])) {
-      const rule = cancelRule(name);
-      if (rule.test(inst, craft, world)) { endTask(craft, world, inst, rule.reason, name); break; }
+    for (const c of (def ? def.cancelWhen : [])) {
+      const rule = lookup(CANCELS, c.id, 'cancel condition');
+      if (rule.test(inst, craft, world, c)) { endTask(craft, world, inst, rule.reason, rule.label(c)); break; }
     }
   }
 }
@@ -1004,7 +1056,11 @@ function runChecksInto(rows) {
 const fmt1 = v => v.toFixed(2).replace(/0$/, '');               // 45 -> "45.0", 33.33 -> "33.33"
 const fmt2 = v => v.toFixed(2);
 const humanize = id => { const t = String(id).replace(/([A-Z])/g, ' $1').toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
-function taskLabel(t, withGroup) { return humanize(t.id) + (withGroup && t.groupId ? ' on ' + t.groupId : ''); }
+// Display name of a goal or task: the definition's own name, else the id made readable.
+const nameIn = (library, id) => (library[id] && library[id].name) || humanize(id);
+const goalName = id => nameIn(GOALS, id);
+const taskName = id => id === 'placeholder' ? 'Placeholder order' : nameIn(TASKS, id);
+function taskLabel(t, withGroup) { return taskName(t.id) + (withGroup && t.groupId ? ' on ' + t.groupId : ''); }
 function payloadText(p) {
   if (!p) return '';
   if (p.kind === 'attack') return p.targetId != null ? ' \u2192 ' + p.targetId : '';
@@ -1014,9 +1070,9 @@ function payloadText(p) {
 // One-line summary of the latest decision (handoff step 8).
 function describeDecision(tr) {
   if (!tr) return 'no decision yet';
-  const goals = tr.goals.map(g => humanize(g.id) + ' ' + fmt1(g.score)).join(', ');
+  const goals = tr.goals.map(g => goalName(g.id) + ' ' + fmt1(g.score)).join(', ');
   if (!tr.winnerGoalId) return 'nothing placed: no goal is eligible (' + goals + ')';
-  const win = tr.goals.find(g => g.id === tr.winnerGoalId), head = humanize(win.id) + ' (' + fmt1(win.score) + ')';
+  const win = tr.goals.find(g => g.id === tr.winnerGoalId), head = goalName(win.id) + ' (' + fmt1(win.score) + ')';
   const dup = id => tr.tasks.filter(t => t.id === id).length > 1;
   if (tr.placed) {
     const t = tr.tasks.find(x => x.status === 'placed');
@@ -1036,7 +1092,7 @@ function describeLine(l) {
 }
 function goalRows(tr) {
   if (!tr) return [];
-  return tr.goals.map(g => ({ id: g.id, name: humanize(g.id), score: g.score, eligible: g.eligible, winner: g.id === tr.winnerGoalId,
+  return tr.goals.map(g => ({ id: g.id, name: goalName(g.id), score: g.score, eligible: g.eligible, winner: g.id === tr.winnerGoalId,
     lines: g.contributions.map(describeLine), total: sumLines(g.contributions) }));
 }
 const STATUS_TEXT = { placed: 'placed', rejected: 'rejected', vetoed: 'vetoed', notEvaluated: 'not evaluated', dropped: 'dropped', placeable: 'placeable' };
@@ -1060,13 +1116,12 @@ function planRows(tr, taskKey) {
     .sort((a, b) => b.score - a.score);
 }
 // Task queue per component (step 9b): live tasks in execution order, then the most recent ended ones (from world.log).
-const taskName = id => id === 'placeholder' ? 'Placeholder order' : humanize(id);
 function queueRows(craft, world) {
   const comps = Object.keys(craft.tasks).sort((a, b) => (a === 'hull' ? -1 : b === 'hull' ? 1 : a < b ? -1 : 1));
   return comps.map(comp => {
     const live = craft.tasks[comp].map((t, i) => ({ order: i + 1, uid: t.uid, name: taskName(t.taskId), payload: payloadText(t.payload).replace(/^ \u2192 /, ''), state: t.state,
       remaining: Number.isFinite(t.deadlineTick) ? Math.max(0, (t.deadlineTick - world.tick) * CONST.tickSeconds) : null,
-      cancel: (TASKS[t.taskId] && TASKS[t.taskId].cancelWhen.length) ? TASKS[t.taskId].cancelWhen.join(', ') : 'none' }));
+      cancel: (TASKS[t.taskId] && TASKS[t.taskId].cancelWhen.length) ? TASKS[t.taskId].cancelWhen.map(cancelLabel).join(', ') : 'none' }));
     const ended = world.log.filter(e => e.type === 'TaskEnded' && e.craftId === craft.id && e.component === comp).slice(-5).reverse()
       .map(e => ({ name: taskName(e.taskId), payload: payloadText(e.payload).replace(/^ \u2192 /, ''), reason: e.reason, cause: e.cause, tick: e.tick, time: e.tick * CONST.tickSeconds }));
     return { component: comp, label: comp === 'hull' ? 'hull' : 'weapon group ' + comp.split(':')[1], live, ended };
@@ -1314,8 +1369,8 @@ function goalsHtml(tr) {
     const open = openGoals.has(r.id);
     h += '<tr class="grow' + (r.winner ? ' win' : '') + '" data-goal="' + esc(r.id) + '"><td>' + (open ? '\u25BE ' : '\u25B8 ') + esc(r.name) + '</td><td class="num ' + cls(r.score) + '">' + fmt1(r.score) + '</td><td>' +
       (r.eligible ? '<span class="tag ok">eligible</span>' : '<span class="tag">not eligible</span>') + (r.winner ? ' <span class="tag win">\u2605 winner</span>' : '') + '</td></tr>';
-    const goal = open && ROLES[tr.role].goals.find(g => g.id === r.id);
-    if (open) h += '<tr><td colspan="3"><div class="muted">Candidate actions</div><ul class="actions">' + goal.tasks.map(id => '<li data-action="' + esc(id) + '">' + esc(humanize(id)) + '</li>').join('') +
+    const goal = open && GOALS[r.id];
+    if (open) h += '<tr><td colspan="3"><div class="muted">Candidate actions</div><ul class="actions">' + goal.tasks.map(id => '<li data-action="' + esc(id) + '">' + esc(taskName(id)) + '</li>').join('') +
       '</ul><div class="muted">Goal score factors</div><ul class="lines">' + (r.lines.length ? r.lines.map(lineHtml).join('') : '<li class="muted">no factor applies</li>') +
       '<li class="total"><span>Total</span><span class="v ' + cls(r.total) + '">' + signed(r.total) + '</span></li></ul></td></tr>';
   }
@@ -1395,7 +1450,7 @@ function renderInspector(now) {
   const ae = typeof document !== 'undefined' ? document.activeElement : null;
   if (ae && ae.id === 'selRole') return;   // an open dropdown would be destroyed by a re-render; the panel catches up when the select loses focus
   let h;
-  if (!demo.world) h = '<h2>Role: ' + esc(ROLES.scout.name) + '</h2><div class="muted">Goals: ' + ROLES.scout.goals.map(g => humanize(g.id)).join(', ') + '. Tasks: ' + Object.keys(TASKS).map(humanize).join(', ') + '.<br>Pick a scenario in the top bar, or use "Load into map" in the Checks tab.</div>';
+  if (!demo.world) h = '<h2>Role: ' + esc(ROLES[DEFAULT_ROLE].name) + '</h2><div class="muted">Goals: ' + ROLES[DEFAULT_ROLE].goals.map(goalName).join(', ') + '. Tasks: ' + Object.keys(TASKS).map(taskName).join(', ') + '.<br>Pick a scenario in the top bar, or use "Load into map" in the Checks tab.</div>';
   else {
     const c = demo.world.crafts.find(x => x.id === demo.selectedId);
     if (!c) h = '<div class="muted">' + (demo.selectedId ? esc(demo.selectedId) + ' is destroyed.' : demo.world.crafts.length ? 'Click a craft on the map.' : 'The map is empty. Press Spawn to add a craft.') + '</div>';
@@ -1553,7 +1608,7 @@ $('spHull').addEventListener('change', () => { $('spHp').value = HULLS[$('spHull
 $('btnSpawn').addEventListener('click', () => {
   if (!needWorld()) return;
   demo.running = false; demo.runStop = null; updatePlayButton();   // the world waits while the craft is configured
-  for (const [id, list] of [['spHull', HULLS], ['spWeapon', WEAPONS]]) { const was = $(id).value; $(id).innerHTML = options(list); if (list[was]) $(id).value = was; }
+  for (const [id, list] of [['spHull', HULLS], ['spRole', ROLES], ['spWeapon', WEAPONS]]) { const was = $(id).value; $(id).innerHTML = options(list); if (list[was]) $(id).value = was; }
   $('spHp').value = HULLS[$('spHull').value].hp; $('spawnDlg').showModal();
 });
 $('spCancel').addEventListener('click', () => $('spawnDlg').close());
@@ -1633,7 +1688,7 @@ const ASSUMED_BUILD = [
   'Keep range (gate) with a situation score not above 0 evaluates no points and draws nothing.',
   'A reference target outside the evaluation radius is ignored (invariant 3), so Keep range is not evaluated.',
   'Placing Attack target does not set group.target; the task execution does.',
-  'The per-object value hook is named valueFn (valueOf clashes with Object.prototype).',
+  'Roles, goals and tasks are data; factors name an input and a kind from fixed registries. The kind valueFrom (input x scale x scaleBy) covers Danger and Target value.',
   'The 5 hits that complete an attack task are counted while that task is the running one (D24 says since placement; with a queue, earlier orders\' hits would count otherwise).',
   'Combat rolls draw from the same random stream as the decisions.',
   'When an attack task ends the group drops its target; a queued task takes over next tick.',
@@ -1677,7 +1732,7 @@ function renderParams() {
 function paramsChanged() { renderParams(); renderSelfCheck(); dirty = true; }
 function applyRadius(v) {
   CONST.skirmishRadius = v; $('radius').value = v;
-  if (demo.world && (SCENARIOS[demo.scenarioId] || {}).generate) for (const c of demo.world.crafts) if (c.role === 'scout') c.radius = v;   // crafts with another role keep their role's radius
+  if (demo.world && (SCENARIOS[demo.scenarioId] || {}).generate) for (const c of demo.world.crafts) if (c.role === DEFAULT_ROLE) c.radius = v;   // crafts with another role keep their role's radius
 }
 function setParam(path, v) {
   const [lo, hi] = LIMITS[path.split('.').pop()] || [-Infinity, Infinity];
