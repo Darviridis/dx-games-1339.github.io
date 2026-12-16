@@ -79,8 +79,11 @@
   #projCfg .row output { white-space: nowrap; }
   .projpick { display: flex; gap: 6px; } .projpick button { flex: none; background: #2f4a78; border-color: #6fb1ff; color: #fff; }
   #projCfg .fx { border: 1px solid #2a3446; border-radius: 6px; padding: 3px 7px; margin-top: 6px; background: rgba(255,255,255,.025); }
-  #projCfg .fx > summary, #projCfg .phase > summary { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  #projCfg .phase { border-top: 1px solid #2a3446; padding-top: 4px; } #projCfg .phase > summary { font-size: 13px; }
+  #projCfg summary { display: flex; align-items: center; justify-content: flex-start; gap: 6px; list-style: none; }      /* every constructor item gets the same collapse icon */
+  #projCfg summary::-webkit-details-marker { display: none; }
+  #projCfg summary::before { content: '\25B8'; flex: none; width: 12px; text-align: center; color: #6fb1ff; font-size: 13px; line-height: 1; transition: transform .15s; }
+  #projCfg details[open] > summary::before { transform: rotate(90deg); }
+  #projCfg .fx > summary > span:first-of-type { flex: 1; min-width: 0; }
   #projCfg .fxb { display: flex; gap: 3px; flex: none; } #projCfg .fxb button { padding: 0 6px; font-size: 11px; line-height: 18px; }
   #projCfg .fxbar { display: flex; gap: 6px; margin-top: 8px; } #projCfg .fxbar button.go { width: auto; margin: 0; padding: 4px 16px; }
   #projCfg .row input[type=text] { grid-column: span 2; }
@@ -283,7 +286,7 @@
     <div data-imp="rx" hidden><div id="rxCfg" class="box"><h2>Reactor Bloom (Bloom button)</h2></div></div>
   </section>
   <section data-sec="projectiles" hidden>
-    <label class="lbl" for="projWpn">Weapon</label><div class="projpick"><select id="projWpn"></select><button type="button" id="projNew" title="Create a new projectile from the template">New</button></div><p class="tip">Projectiles are built from fixed properties plus five phases (pre-launch, launch, travel, contact, exit); each phase holds any number of reusable effects. Every value is a hard number for the selected weapon, in world units at the default camera scale (κ = 1); κ still grows with camera distance so effects stay visible. Changes apply to the next shot.</p><div id="projCfg" class="box"></div>
+    <label class="lbl" for="projWpn">Weapon</label><div class="projpick"><select id="projWpn"></select><button type="button" id="projNew" title="Create a new projectile from the template">New</button></div><div id="projCfg" class="box"></div>
   </section>
 </div>
 <!-- ===================== PROJECTILE SETTINGS =====================
@@ -3777,7 +3780,7 @@
             "opacity": 0.35,
             "curve": 1.2,
             "maxLen": 10,
-            "fade": 9,
+            "fade": 4,
             "color": "#fcffcf",
             "type": "ribbon"
           }
@@ -6682,7 +6685,7 @@ function buildAstFx(box, w) {
 }
 // ---- Projectile constructor: fixed properties + five phases, each with its own effect list and "Add" button ----
 const jclone = o => JSON.parse(JSON.stringify(o));
-const fxOpen = new WeakMap(), phOpen = { pre: false, launch: true, travel: true, contact: true, exit: false };      // open state of effect cards / phase sections, kept across rebuilds
+const fxOpen = new WeakMap(), phOpen = { pre: false, launch: false, travel: false, contact: false, exit: false };      // open state of effect cards / phase sections, kept across rebuilds
 const PH_TIPS = {
   pre: 'Played at the shot position (a point on the shooter\'s hull) before the shot. The shot is delayed by the duration below (0 = no pre-launch phase). Emitters use a rate; halos and the forming ball grow over the phase.',
   launch: 'Played at the shot position when the projectile is initiated (hit / miss is already decided). Give an effect a start delay to play it after the shot has left.',
@@ -6691,7 +6694,7 @@ const PH_TIPS = {
   exit: 'Played where the projectile core leaves the ship or asteroid, only after the contact effects, and only if the shot pierced it.' };
 function addGroup(box, w, title, rows, tip, open) {
   const gv = k => k === 'band0' ? w.band[0] : k === 'band1' ? w.band[1] : w[k], sv = (k, v) => { if (k === 'band0') w.band[0] = v; else if (k === 'band1') w.band[1] = v; else w[k] = v; };
-  const d = document.createElement('details'); d.open = !!open; d.innerHTML = '<summary>' + title + '</summary>';
+  const d = document.createElement('details'); d.open = false; d.innerHTML = '<summary>' + title + '</summary>';      // collapsed by default
   if (tip) { const tp = document.createElement('p'); tp.className = 'tip'; tp.textContent = tip; d.append(tp); }
   for (const r of rows) {
     if (r[2] === 'select') cfgSelect(d, r[1], r[3], () => w[r[0]], v => { w[r[0]] = v; });
@@ -6735,12 +6738,11 @@ const CORE_ROWS = [['coreRadius', 'Core radius', 'u', 0.02, 2, 0.01], ['coreLen'
 function buildCtor(box, w) {
   const nameRow = document.createElement('div'); nameRow.className = 'row'; const nl = document.createElement('label'), ni = document.createElement('input'); nl.textContent = 'Projectile name'; ni.type = 'text'; ni.value = w.name;
   ni.addEventListener('input', () => { w.name = ni.value; const o = projSel.selectedOptions[0]; if (o) o.textContent = projLabel(projSel.value); }); nameRow.append(nl, ni, document.createElement('span')); box.append(nameRow);
-  addGroup(box, w, 'Combat stats', PS[0][3], null, true);
+  addGroup(box, w, 'Combat stats', PS[0][3], null);
   const sc = PS.find(g => g[0] === 'Scaling and speed limits'); addGroup(box, w, 'Scaling and speed limits', sc[3], sc[5]);
   addGroup(box, w, 'Core (projectile body and light emission)', CORE_ROWS, 'The core is the projectile itself. Its halos, trails and particle effects are effects of the Projectile travel phase below.');
   const ms = PS.find(g => g[0].startsWith('Miss logic')); addGroup(box, w, 'Miss logic (collateral)', ms[3]);
   if (w.ast) buildAstFx(box, w);
-  const hd = document.createElement('h2'); hd.textContent = 'Phases'; hd.style.marginTop = '12px'; box.append(hd);
   for (const [key, letter, title] of PHK) {
     const d = document.createElement('details'); d.className = 'phase'; d.open = !!phOpen[key]; d.addEventListener('toggle', () => { phOpen[key] = d.open; });
     d.innerHTML = '<summary>' + title + '</summary>'; const tp = document.createElement('p'); tp.className = 'tip'; tp.textContent = PH_TIPS[key]; d.append(tp);
@@ -6801,7 +6803,7 @@ $('projNew').addEventListener('click', () => {
 // field is one group move). Shots are never affected: asteroidShot() only plays entry / exit effects. Ships shove asteroids away; a rubber band pulls them home again.
 const fields = []; let fieldCounter = 0, selField = null;
 const PUSH = { on: true, speedMul: 7.5, maxMul: 10, delay: 3, rate: 0.35, minSpd: 0.3, side: 40, climb: 35 };      // push speed (× ship speed), max push distance (× ship hull size), return delay (s), return pull (1/s), push speed floor (× cruise speed), sideways angle from the ship course (deg), up / down angle from the map plate (deg)
-const AST_CFG = { count: 32, radius: 120, h0: -25, h1: 25, bigHigh: 1, iceRatio: 0.2, rockRatio: 0.8, highPct: 2, highMin: 25, highMax: 100, seed: '', mix: {}, sizes: {} };      // iceRatio / rockRatio: relative weights (0.2 / 0.8 = 20 % ice, 80 % rock); highPct = chance (%) that an asteroid of any class spawns high, at highMin..highMax above the plate      // bigHigh = chance (%) that a Large / Extra rock spawns in the upper band (centre above the map plate); otherwise it spawns at or below it
+const AST_CFG = { count: 560, radius: 380, h0: -25, h1: 131, bigHigh: 1, iceRatio: 0.2, rockRatio: 0.8, highPct: 2, highMin: 25, highMax: 100, seed: '1950053', mix: {}, sizes: {} };      // iceRatio / rockRatio: relative weights (0.2 / 0.8 = 20 % ice, 80 % rock); highPct = chance (%) that an asteroid of any class spawns high, at highMin..highMax above the plate      // bigHigh = chance (%) that a Large / Extra rock spawns in the upper band (centre above the map plate); otherwise it spawns at or below it
 for (const T of AST_TYPES) { AST_CFG.mix[T.key] = T.mix; AST_CFG.sizes[T.key] = [T.min, T.max]; }
 const AST_COL = { dust: '#8b7e71', chip: '#5f564d' }, FIELD_COLS = ['#ffd27a', '#9be3ff', '#c8ff9b', '#ffa6d1', '#d6b0ff'];
 const astMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: ROCK.roughness, metalness: 0.05 });
@@ -6813,8 +6815,8 @@ astMat.onBeforeCompile = sh => {           // per-instance heat glow: the instan
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uHeatC;\nvarying float vHeat;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uHeatC * vHeat;');
 };
 // ---- ice asteroids: three overlapping cuboids (unit space, scaled by the asteroid's dims) in white / light blue-cyan; no heat shader (ice never glows) ----
-const ICE_FX = { rate: 70, durMin: 10, durMax: 30, speedMin: 1.6, speedMax: 3, spread: 0.15, drag: 1.1, lifeMin: 1.6, lifeMax: 2.6, size0: 0.2, size1: 0.7, opacity: 0.42, lift: 0.03,
-  shCount: 45, shSpeedMin: 4, shSpeedMax: 20, shLife: 4, shSize: 0.15, shDrag: 0.7, shFall: 1.2, shOpacity: 1, colRand: 0.3 };      // live ice effect settings (vapor emitters + shards), edited in Map > Asteroid field > Ice effects
+const ICE_FX = { rate: 100, durMin: 10, durMax: 30, speedMin: 15, speedMax: 25, spread: 3.55, drag: 1.1, lifeMin: 5.3, lifeMax: 6.2, size0: 2, size1: 3, opacity: 0.05, lift: 0.03,
+  shCount: 45, shSpeedMin: 10.5, shSpeedMax: 27.5, shLife: 6.4, shSize: 0.28, shDrag: 0.7, shFall: 1.2, shOpacity: 1, colRand: 0.3 };      // live ice effect settings (vapor emitters + shards), edited in Map > Asteroid field > Ice effects
 const ICE_PARTS = [[-0.18, -0.12, 0.0, 0.64, 0.76, 0.70], [0.20, 0.10, -0.08, 0.60, 0.80, 0.58], [0.0, -0.22, 0.20, 0.50, 0.50, 0.60]];      // cx, cy, cz, sx, sy, sz (they overlap, so the cluster is one connected body)
 const iceEnv = (() => {                      // small procedural sky box (bright top, dark bottom, a few bright patches) so the ice has something to reflect
   const faces = [];
@@ -8597,7 +8599,7 @@ function acRow(d, tgt, r) {          // one settings row (slider + number box, c
 {
   const box = $('accCfg');
   for (const [title, rows, tgt, open] of ACSPEC) {
-    const d = document.createElement('details'); d.open = !!open; d.innerHTML = '<summary>' + title + '</summary>';
+    const d = document.createElement('details'); d.open = false; d.innerHTML = '<summary>' + title + '</summary>';      // collapsed by default
     for (const r of rows) acResets.push(acRow(d, tgt, r));
     box.append(d);
   }
@@ -9015,7 +9017,7 @@ const showImpact = v => { for (const el of panel.querySelectorAll('[data-imp]'))
 $('impactSel').addEventListener('change', e => { showImpact(e.target.value); e.target.blur(); });
 showImpact($('impactSel').value);
 addEventListener('resize', () => { frame(); if (!userMoved) setView(); });
-{ const v = matchMedia('(max-width:700px), (pointer:coarse)').matches ? 'none' : 'crafts'; $('settingsSel').value = v; showSection(v); }
+{ $('settingsSel').value = 'scenarios'; showSection('scenarios'); }      // the page opens on Settings > Scenarios (Demo 2 is selected and executed at the end of the script)
 
 // ═════════════ EXPORT JSON (one button per settings option) ═════════════
 function exportJSON(name, data) {
@@ -9294,9 +9296,9 @@ const DEMO2_SCENE = {   // from scaling-arena-snap-20261216-002437.json
     {"name": "Dreadnought 5", "cls": 4, "formula": 2, "N": 26, "weapon": "R", "seed": 33, "col": "#ff66bf", "x": 4187.135, "z": 3563.744, "yaw": 5.8978, "vx": -0.605, "vz": 1.492, "speed": 1.61, "accel": 0.252, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Battleship 8", "moveTarget": {"x": 4009.234, "z": 4002.248}, "selected": false},
     {"name": "Dreadnought 6", "cls": 4, "formula": 2, "N": 26, "weapon": "R", "seed": 44, "col": "#7afdff", "x": 3115.593, "z": 4936.672, "yaw": 2.3998, "vx": 1.088, "vz": -1.187, "speed": 1.61, "accel": 0.252, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Dreadnought 5", "moveTarget": {"x": 3389.019, "z": 4638.316}, "selected": false},
     {"name": "Battleship 7", "cls": 3, "formula": 1, "N": 18, "weapon": "L", "seed": 44, "col": "#95dbfe", "x": 3980, "z": 4620, "yaw": 3.8403, "vx": 0, "vz": 0, "speed": 1.88, "accel": 0.343, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Cruiser 12", "moveTarget": null, "selected": false},
-    {"name": "Battleship 8", "cls": 3, "formula": 1, "N": 18, "weapon": "L", "seed": 44, "col": "#7abfff", "x": 3675.538, "z": 4852.711, "yaw": 3.706, "vx": 0, "vz": 0, "speed": 1.88, "accel": 0.343, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Dreadnought 9", "moveTarget": null, "selected": false},
+    {"name": "Battleship 8", "cls": 3, "formula": 1, "N": 18, "weapon": "L", "seed": 44, "col": "#7abfff", "x": 3675.538, "z": 4852.711, "yaw": 3.706, "vx": 0, "vz": 0, "speed": 1.88, "accel": 0.343, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 95, "attackTarget": "Dreadnought 9", "moveTarget": null, "selected": false},
     {"name": "Dreadnought 9", "cls": 4, "formula": 1, "N": 26, "weapon": "C3", "seed": 44, "col": "#fff0b8", "x": 3358.201, "z": 4166.096, "yaw": -0.0014, "vx": 0, "vz": 0, "speed": 1.61, "accel": 0.252, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": null, "moveTarget": null, "selected": false},
-    {"name": "Cruiser 11", "cls": 2, "formula": 1, "N": 22, "weapon": "C3", "seed": 3, "col": "#ffa970", "x": 3747.834, "z": 4356.725, "yaw": -2.3738, "vx": -1.528, "vz": -1.583, "speed": 2.2, "accel": 0.456, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Battleship 8", "moveTarget": {"x": 3464.927, "z": 4063.698}, "selected": false},
+    {"name": "Cruiser 11", "cls": 2, "formula": 1, "N": 22, "weapon": "C3", "seed": 3, "col": "#ffa970", "x": 3747.834, "z": 4356.725, "yaw": -2.3738, "vx": -1.528, "vz": -1.583, "speed": 6, "accel": 0.456, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Battleship 8", "moveTarget": {"x": 3464.927, "z": 4063.698}, "selected": false},
     {"name": "Cruiser 12", "cls": 2, "formula": 1, "N": 22, "weapon": "C3", "seed": 331212, "col": "#ff8fb1", "x": 3629.047, "z": 4170.391, "yaw": 3.7767, "vx": -1.305, "vz": -1.771, "speed": 2.2, "accel": 0.456, "trail": 1, "attack": true, "move": true, "shield": true, "shieldPenetration": 40, "attackTarget": "Battleship 8", "moveTarget": {"x": 3536.227, "z": 4044.438}, "selected": false}
   ],
   asteroidFields: [
@@ -9319,9 +9321,10 @@ const SCENARIOS = [
       { at: 22, ship: 'Cruiser 12', act: 'target', target: 'Dreadnought 6' },   // both cruisers switch their attack to Dreadnought 6
       { at: 22, ship: 'Cruiser 11', act: 'target', target: 'Dreadnought 6' },
       { at: 24, ship: 'Battleship 8', act: 'destroy' },             // explosion (destroy effect)
+      { at: 25, ship: 'Dreadnought 5', act: 'target', target: 'Battleship 7' },   // 1 s after Battleship 8 explodes
+      { at: 29, ship: 'Dreadnought 5', act: 'bloom' },              // reactor bloom
       { at: 38, ship: 'Dreadnought 9', act: 'destroy' },            // destruction
       { at: 40, act: 'labels', on: true },                          // ship labels back on (no ship needed)
-      { at: 45, ship: 'Dreadnought 5', act: 'bloom' },             // reactor bloom
       { at: 50, ship: 'Cruiser 12', act: 'destroy' }                // explosion (destroy effect)
     ],
     cameraMove: { dur: 30, pos: [3067, 586, 5659], dist: 1210 } }    // the camera glides (position + rotation) to this camera position / tactical distance over 30 s of game time       // resume: the snap was taken while paused, so the demo un-pauses itself when it loads
