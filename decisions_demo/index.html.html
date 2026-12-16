@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Decision-making demo (Roles, Goals, Tasks, Actions)</title>
+<style>
+:root{--bg:#f3f4f1;--panel:#fff;--ink:#1c2420;--muted:#66706a;--line:#d5d9d3;--map:#e9ece6;--ally:#1f6f8b;--enemy:#b5472f;--sel:#c28a00;--ok:#1b7f3b;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#161a18;--panel:#1e2421;--ink:#e6eae6;--muted:#97a29b;--line:#333c37;--map:#111513;--ally:#5bb4d1;--enemy:#e07a5f;--sel:#e6b422;--ok:#5fc27d;--bad:#ff8a80}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.4 system-ui,"Segoe UI",sans-serif;display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr) 440px}
+#bar{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+#bar .ctl{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding-left:8px;border-left:1px solid var(--line)}
+#bar input[type=number]{font:inherit;width:62px;padding:2px 4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px}
+#selRole,#bar select{font:inherit;padding:2px 4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px}
+#bar button.on{background:var(--sel);color:#111;border-color:var(--sel)}
+#bar label{display:flex;gap:3px;align-items:center;white-space:nowrap}
+#clock{font-variant-numeric:tabular-nums;color:var(--muted)}
+#mapwrap{background:var(--map);min-height:0;position:relative}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+#side{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;flex:none;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted);padding:7px 12px 5px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--sel);font-weight:600}
+.tabs.sub{margin:0 12px}.tabs.sub button{padding:5px 14px 3px}
+.tabpanel{flex:1;overflow:auto;min-height:0}.tabpanel[hidden],.subpanel[hidden]{display:none}
+.pad{padding:10px 12px}
+#inspector,#selfcheck{padding:10px 12px}
+#selfcheck{border-top:1px solid var(--line)}
+h2{font-size:13px;margin:0 0 6px}
+#checks{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+#checks td,#checks th{border-top:1px solid var(--line);padding:2px 4px;vertical-align:top;text-align:left;overflow-wrap:anywhere}
+#checks td.ok{color:var(--ok);font-weight:600}#checks td.bad{color:var(--bad);font-weight:600}
+.loadrow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+button{font:inherit;padding:3px 8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:4px;cursor:pointer}
+.muted{color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:3px 0}.barfill{height:100%;background:var(--sel)}.hpfill{height:100%;background:var(--ok)}
+.sec{margin-top:10px}.sec>h3{font-size:12px;margin:0 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.decision{border:1px solid var(--line);border-left:3px solid var(--sel);border-radius:4px;padding:6px 8px;overflow-wrap:anywhere}
+.stats{width:100%;border-collapse:collapse}.stats td{padding:1px 4px 1px 0;vertical-align:top}
+#goals{width:100%;border-collapse:collapse}#goals td{padding:3px 4px;border-top:1px solid var(--line);vertical-align:top}
+#goals tr.grow{cursor:pointer}#goals tr.grow:hover{background:var(--bg)}#goals td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#goals tr.win td{font-weight:600}.tag{font-size:11px;padding:0 5px;border-radius:8px;border:1px solid var(--line);color:var(--muted)}.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.win{color:var(--sel);border-color:var(--sel)}
+.lines{margin:0;padding:0;list-style:none;font-size:12px}.lines li{display:flex;gap:6px;justify-content:space-between;padding:1px 0}.lines .v{font-variant-numeric:tabular-nums;white-space:nowrap}.lines li.total{border-top:1px solid var(--line);margin-top:2px;padding-top:2px;font-weight:600}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+#histbanner{position:sticky;top:-10px;z-index:2;background:var(--panel);border:1px solid var(--bad);border-radius:4px;padding:5px 8px;margin:0 0 8px;display:flex;gap:8px;align-items:center}
+.qtable{width:100%;border-collapse:collapse;font-size:12px}.qtable td{padding:2px 4px;border-top:1px solid var(--line);vertical-align:top}.ended td{color:var(--muted)}
+.hist{list-style:none;margin:0;padding:0;font-size:12px}.hist li{padding:2px 4px;border-top:1px solid var(--line)}.declog{max-height:180px;overflow:auto;margin-top:4px}.declog button{all:unset;display:block;width:100%;cursor:pointer}.declog button:focus-visible{outline:2px solid var(--sel)}.declog li.cur{box-shadow:inset 3px 0 var(--sel)}.actions{margin:2px 0 6px;padding-left:18px}.hist li.dec{cursor:pointer}.hist li.dec:hover,.hist li.cur{background:var(--bg)}.hist li.cur{border-left:3px solid var(--bad)}
+.task{border:1px solid var(--line);border-radius:4px;padding:5px 8px;margin-bottom:6px}.task h4{margin:0 0 3px;font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tag.placed{color:var(--ok);border-color:var(--ok)}.tag.rejected,.tag.vetoed,.tag.dropped{color:var(--bad);border-color:var(--bad)}
+.lines li.best{font-style:italic}.objrow{cursor:pointer}.objrow:hover,.objrow.hl{background:var(--bg)}.flash{outline:2px solid var(--sel)}
+.objtable{width:100%;border-collapse:collapse;font-size:12px}.objtable td{padding:2px 4px;border-top:1px solid var(--line);vertical-align:top}.objtable td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctlnote{font-size:11px}
+#assumptions{padding:10px 12px;border-top:1px solid var(--line)}
+#assumptions ul{margin:2px 0 6px;padding-left:18px}#assumptions li{margin:1px 0}
+#assumptions details{margin-top:6px}#assumptions summary{cursor:pointer;color:var(--muted)}
+.ptable{width:100%;border-collapse:collapse;font-size:12px}.ptable td{padding:1px 4px;border-top:1px solid var(--line);vertical-align:middle}
+.ptable input{font:inherit;width:78px;padding:1px 3px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;text-align:right}
+.ptable tr.chg input{border-color:var(--sel);font-weight:600}.ptable td.def{color:var(--muted);text-align:right}.ptable td.when{color:var(--muted);font-size:11px}
+#legend{position:absolute;top:8px;right:8px;z-index:3;max-width:250px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:11px;opacity:.96}
+#legend summary{cursor:pointer;font-weight:600}#legend .lg{display:flex;gap:6px;align-items:center;margin:2px 0}
+#legend .sw{flex:none;width:22px;height:12px;display:flex;align-items:center;justify-content:center}
+.lg-dot{width:9px;height:9px;border-radius:50%;display:inline-block}.lg-ring{width:12px;height:12px;border-radius:50%;border:2px solid;display:inline-block}
+.lg-dash{width:20px;height:12px;border:1.5px dashed;border-radius:50%;display:inline-block}.lg-ramp{width:22px;height:8px;border-radius:2px;background:linear-gradient(90deg,hsl(0,75%,45%),hsl(60,75%,45%),hsl(120,75%,45%))}
+.lg-dia{width:9px;height:9px;border:1.5px solid;transform:rotate(45deg);display:inline-block}.lg-line{width:22px;height:0;border-top:1.5px solid;display:inline-block}
+.lg-hp{width:20px;height:3px;border:1px solid;display:inline-block;background:linear-gradient(90deg,currentColor 70%,transparent 70%)}
+#clock{margin-left:auto}
+#spawnDlg{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;width:min(420px,94vw)}#spawnDlg::backdrop{background:#0006}#spawnDlg h2{margin:0 0 8px;font-size:15px}
+#spawnDlg .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}#spawnDlg label{display:flex;flex-direction:column;justify-content:end;gap:2px}#spawnDlg label.chk{flex-direction:row;justify-content:start;grid-column:1/3}
+#spawnDlg input[type=number],#spawnDlg select{font:inherit;width:100%;padding:3px 5px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px}#spawnDlg .act{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.card{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:0 0 10px}
+.card label{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 0}
+.card input,.card select{font:inherit;width:110px;flex:none;padding:2px 4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;text-align:right}
+.card input.title{width:100%;text-align:left;font-weight:600;margin-bottom:4px}
+#status{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar .break{flex-basis:100%;height:0}#bar .ctl.first{border:0;padding:0}
+#btnSpawn{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+#layers{position:absolute;right:8px;bottom:8px;display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:12px}#layers label{display:flex;gap:4px;align-items:center}
+.tabs button{white-space:nowrap}.tabs.sub{margin:8px 12px 0;gap:4px;border:0}.tabs.sub button{border:1px solid var(--line);border-radius:12px;padding:2px 12px}.tabs.sub button[aria-selected=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+table.stats,table.stats tbody{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}table.stats tbody{grid-column:1/-1}table.stats tr{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}
+@media (max-width:800px){#bar .ctl{max-width:100%;min-width:0}#bar select{max-width:100%;min-width:0;flex:1}html,body{height:auto}body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 60vh 80vh}#side{border-left:0}#status{flex-basis:100%}#layers{left:8px;right:auto;bottom:24px}}
+</style>
+</head>
+<body>
+<div id="bar"><strong>Decision demo</strong><span class="muted" id="status">Empty map: press Spawn to add a craft.</span>
+<span class="ctl"><select id="selScenario" title="Scenario and cycle (fresh world, no decision yet: press Think now)"></select>
+<label title="Seed of the random stream; takes effect on Reset">seed <input type="number" id="seed" value="1" step="1"></label><button id="btnReset" title="Rebuild the scenario with this seed">Reset</button></span>
+<button id="btnSpawn" title="Configure a craft and add it to the map">Spawn craft</button><span class="break"></span>
+<span class="ctl first"><button id="btnPlay">Play</button><button data-speed="1" class="on">1x</button><button data-speed="4">4x</button><button data-speed="16">16x</button>
+<button id="btnStep" title="Advance one tick (0.1 s)">Step</button>
+<button id="btnRunThink" title="Runs to just before the next think of the selected craft and pauses; press again to run the tick that holds the think and pause after it">Run to next think</button>
+<button id="btnThinkNow" title="Forces one decision cycle for the selected craft">Think now</button></span>
+<span class="ctl"><label title="thinkCycleSeconds (D13). Applies at once to the cycle length; offsets are redrawn on Reset or when thinking is switched on">think cycle <input type="number" id="thinkSecs" value="15" min="1" max="600" step="1"> s</label>
+<label title="Gives every craft a random thinking offset (D13) so it thinks every cycle; fixtures A and B have no think timers until this is on"><input type="checkbox" id="optAuto"> crafts think on their own</label>
+<label><input type="checkbox" id="optPauseThink"> pause when the selected craft thinks</label>
+<label title="roleEvaluationRadius of the Scout role in scenario C (applies to the running skirmish at once)">C radius <input type="number" id="radius" value="1000" min="100" max="5000" step="100"> u</label>
+</span><span id="clock"></span></div>
+<div id="mapwrap"><canvas id="map"></canvas>
+<div id="layers"><label><input type="checkbox" id="optShots" checked> shot arrows</label>
+<label><input type="checkbox" id="optDanger"> danger zones (large)</label></div>
+<details id="legend"><summary>Legend</summary>
+<div class="lg"><span class="sw"><span class="lg-dot" style="background:var(--ally)"></span></span>side A craft (name beside it)</div>
+<div class="lg"><span class="sw"><span class="lg-dot" style="background:var(--enemy)"></span></span>side B craft</div>
+<div class="lg"><span class="sw"><span class="lg-hp" style="color:var(--ink)"></span></span>hull points bar under a craft</div>
+<div class="lg"><span class="sw"><span class="lg-ring" style="border-color:var(--sel)"></span></span>selected craft</div>
+<div class="lg"><span class="sw"><span class="lg-dash" style="border-color:var(--sel)"></span></span>evaluation radius, where it decided</div>
+<div class="lg"><span class="sw"><span class="lg-line" style="border-color:var(--sel)"></span></span>movement orders of the selected craft</div>
+<div class="lg"><span class="sw"><span class="lg-ramp"></span></span>sample point colour: -100 red, 0 yellow, +100 green; label = score</div>
+<div class="lg"><span class="sw"><span class="lg-ring" style="border-color:var(--ink)"></span></span>best point (candidate enemy: ring in its score colour)</div>
+<div class="lg"><span class="sw"><span style="color:var(--muted)">cand</span></span>candidate enemy and its candidate score</div>
+<div class="lg"><span class="sw"><span class="lg-dia" style="border-color:var(--ink)"></span></span>reference target (ref)</div>
+<div class="lg"><span class="sw"><span class="lg-dash" style="border-color:var(--muted)"></span></span>large danger zones (top-bar checkbox)</div>
+<div class="lg"><span class="sw"><span class="lg-ring" style="border-color:var(--sel);width:16px;height:16px"></span></span>row hovered in the inspector</div>
+<div class="lg"><span class="sw"><span class="lg-line" style="border-color:var(--enemy)"></span></span>shot arrow, shooter to target, shooter's side colour: solid = hit, dashed = miss</div>
+</details></div>
+<div id="side">
+<div class="tabs" role="tablist" aria-label="Side panel">
+<button role="tab" id="tab-obs" aria-controls="pane-obs" aria-selected="true">Observer</button>
+<button role="tab" id="tab-bal" aria-controls="pane-bal" aria-selected="false">Balance</button>
+<button role="tab" id="tab-con" aria-controls="pane-con" aria-selected="false">Constructor</button>
+<button role="tab" id="tab-chk" aria-controls="pane-chk" aria-selected="false">Checks <span id="chkBadge" class="tag"></span></button></div>
+<div class="tabpanel" role="tabpanel" id="pane-chk" aria-labelledby="tab-chk" hidden><div id="selfcheck"></div></div>
+<div class="tabpanel" role="tabpanel" id="pane-obs" aria-labelledby="tab-obs"><div id="inspector"></div></div>
+<div class="tabpanel" role="tabpanel" id="pane-bal" aria-labelledby="tab-bal" hidden>
+<div class="tabs sub" role="tablist" aria-label="Balance category">
+<button role="tab" id="tab-hulls" aria-controls="pane-hulls" aria-selected="true">Hulls</button>
+<button role="tab" id="tab-comps" aria-controls="pane-comps" aria-selected="false">Components</button>
+<button role="tab" id="tab-rules" aria-controls="pane-rules" aria-selected="false">AI rules</button></div>
+<div class="subpanel" role="tabpanel" id="pane-rules" aria-labelledby="tab-rules" hidden><div id="assumptions"></div></div>
+<div class="pad" id="balTypes"><div class="loadrow"><button id="balNew">New hull</button></div><div class="subpanel" role="tabpanel" id="pane-hulls" aria-labelledby="tab-hulls"></div>
+<div class="subpanel" role="tabpanel" id="pane-comps" aria-labelledby="tab-comps" hidden></div>
+<div class="muted">Changes apply at once, except hull points (on Reset, or for newly spawned craft). New types can be picked in Spawn. Reloading the page discards edits, so export to keep them.</div>
+<div class="loadrow"><button id="balExport">Export to JSON</button></div></div></div>
+<div class="tabpanel pad" role="tabpanel" id="pane-con" aria-labelledby="tab-con" hidden><h2>Decision constructor</h2><div class="muted">Not built yet.</div></div>
+</div>
+
+<dialog id="spawnDlg"><form id="spawnForm"><h2>Spawn a craft</h2><div class="grid"><label>Side<select id="spSide"><option value="A">A</option><option value="B">B</option></select></label><label>Hull<select id="spHull"></select></label><label>Role<select id="spRole"></select></label><label>Weapon<select id="spWeapon"></select></label><label>Weapon groups<select id="spGuns"><option>0</option><option selected>1</option><option>2</option><option>3</option><option>4</option></select></label><label>X (u)<input type="number" id="spX" value="0" required min="-2500" max="2500" step="any"></label><label>Y (u)<input type="number" id="spY" value="0" required min="-2500" max="2500" step="any"></label><label>Hull points<input type="number" id="spHp" value="100" required min="1" step="1"></label><label>Intelligence (sample points)<input type="number" id="spInt" value="20" required min="1" max="200" step="1"></label><label>Preferred range (u)<input type="number" id="spRange" value="500" required min="0"></label><label>Preference for danger<input type="number" id="spDanger" value="0" required step="any"></label><label>Opportunism<input type="number" id="spOpp" value="1" required step="any"></label><label class="chk"><input type="checkbox" id="spAst"> In asteroid field</label></div><div class="act"><button type="button" id="spCancel">Cancel</button><button type="submit">Spawn craft</button></div></form></dialog>
+<script>
+// ==== ENGINE-START ====
+// ==== SECTION: DATA ====
+// All numbers are example parameters (spec section 4). [ASSUMED] = not in the spec, vetoable.
+const CONST = {
+  tickSeconds: 0.1, thinkCycleSeconds: 15, defaultTaskDeadline: 60,
+  goalMinScore: 0, taskMinScore: 0, intelligence: 20, fireGateRatio: 1.25, worldSize: 5000,
+  mapClamp: 1,   // [ASSUMED] 1 = randomly sampled move points are clamped to the map square, 0 = off
+  skirmishRadius: 1000,   // roleEvaluationRadius of the Scout role in scenario C (spec 11); scenarios A and B carry their own radius
+  // [ASSUMED] placeholder weapon model (handoff section 5, Q1 answered "placeholder")
+  weapon: { name: 'Small Cannon', preferredRange: 500, maxRange: 2000, fireInterval: 2,
+            damage: 10, hitAtPreferred: 0.9, hitAtMax: 0.01 }
+};
+// Speed, cost and danger zones from the project facts; hp is [ASSUMED].
+const HULLS = {
+  Firefly: { speed: 16.67, cost: 100, hp: 100, dangerSmall: 100, dangerLarge: 250, name: 'Firefly', iconSize: 5, iconShape: 'circle' },
+  Mole:    { speed: 8.33,  cost: 200, hp: 200, dangerSmall: 150, dangerLarge: 300, name: 'Mole', iconSize: 7, iconShape: 'circle' }
+};
+// Weapon types by id. The first is CONST.weapon itself; the Balance tab adds more.
+const WEAPONS = { smallCannon: CONST.weapon };
+// Conditions and formulas are labelled JS functions over ctx (no expression parser).
+// ctx.craft fields used: hasMovementOrder, hasAttackOrder, hasTask(id), inAsteroidField, preferredRange,
+// preferenceForDanger, opportunism, intelligence. Evaluated by the FACTORS section (step 2).
+const ROLES = {
+  scout: {
+    id: 'scout', name: 'Scout', roleEvaluationRadius: 1000,
+    goals: [
+      { id: 'scoutMovement', tasks: ['moveScout'], factors: [
+        { id: 'alreadyMoving', label: 'Already moving',      kind: 'flat', when: c => c.craft.hasMovementOrder,  value: -20 },
+        { id: 'notMoving',     label: 'Not moving',          kind: 'flat', when: c => !c.craft.hasMovementOrder, value: 90 },
+        { id: 'attackingNow',  label: 'Attacking currently', kind: 'flat', when: c => c.craft.hasAttackOrder,    value: -20 } ] },
+      { id: 'basicAttack', tasks: ['keepRange', 'attackTarget'], factors: [
+        { id: 'enemyInRange', label: 'Enemy in range',   kind: 'perObject',  query: 'enemies', value: 15 },
+        { id: 'noEnemy',      label: 'No enemy present', kind: 'countZero',  query: 'enemies', value: -100 } ] }
+    ]
+  }
+};
+// [ASSUMED] demo roles. The spec defines only Scout (D14: the content of other roles is open). These recombine the Scout role's own goals so a
+// player can change a craft's role and compare behaviours: Long scout (same goals, radius 2000), Gunner (Basic attack only), Wanderer (Scout movement only).
+ROLES.longScout = { id: 'longScout', name: 'Long scout', roleEvaluationRadius: 2000, goals: ROLES.scout.goals };
+ROLES.gunner = { id: 'gunner', name: 'Gunner', roleEvaluationRadius: 1000, goals: [ROLES.scout.goals[1]] };
+ROLES.wanderer = { id: 'wanderer', name: 'Wanderer', roleEvaluationRadius: 1000, goals: [ROLES.scout.goals[0]] };
+const TASKS = {
+  moveScout: { id: 'moveScout', component: 'hull', deadline: 'default', replaces: false, pointScoreMode: 'sum',
+    cancelWhen: [], factors: [],
+    action: { type: 'moveToSampledPoint', samples: c => c.craft.intelligence, radius: 'role',
+      pointFactors: [
+        { id: 'distEnemy',   label: 'Distance to enemy',  kind: 'curve', query: 'enemies', points: [[50, -20], [300, 0]] },
+        { id: 'distAlly',    label: 'Distance to allies', kind: 'curve', query: 'allies',  points: [[50, -100], [300, 0]] },
+        { id: 'noAllies200', label: 'No allies in range', kind: 'countZero', query: 'allies', within: 200, value: 50 },
+        { id: 'laziness',    label: 'Laziness',           kind: 'flat', when: () => true, value: -20 },
+        { id: 'notMoving',   label: 'Not moving',         kind: 'flat', when: c => !c.craft.hasMovementOrder, value: 25 } ] } },
+  keepRange: { id: 'keepRange', component: 'hull', deadline: 'default', replaces: true, pointScoreMode: 'gate',
+    referenceTarget: 'furthestOfFiringOrAimedWeapons', cancelWhen: [],
+    factors: [
+      { id: 'currentRange', label: 'Current range', kind: 'curveOf', metric: c => c.distToRef / c.craft.preferredRange,
+        points: [[0.4, 100], [0.6, 50], [0.8, 0], [1.0, -50], [1.25, 0], [1.5, 50], [1.75, 100]] },
+      { id: 'adjusting',  label: 'Already adjusting distance', kind: 'flat', when: c => c.craft.hasTask('keepRange'), value: -100 },
+      { id: 'underCover', label: 'Currently under cover',      kind: 'flat', when: c => c.craft.inAsteroidField,       value: -25, showNa: true } ],
+    action: { type: 'moveToSampledPoint', samples: c => c.craft.intelligence, radius: 'role',
+      pointFactors: [
+        { id: 'distRel', label: 'Distance to target (relative)', kind: 'curveOf', metric: c => c.distPointToRef / c.craft.preferredRange,
+          points: [[1 / 3, -60], [0.5, 0], [1, 60], [2, 0], [3, -60]] },
+        { id: 'danger',  label: 'Danger', kind: 'formula', expr: c => 5 * c.enemiesAroundRef(300) * c.craft.preferenceForDanger },
+        { id: 'explosionZone', label: 'In explosion zone', kind: 'perObject', query: 'dangerZonesContainingPoint', value: -50 } ] } },
+  attackTarget: { id: 'attackTarget', component: 'weaponGroup', deadline: 120, replaces: false, pointScoreMode: 'sum',
+    cancelWhen: ['hitsByGroup>=5', 'targetGone', 'targetOutsideRadius'],
+    factors: [
+      { id: 'noTarget',       label: 'Weapon group has no target', kind: 'flat', when: c => c.group.target == null, value: 50 },
+      { id: 'allHaveTargets', label: 'All weapons have targets',   kind: 'flat', when: c => c.craft.noGroupWithoutTarget, value: -100 },
+      { id: 'hitChanceLow',   label: 'Weapon hit chance low',      kind: 'curveOf', metric: c => c.group.hitChance, points: [[0.01, 100], [0.30, 0]] },
+      { id: 'allFiring',      label: 'All weapons are firing',     kind: 'flat', when: c => c.group.allFiring, value: -10 } ],
+    action: { type: 'assignGroupTarget', candidates: 'enemiesInRadius',
+      candidateFactors: [
+        { id: 'dist',  label: 'Distance to target', kind: 'curveOf', metric: c => c.distToCandidate, points: [[200, 50], [2000, -150]] },
+        { id: 'value', label: 'Target value',       kind: 'formula', expr: c => c.candidate.hullCost * 0.1 * c.craft.opportunism },
+        { id: 'hit',   label: 'Target hit chance',  kind: 'curveOf', metric: c => c.group.hitChanceOn(c.candidate), points: [[0.30, -50], [0.90, 50]] },
+        { id: 'shootUs',     label: 'They shoot us',        kind: 'flat', when: c => c.candidate.shotUsWithin(30),     value: 25 },
+        { id: 'shootAllies', label: 'They shoot our allies', kind: 'flat', when: c => c.candidate.shotAlliesWithin(30), value: 10 } ] } }
+};
+// ==== END: DATA ====
+
+// ==== SECTION: RNG ====
+// One seeded stream: world.random() (spec 9.4). `draws` counts calls so tests can check invariant 5.
+function makeWorld(seed) {
+  let a = (seed >>> 0) || 1;
+  const world = { seed, draws: 0, uid: 0, crafts: [], tick: 0, shots: [], log: [], thinkCycleSeconds: null, injectedPoints: null, random() {
+    world.draws++;
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  } };
+  return world;
+}
+// ==== END: RNG ====
+
+// ==== SECTION: GEOM ====
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+// Piecewise-linear curve over [[x,y],...] sorted by x; clamped to the end values outside them.
+function curve(points, x) {
+  if (x <= points[0][0]) return points[0][1];
+  const n = points.length - 1;
+  if (x >= points[n][0]) return points[n][1];
+  for (let i = 0; i < n; i++) {
+    const [x0, y0] = points[i], [x1, y1] = points[i + 1];
+    if (x <= x1) return y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+  }
+}
+// Draw order (spec 9.4): angle first, then radius (R x sqrt(u)); 2 draws per point.
+function samplePointInDisk(world, center, R) {
+  const angle = 2 * Math.PI * world.random();
+  const r = R * Math.sqrt(world.random());
+  return [center[0] + r * Math.cos(angle), center[1] + r * Math.sin(angle)];
+}
+
+// Map view helpers. [ASSUMED] the world is CONST.worldSize wide and centred on (0,0); screen y points down like the canvas.
+// screen = (world - centre) x scale + size / 2
+const makeView = (w, h) => ({ cx: 0, cy: 0, scale: Math.min(w, h) / (CONST.worldSize * 1.05), w, h });
+const worldToScreen = (v, p) => [(p[0] - v.cx) * v.scale + v.w / 2, (p[1] - v.cy) * v.scale + v.h / 2];
+const screenToWorld = (v, s) => [(s[0] - v.w / 2) / v.scale + v.cx, (s[1] - v.h / 2) / v.scale + v.cy];
+function fitView(v, points, minSpan) {   // centre on the bounding box of the points, with margin, at least minSpan units across
+  const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const span = Math.max((x1 - x0) * 1.6, (y1 - y0) * 1.6, minSpan || 3000);
+  v.cx = (x0 + x1) / 2; v.cy = (y0 + y1) / 2; v.scale = Math.min(v.w, v.h) / span;
+  return v;
+}
+function zoomAt(v, sx, sy, factor) {     // the world point under the cursor stays under the cursor
+  const wp = screenToWorld(v, [sx, sy]);
+  v.scale = Math.min(3, Math.max(Math.min(v.w, v.h) / (CONST.worldSize * 1.05) * 0.5, v.scale * factor));
+  v.cx = wp[0] - (sx - v.w / 2) / v.scale; v.cy = wp[1] - (sy - v.h / 2) / v.scale;
+}
+// Nearest craft within hitPx screen pixels of the click (default 12), or null.
+function pickCraft(v, crafts, sx, sy, hitPx) {
+  let best = null, bd = hitPx == null ? 12 : hitPx;
+  for (const c of crafts) { const d = dist(worldToScreen(v, c.pos), [sx, sy]); if (d <= bd) { best = c; bd = d; } }
+  return best;
+}
+// ==== END: GEOM ====
+
+// ==== SECTION: FACTORS ==== (step 2)
+
+// A line with added:false is listed in the trace but is not part of the sum (gate mode, T28).
+const sumLines = lines => lines.reduce((s, l) => (l.added === false ? s : s + l.value), 0);
+// A query only sees what the snapshot holds, i.e. objects inside the radius (invariant 3).
+function queryObjects(query, ctx) {
+  if (query === 'enemies') return ctx.enemies;
+  if (query === 'allies') return ctx.allies;
+  if (query === 'dangerZonesContainingPoint') return ctx.crafts.filter(o => dist(ctx.point, o.pos) <= o.dangerLarge); // large zone, own zone excluded (D19)
+  throw new Error('unknown query ' + query);
+}
+// Returns contribution lines { factorId, label, value, objectId?, dist?, metric?, na?, added? }.
+// Distances of per-object factors are measured from ctx.point when a sample point is being scored, else from the craft.
+// [ASSUMED] flat factors that do not apply leave no line (T26: "does not appear"), except where showNa is set (Under cover).
+// [ASSUMED] a curveOf whose metric is null is "not applicable": one line with value 0 and na:true.
+// [ASSUMED] a per-object curve leaves no line for an object whose value is exactly 0 (an ally at 300 u or more).
+function evaluate(factors, ctx) {
+  const out = [], origin = ctx.point || ctx.craft.pos;
+  const subj = ctx.subjectId != null ? { objectId: ctx.subjectId } : {};
+  for (const f of factors) {
+    const add = (value, extra) => out.push(Object.assign({ factorId: f.id, label: f.label, value }, extra));
+    if (f.kind === 'flat') {
+      if (f.when(ctx)) add(f.value, subj); else if (f.showNa) add(0, Object.assign({ na: true }, subj));
+    } else if (f.kind === 'perObject') {
+      for (const o of queryObjects(f.query, ctx)) add(f.valueFn ? f.valueFn(o, ctx) : f.value, { objectId: o.id, dist: dist(origin, o.pos) });
+    } else if (f.kind === 'countZero') {
+      let objs = queryObjects(f.query, ctx);
+      if (f.within != null) objs = objs.filter(o => dist(origin, o.pos) <= f.within);
+      if (objs.length === 0) add(f.value, subj);
+    } else if (f.kind === 'curve') {
+      for (const o of queryObjects(f.query, ctx)) {
+        const d = dist(origin, o.pos), v = curve(f.points, d);
+        if (v !== 0) add(v, { objectId: o.id, dist: d });
+      }
+    } else if (f.kind === 'curveOf') {
+      const m = f.metric(ctx);
+      if (m == null) add(0, Object.assign({ na: true, note: 'no value to read' }, subj));
+      else add(curve(f.points, m), Object.assign({ metric: m }, subj));
+    } else if (f.kind === 'formula') {
+      add(f.expr(ctx), subj);
+    } else throw new Error('unknown factor kind ' + f.kind);
+  }
+  return out;
+}
+// ==== END: FACTORS ====
+// ==== SECTION: PLAN ==== (step 3a)
+
+const EPS = 1e-9;
+// Argmax; when several tie, exactly one world.random() draw picks among them (in list order); no draw otherwise (invariant 5).
+function pickBest(items, world, onTie) {
+  let max = -Infinity;
+  for (const i of items) if (i.score > max) max = i.score;
+  const tied = items.filter(i => Math.abs(i.score - max) < EPS);
+  if (tied.length === 1) return tied[0];
+  const pick = tied[Math.floor(world.random() * tied.length)];
+  if (onTie) onTie({ ids: tied.map(i => i.key || i.id), picked: pick.key || pick.id });
+  return pick;
+}
+const pointContext = (ctx, p) => Object.assign({}, ctx, { point: p, distPointToRef: ctx.ref ? dist(p, ctx.ref.pos) : null });
+
+// Sampling: X points in the disk around the craft (2 draws each) or injected points (fixtures), all scored, best picked.
+// Veto: no point; in 'sum' mode also a best score that is not positive (spec 9.3 step 4). In 'gate' mode only "no point" (9A.4).
+// [ASSUMED] the spec has no map edge: a randomly sampled point outside the world square is moved to its border (the 2 draws per point are unchanged;
+// injected fixture points are used as given). CONST.mapClamp = 0 switches this off.
+const keepOnMap = p => { if (!CONST.mapClamp) return p; const h = CONST.worldSize / 2; return [Math.max(-h, Math.min(h, p[0])), Math.max(-h, Math.min(h, p[1]))]; };
+function planMoveToSampledPoint(task, ctx, world, onTie) {
+  const a = task.action, inj = world.injectedPoints;
+  const pts = Array.isArray(inj) && inj.length ? inj.map(p => p.slice())
+    : Array.from({ length: a.samples(ctx) }, () => keepOnMap(samplePointInDisk(world, ctx.craft.pos, ctx.radius)));
+  const items = pts.map((p, i) => {
+    const contributions = evaluate(a.pointFactors, pointContext(ctx, p));
+    return { id: 'P' + (i + 1), pos: p, contributions, score: sumLines(contributions) };
+  });
+  const best = items.length ? pickBest(items, world, onTie) : null;
+  let vetoed = false, vetoReason = '';
+  if (!best) { vetoed = true; vetoReason = 'no point to offer'; }
+  else if (task.pointScoreMode === 'sum' && best.score <= CONST.taskMinScore) { vetoed = true; vetoReason = 'best point score ' + (+best.score.toFixed(2)) + ' is not positive'; }
+  return { kind: 'points', items, bestId: best ? best.id : null, score: best ? best.score : 0, vetoed, vetoReason,
+    payload: best ? { kind: 'move', point: best.pos } : null };
+}
+
+// Candidate scoring: every enemy in the radius except those the group already targets or has queued (D7). Vetoed only without candidates.
+function planAssignGroupTarget(task, ctx, world, onTie) {
+  const g = ctx.group, taken = new Set(g.queuedTargets);
+  if (g.target != null) taken.add(g.target);
+  const excluded = ctx.enemies.filter(e => taken.has(e.id)).map(e => e.id);
+  const items = ctx.enemies.filter(e => !taken.has(e.id)).map(e => {
+    const cc = Object.assign({}, ctx, { candidate: e, distToCandidate: e.dist, subjectId: e.id });
+    const contributions = evaluate(task.action.candidateFactors, cc);
+    return { id: e.id, objectId: e.id, pos: e.pos, contributions, score: sumLines(contributions) };
+  });
+  const best = items.length ? pickBest(items, world, onTie) : null;
+  return { kind: 'candidates', items, bestId: best ? best.id : null, score: best ? best.score : 0, excluded,
+    vetoed: !best, vetoReason: best ? '' : 'no candidate', payload: best ? { kind: 'attack', groupId: g.id, targetId: best.id } : null };
+}
+const PLANNERS = { moveToSampledPoint: planMoveToSampledPoint, assignGroupTarget: planAssignGroupTarget };
+// ==== END: PLAN ====
+// ==== SECTION: ENGINE ==== (step 3b)
+
+const getList = (craft, comp) => craft.tasks[comp] || (craft.tasks[comp] = []);
+const refreshStates = craft => { for (const k of Object.keys(craft.tasks)) craft.tasks[k].forEach((t, i) => { t.state = i === 0 ? 'running' : 'waiting'; }); };
+
+// Test and scenario helper. def: { id, side, hull, pos, radius?, intelligence?, preferredRange?, preferenceForDanger?, opportunism?,
+// movementOrders?: n, attackOrders?: n (placeholder running tasks so the craft counts as moving or attacking),
+// groups?: [{ id, target?, firing?, allFiring?, hitChances?: { enemyId: 0..1 } | hitChanceOn?: id => 0..1 }] }
+function addCraft(world, def) {
+  const hull = HULLS[def.hull];
+  if (!hull) throw new Error('unknown hull ' + def.hull);
+  const craft = Object.assign({ role: 'scout', side: 'A', pos: [0, 0], intelligence: CONST.intelligence, preferredRange: 500,
+    preferenceForDanger: 0, opportunism: 1, inAsteroidField: false, hp: hull.hp, nextThinkTick: Infinity }, def);
+  craft.pos = craft.pos.slice();   // movement replaces the array; never alias scenario data
+  craft.groups = (def.groups || []).map(g => ({ id: g.id, target: g.target == null ? null : g.target, firing: !!g.firing,
+    allFiring: g.allFiring != null ? g.allFiring : !!g.firing,
+    weapon: g.weapon || 'smallCannon', hits: 0, cooldown: 0,   // hits by the group (all tasks), ticks until the weapon may fire again
+    // fixtures give hit chances as a map (inputs); otherwise the placeholder weapon model of the SIM section is used
+    hitChanceOn: g.hitChanceOn || (g.hitChances ? (id => id in g.hitChances ? g.hitChances[id] : (findCraft(world, id) || {}).spawned ? hitChanceAt(dist(craft.pos, findCraft(world, id).pos), WEAPONS[g.weapon || 'smallCannon']) : 0) : (id => { const e = findCraft(world, id); return e ? hitChanceAt(dist(craft.pos, e.pos), WEAPONS[g.weapon || 'smallCannon']) : 0; })) }));
+  craft.tasks = { hull: [] };
+  for (const g of craft.groups) craft.tasks['weaponGroup:' + g.id] = [];
+  const dummy = (comp, kind) => ({ uid: ++world.uid, taskId: 'placeholder', component: comp, payload: { kind }, placedTick: world.tick, deadlineTick: Infinity });
+  for (let i = 0; i < (def.movementOrders || 0); i++) craft.tasks.hull.push(dummy('hull', 'move'));
+  const ac = craft.groups.length ? 'weaponGroup:' + craft.groups[0].id : 'weaponGroup:G1';
+  for (let i = 0; i < (def.attackOrders || 0); i++) getList(craft, ac).push(dummy(ac, 'attack'));
+  delete craft.movementOrders; delete craft.attackOrders;
+  refreshStates(craft);
+  world.crafts.push(craft);
+  return craft;
+}
+
+// What the craft may take into account: itself plus every other craft within the radius, measured from the craft (invariant 3).
+function buildSnapshot(craft, world) {
+  const radius = craft.radius != null ? craft.radius : ROLES[craft.role].roleEvaluationRadius;
+  const sideOf = id => { const c = world.crafts.find(x => x.id === id); return c ? c.side : null; };
+  const shotWithin = (pred, sec) => world.shots.some(s => pred(s) && (world.tick - s.tick) * CONST.tickSeconds <= sec);
+  const near = world.crafts.filter(o => o !== craft && dist(o.pos, craft.pos) <= radius).map(o => {
+    const h = HULLS[o.hull];
+    const obj = { id: o.id, side: o.side, hull: o.hull, hullCost: h.cost, dangerLarge: h.dangerLarge, pos: o.pos, dist: dist(o.pos, craft.pos) };
+    // D24: "they shoot our allies" = any craft of this craft's side other than itself, shared shot log.
+    obj.shotUsWithin = sec => shotWithin(s => s.shooterId === o.id && s.targetId === craft.id, sec);
+    obj.shotAlliesWithin = sec => shotWithin(s => s.shooterId === o.id && s.targetId !== craft.id &&
+      (s.targetSide != null ? s.targetSide : sideOf(s.targetId)) === craft.side, sec);
+    return obj;
+  });
+  const enemies = near.filter(o => o.side !== craft.side), allies = near.filter(o => o.side === craft.side);
+  const lists = Object.keys(craft.tasks).map(k => craft.tasks[k]);
+  const view = { id: craft.id, pos: craft.pos, intelligence: craft.intelligence, preferredRange: craft.preferredRange,
+    preferenceForDanger: craft.preferenceForDanger, opportunism: craft.opportunism, inAsteroidField: craft.inAsteroidField,
+    hasMovementOrder: craft.tasks.hull.length > 0,
+    hasAttackOrder: Object.keys(craft.tasks).some(k => k.indexOf('weaponGroup') === 0 && craft.tasks[k].length > 0),
+    hasTask: id => lists.some(l => l.some(t => t.taskId === id)),
+    noGroupWithoutTarget: craft.groups.length > 0 && craft.groups.every(g => g.target != null) }; // D25
+  // Reference target (D18): furthest target of all firing or aimed weapons; a group with a target counts as aimed.
+  // [ASSUMED] a target outside the radius is ignored (invariant 3): then there is no reference target.
+  let ref = null;
+  for (const g of craft.groups) {
+    const e = g.target != null ? enemies.find(x => x.id === g.target) : null;
+    if (e && (!ref || e.dist > ref.dist)) ref = e;
+  }
+  return { craft: view, radius, enemies, allies, crafts: near, ref, distToRef: ref ? ref.dist : null, point: null, tick: world.tick,
+    enemiesAroundRef: r => (ref ? enemies.filter(e => dist(e.pos, ref.pos) <= r).length : 0) };
+}
+
+// Evaluates one task (for weaponGroup tasks: once per group of the craft, D5/T24) and returns a trace entry.
+function evaluateTask(craft, def, ctx, world, group, onTie) {
+  const component = group ? 'weaponGroup:' + group.id : def.component;
+  const e = { id: def.id, key: def.id + (group ? ':' + group.id : ''), component, groupId: group ? group.id : null,
+    mode: def.pointScoreMode, contributions: [], plan: null, score: 0, status: 'notEvaluated', reason: '' };
+  let tctx = ctx;
+  if (group) tctx = Object.assign({}, ctx, { group: { id: group.id, target: group.target, firing: group.firing, allFiring: group.allFiring,
+    hitChance: group.target != null ? group.hitChanceOn(group.target) : null, // D20; null = no target, so "hit chance low" does not apply
+    hitChanceOn: cand => group.hitChanceOn(cand.id),
+    queuedTargets: getList(craft, component).map(t => t.payload && t.payload.targetId).filter(x => x != null) } });
+  if (def.referenceTarget && !ctx.ref) { e.reason = 'no reference target (no firing or aimed weapon in the radius)'; return e; }
+  e.contributions = evaluate(def.factors, tctx);
+  const base = sumLines(e.contributions);
+  if (def.pointScoreMode === 'gate' && base <= CONST.taskMinScore) {
+    e.score = base; e.status = 'rejected'; e.reason = 'situation score not above ' + CONST.taskMinScore + ', no point evaluated'; return e;
+  }
+  e.plan = PLANNERS[def.action.type](def, tctx, world, onTie);
+  if (e.plan.vetoed) { e.score = base; e.status = 'vetoed'; e.reason = e.plan.vetoReason; return e; }
+  const added = def.pointScoreMode === 'sum'; // D17: gate lists the best point but does not add it
+  e.contributions.push({ factorId: 'bestPlan', label: (e.plan.kind === 'points' ? 'Best point ' : 'Best candidate ') + e.plan.bestId,
+    value: e.plan.score, objectId: e.plan.bestId, added });
+  e.score = sumLines(e.contributions);
+  if (e.score > CONST.taskMinScore) e.status = 'placeable'; else { e.status = 'rejected'; e.reason = 'score not above ' + CONST.taskMinScore; }
+  return e;
+}
+
+// One thinking cycle (spec section 7). Mutates craft.tasks on placement; returns the DecisionTrace.
+// Draw order: goal tie, then per task: sampling draws and the draw for a tie of best points or candidates, then the task tie.
+function thinkCycle(craft, world) {
+  const draws0 = world.draws, role = ROLES[craft.role], ctx = buildSnapshot(craft, world);
+  const trace = { craftId: craft.id, role: craft.role, tick: world.tick, time: world.tick * CONST.tickSeconds, radius: ctx.radius,
+    pos: craft.pos.slice(), refTarget: ctx.ref ? { id: ctx.ref.id, pos: ctx.ref.pos.slice() } : null,
+    goals: [], winnerGoalId: null, tasks: [], placed: null, events: [], draws: 0 };
+  const ev = (type, extra) => trace.events.push(Object.assign({ type }, extra));
+  const tie = level => t => ev('TieDraw', Object.assign({ level }, t));
+  const finish = () => { trace.draws = world.draws - draws0; return trace; };
+
+  for (const g of role.goals) {
+    const contributions = evaluate(g.factors, ctx), score = sumLines(contributions);
+    trace.goals.push({ id: g.id, contributions, score, eligible: score > CONST.goalMinScore });
+  }
+  ev('GoalsEvaluated');
+  const eligible = trace.goals.filter(g => g.eligible);
+  if (!eligible.length) return finish();
+  const winner = pickBest(eligible, world, tie('goal'));
+  trace.winnerGoalId = winner.id;
+
+  const goal = role.goals.find(g => g.id === winner.id);   // only the winner's tasks are evaluated (invariant 2)
+  for (const tid of goal.tasks) {
+    const def = TASKS[tid];
+    for (const g of (def.component === 'hull' ? [null] : craft.groups)) {
+      const e = evaluateTask(craft, def, ctx, world, g, tie('plan ' + tid));
+      trace.tasks.push(e);
+      ev('TaskEvaluated', { taskId: e.id, groupId: e.groupId, status: e.status });
+    }
+  }
+  const placeable = trace.tasks.filter(t => t.status === 'placeable');
+  const rejectEvents = () => trace.tasks.filter(t => t.status === 'rejected' || t.status === 'vetoed')
+    .forEach(t => ev('TaskRejected', { taskId: t.id, groupId: t.groupId, reason: t.reason }));
+  if (!placeable.length) { rejectEvents(); return finish(); }          // cycle is spent (D4)
+  const best = pickBest(placeable, world, tie('task'));
+  for (const t of placeable) if (t !== best) { t.status = 'rejected'; t.reason = 'outscored by ' + best.key; }
+  rejectEvents();
+
+  const payload = best.plan.payload, list = getList(craft, best.component);
+  if (list.some(t => t.taskId === best.id && JSON.stringify(t.payload) === JSON.stringify(payload))) {   // D7 duplicate drop
+    best.status = 'dropped'; best.reason = 'duplicate of a running or queued task';
+    ev('TaskDropped', { taskId: best.id, groupId: best.groupId });
+    return finish();
+  }
+  const def = TASKS[best.id];
+  const { inst, ended } = placeTask(craft, world, def, best.component, payload);   // D6: replaces cancels ALL tasks of the component
+  for (const old of ended) ev('TaskEnded', { taskId: old.taskId, uid: old.uid, component: best.component, reason: 'replaced' });
+  best.status = 'placed';
+  trace.placed = { taskId: best.id, component: best.component, groupId: best.groupId, payload, deadlineTick: inst.deadlineTick, score: best.score, uid: inst.uid };
+  ev('TaskPlaced', { taskId: best.id, groupId: best.groupId, score: best.score });
+  return finish();
+}
+// ==== END: ENGINE ====
+// ==== SECTION: TASKS ==== (step 5a)
+
+const radiusOf = craft => (craft.radius != null ? craft.radius : ROLES[craft.role].roleEvaluationRadius);
+const findCraft = (world, id) => world.crafts.find(c => c.id === id) || null;
+
+// cancelWhen names (data strings) -> { reason, test }. A task ends with reason 'completed' when its goal is reached, 'cancelled' otherwise.
+function cancelRule(name) {
+  const m = /^hitsByGroup>=(\d+)$/.exec(name);
+  if (m) return { reason: 'completed', test: inst => (inst.hits || 0) >= +m[1] };
+  if (name === 'targetGone') return { reason: 'cancelled', test: (inst, craft, world) => !findCraft(world, inst.payload.targetId) };
+  if (name === 'targetOutsideRadius') return { reason: 'cancelled', test: (inst, craft, world) => {
+    const t = findCraft(world, inst.payload.targetId); return !!t && dist(craft.pos, t.pos) > radiusOf(craft); } };
+  throw new Error('unknown cancelWhen ' + name);
+}
+// Removes a task from its list and logs TaskEnded { reason: deadline | completed | cancelled | replaced }.
+function endTask(craft, world, inst, reason, cause) {
+  const list = getList(craft, inst.component), i = list.indexOf(inst);
+  if (i >= 0) list.splice(i, 1);
+  world.log.push({ tick: world.tick, type: 'TaskEnded', craftId: craft.id, taskId: inst.taskId, uid: inst.uid, component: inst.component, payload: inst.payload, reason, cause: cause || null });
+  if (inst.payload && inst.payload.kind === 'attack') {          // the weapons drop the order; a queued one takes over on the next tick
+    const g = craft.groups.find(x => 'weaponGroup:' + x.id === inst.component);
+    if (g && g.target === inst.payload.targetId) { g.target = null; g.firing = false; g.allFiring = false; }
+  }
+  refreshStates(craft);
+}
+// Creates a task instance and queues it; with def.replaces it first cancels ALL tasks of the component (D6). Returns { inst, ended }.
+function placeTask(craft, world, def, component, payload) {
+  const sec = def.deadline === 'default' ? (craft.defaultTaskDeadline != null ? craft.defaultTaskDeadline : CONST.defaultTaskDeadline) : def.deadline;
+  const inst = { uid: ++world.uid, taskId: def.id, component, payload, placedTick: world.tick,
+    deadlineTick: world.tick + Math.round(sec / CONST.tickSeconds), hits: 0 };
+  const ended = [];
+  if (def.replaces) for (const old of getList(craft, component).slice()) { endTask(craft, world, old, 'replaced'); ended.push(old); }
+  getList(craft, component).push(inst);
+  refreshStates(craft);
+  return { inst, ended };
+}
+// Every tick, every task of the craft (running or waiting) is checked: deadline first, then its cancelWhen predicates.
+function upkeepTasks(craft, world) {
+  for (const comp of Object.keys(craft.tasks)) for (const inst of craft.tasks[comp].slice()) {
+    if (world.tick >= inst.deadlineTick) { endTask(craft, world, inst, 'deadline'); continue; }
+    const def = TASKS[inst.taskId];
+    for (const name of (def ? def.cancelWhen : [])) {
+      const rule = cancelRule(name);
+      if (rule.test(inst, craft, world)) { endTask(craft, world, inst, rule.reason, name); break; }
+    }
+  }
+}
+// Movement: a straight line to the payload point at hull speed, independent of thinking. Only the first hull task runs (queue order).
+// A craft whose deadline hits first just stops where it is (D8). Tasks without a point (placeholders) do nothing.
+function runMovement(craft, world) {
+  const t = getList(craft, 'hull')[0];
+  if (!t || t.payload.kind !== 'move' || !t.payload.point) return;
+  const step = HULLS[craft.hull].speed * CONST.tickSeconds, d = dist(craft.pos, t.payload.point);
+  if (d <= step) { craft.pos = t.payload.point.slice(); endTask(craft, world, t, 'completed'); }
+  else craft.pos = [craft.pos[0] + (t.payload.point[0] - craft.pos[0]) / d * step, craft.pos[1] + (t.payload.point[1] - craft.pos[1]) / d * step];
+}
+// ==== END: TASKS ====
+// ==== SECTION: SIM ==== (steps 5a, 5b)
+
+// [ASSUMED] placeholder weapon model (CONST.weapon): 90 % up to the preferred range, linear to 1 % at the maximum range, 0 beyond it.
+function hitChanceAt(d, w = CONST.weapon) {
+  if (d > w.maxRange) return 0;
+  if (d <= w.preferredRange) return w.hitAtPreferred;
+  return w.hitAtPreferred + (w.hitAtMax - w.hitAtPreferred) * (d - w.preferredRange) / (w.maxRange - w.preferredRange);
+}
+// D22: weapons wait while the target is further than fireGateRatio x preferredRange; never beyond the weapon's own maximum range.
+const fireGate = (craft, w) => Math.min(CONST.fireGateRatio * craft.preferredRange, w.maxRange);
+const sortedCrafts = world => world.crafts.slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+
+function removeCraft(world, craft) {
+  const i = world.crafts.indexOf(craft);
+  if (i >= 0) world.crafts.splice(i, 1);
+  world.log.push({ tick: world.tick, type: 'Destroyed', craftId: craft.id });
+}
+// One weapon per group in the demo. The running attack task gives the group its target; the group fires while the target is inside the gate.
+// Combat rolls use world.random() too, so the whole run stays reproducible for a seed.
+function runWeapons(craft, world) {
+  for (const g of craft.groups) {
+    const list = getList(craft, 'weaponGroup:' + g.id), t = list[0];
+    if (t && t.payload.kind === 'attack' && g.target !== t.payload.targetId) g.target = t.payload.targetId;   // prepared even when out of range
+    const tgt = g.target != null ? findCraft(world, g.target) : null;
+    const d = tgt ? dist(craft.pos, tgt.pos) : Infinity;
+    g.firing = !!tgt && d <= fireGate(craft, WEAPONS[g.weapon]);
+    g.allFiring = g.firing;
+    if (g.cooldown > 0) g.cooldown--;
+    if (!g.firing || g.cooldown > 0) continue;
+    g.cooldown = Math.round(WEAPONS[g.weapon].fireInterval / CONST.tickSeconds);
+    // from / to / hit are for drawing the shot arrow (positions at the moment of firing, since the target may be gone a moment later)
+    const shot = { tick: world.tick, shooterId: craft.id, targetId: tgt.id, targetSide: tgt.side, from: craft.pos.slice(), to: tgt.pos.slice(), hit: false };
+    world.shots.push(shot);
+    world.log.push({ tick: world.tick, type: 'Shot', craftId: craft.id, groupId: g.id, targetId: tgt.id, dist: d });
+    if (world.random() < hitChanceAt(d, WEAPONS[g.weapon])) {
+      shot.hit = true;
+      tgt.hp -= WEAPONS[g.weapon].damage; g.hits++;
+      if (t && t.payload.kind === 'attack') t.hits = (t.hits || 0) + 1;   // [ASSUMED D24] hits count for the task that is running
+      world.log.push({ tick: world.tick, type: 'Hit', craftId: craft.id, groupId: g.id, targetId: tgt.id, hp: tgt.hp });
+      if (tgt.hp <= 0) removeCraft(world, tgt);
+    }
+  }
+}
+// D13: one draw per craft in craft id order gives its thinking offset (0 to thinkCycleSeconds), before the first tick.
+function initThinking(world, thinkSeconds) {
+  world.thinkCycleSeconds = thinkSeconds != null ? thinkSeconds : CONST.thinkCycleSeconds;
+  for (const c of sortedCrafts(world)) {
+    c.thinkOffset = world.random() * world.thinkCycleSeconds;
+    c.nextThinkTick = world.tick + Math.floor(c.thinkOffset / CONST.tickSeconds);
+  }
+}
+function recordTrace(craft, trace) { trace.seq = craft.traceSeq = (craft.traceSeq || 0) + 1; craft.lastTrace = trace; (craft.traces = craft.traces || []).push(trace); if (craft.traces.length > 30) craft.traces.shift(); return trace; }
+// One tick: upkeep, movement and weapons of every craft (id order), then every craft that is due thinks. Crafts without initThinking never think.
+function stepTick(world) {
+  world.tick++;
+  while (world.shots.length && (world.tick - world.shots[0].tick) * CONST.tickSeconds > 30) world.shots.shift();   // only 30 s windows are read
+  for (const c of sortedCrafts(world)) {
+    if (world.crafts.indexOf(c) < 0) continue;
+    upkeepTasks(c, world); runMovement(c, world); runWeapons(c, world);
+  }
+  const cycleTicks = Math.round((world.thinkCycleSeconds || CONST.thinkCycleSeconds) / CONST.tickSeconds);
+  for (const c of sortedCrafts(world)) {
+    if (world.crafts.indexOf(c) < 0 || c.nextThinkTick > world.tick) continue;
+    recordTrace(c, thinkCycle(c, world));
+    c.nextThinkTick += cycleTicks;
+  }
+}
+const runTicks = (world, n) => { for (let i = 0; i < n; i++) stepTick(world); };
+// ==== END: SIM ====
+// ==== SECTION: FIXTURES ==== (step 4a)
+// Scenarios as plain data (spec 9.5 and 9A.5). cycles[i].patch is merged (shallow, per craft id) into the craft definitions of that cycle;
+// injectedPoints replace the random sample draws. Hit chances are inputs here (spec 9A.5), not derived.
+// [FIXTURE NOTE] F21 carries one placeholder running move order in every B cycle: the spec says "assume the Basic attack goal wins",
+// and for a craft that is not moving Scout movement (90, or 70 while attacking) would beat Basic attack (45).
+// Scenario C (step 11a): 3 against 3, Scout role, one weapon group each. Positions, preferredRange and preferenceForDanger come from a
+// layout stream of their own (seed + 1000003), so the world's random stream (thinking offsets, ties, hits) starts untouched.
+// [ASSUMED] side A starts in the west half and side B in the east half of the map (x 300 to 2300 u from the centre line), y anywhere in +-2300 u:
+// fully random positions on the 5000 u map often put the sides further apart than anything a craft evaluates (radius 1000).
+// [ASSUMED] preferredRange 400 to 900 in steps of 50, preferenceForDanger -2 to +2 in steps of 0.5, hulls Firefly, Firefly, Mole per side.
+function generateSkirmish(seed) {
+  const lw = makeWorld((seed | 0) + 1000003), r = () => lw.random(), defs = [];
+  for (const side of ['A', 'B']) ['Firefly', 'Firefly', 'Mole'].forEach((hull, i) => {
+    const x = (200 + 1300 * r()) * (side === 'A' ? -1 : 1), y = -1500 + 3000 * r();
+    defs.push({ id: side + (i + 1), side, hull, pos: [Math.round(x), Math.round(y)], radius: CONST.skirmishRadius,
+      preferredRange: 400 + 50 * Math.floor(r() * 11), preferenceForDanger: -2 + 0.5 * Math.floor(r() * 9),
+      groups: [{ id: 'G1', target: null, firing: false }] });
+  });
+  return defs;
+}
+const SCENARIOS = {
+  A: { id: 'A', name: 'Scenario A (spec 9.5)', seed: 1, tick: 0, focus: 'S', shots: [],
+    crafts: [
+      { id: 'S',  side: 'A', hull: 'Firefly', pos: [0, 0] },
+      { id: 'A1', side: 'A', hull: 'Firefly', pos: [150, 0] },
+      { id: 'A2', side: 'A', hull: 'Firefly', pos: [-400, 300] },
+      { id: 'E1', side: 'B', hull: 'Firefly', pos: [700, 100] } ],
+    cycles: [ { label: 'cycle 1: six sample points', injectedPoints: [[180, 40], [-350, 250], [500, -500], [650, 150], [-600, -200], [60, -700]] } ] },
+  B: { id: 'B', name: 'Scenario B (spec 9A.5)', seed: 1, tick: 1000, focus: 'F21',
+    shots: [ { tick: 900, shooterId: 'E1', targetId: 'F21', targetSide: 'A' },    // 10 s ago
+             { tick: 900, shooterId: 'E2', targetId: 'A12', targetSide: 'A' } ],  // E2 shot an ally
+    crafts: [
+      { id: 'F21', side: 'A', hull: 'Firefly', pos: [0, 0], radius: 2000, preferredRange: 500, preferenceForDanger: 1, opportunism: 1, movementOrders: 1,
+        groups: [ { id: 'G1', target: null, firing: false, hitChances: { E1: 0.6, E2: 0.35, E3: 0.55 } } ] },
+      { id: 'A12', side: 'A', hull: 'Firefly', pos: [300, 200] },
+      { id: 'E1', side: 'B', hull: 'Firefly', pos: [900, 0] },
+      { id: 'E2', side: 'B', hull: 'Mole',    pos: [1500, 0] },
+      { id: 'E3', side: 'B', hull: 'Firefly', pos: [1000, 150] } ],
+    cycles: [
+      { label: 'cycle 1: G1 has no target' },
+      { label: 'cycle 2: G1 aimed at E1, cannot fire (900 u)', injectedPoints: [[400, 0], [450, -300], [200, 0], [600, 300], [800, 100]],
+        patch: { F21: { groups: [ { id: 'G1', target: 'E1', firing: false, hitChances: { E1: 0.6, E2: 0.35, E3: 0.55 } } ] } } },
+      { label: 'cycle 3: craft at (450,-300), G1 firing at E1 (541 u), hit chance 10 %',
+        patch: { F21: { pos: [450, -300], groups: [ { id: 'G1', target: 'E1', firing: true, hitChances: { E1: 0.1, E2: 0.35, E3: 0.55 } } ] } } } ] },
+  C: { id: 'C', name: 'Scenario C: skirmish 3 against 3', seed: 1, tick: 0, focus: 'A1', shots: [], generate: generateSkirmish, autoThink: true,
+    cycles: [ { label: 'skirmish 3 against 3, random start (seeded), crafts think on their own' } ] }
+};
+// A fresh world for one cycle of a scenario. overrides: { craftId: { field: value } } (tests vary preferenceForDanger, opportunism).
+function buildScenario(id, cycle, overrides, seed) {   // seed (step 10): optional, replaces the scenario's seed
+  const sc = SCENARIOS[id], cy = sc.cycles[cycle || 0], ov = overrides || {};
+  const useSeed = seed != null ? seed : sc.seed, world = makeWorld(useSeed);
+  world.tick = sc.tick;
+  for (const def of (sc.generate ? sc.generate(useSeed) : sc.crafts)) addCraft(world, Object.assign({}, def, (cy.patch || {})[def.id], ov[def.id]));
+  world.shots = sc.shots.map(s => Object.assign({}, s));
+  world.injectedPoints = cy.injectedPoints ? cy.injectedPoints.map(p => p.slice()) : null;
+  return { world, craft: world.crafts.find(c => c.id === sc.focus), scenario: sc, cycle: cy };
+}
+const formatValue = v => JSON.stringify(Array.isArray(v) ? v.map(x => (typeof x === 'number' ? +x.toFixed(3) : x)) : (typeof v === 'number' ? +v.toFixed(3) : v));
+
+// All checks of handoff section 7 as rows { id, expected, actual, ok }. Shared by the Node harness and the in-page self-check panel.
+// Parameters can be edited in the page, and some values make a scenario impossible: an error inside a check becomes one FAIL row, not a dead panel.
+function runChecks() {
+  const rows = [];
+  try { runChecksInto(rows); } catch (e) { rows.push({ id: 'self-check stopped by an error (an edited parameter probably makes a scenario impossible)', expected: 'no error', actual: String(e && e.message || e), ok: false }); }
+  return rows;
+}
+function runChecksInto(rows) {
+  const near = (a, b, tol) => Math.abs(a - b) <= (tol == null ? 0.01 : tol);
+  const same = (e, a, tol) => (typeof e === 'number' ? typeof a === 'number' && near(e, a, tol) : e === a);
+  function check(id, expected, actual, tol) {
+    const ok = Array.isArray(expected) ? Array.isArray(actual) && expected.length === actual.length && expected.every((v, i) => same(v, actual[i], tol)) : same(expected, actual, tol);
+    rows.push({ id, expected, actual, ok });
+  }
+  const byFactor = (lines, id) => lines.find(l => l.factorId === id);
+
+  // ---- step 1: curves, RNG, sampling ----
+  const cr = TASKS.keepRange.factors[0].points, dq = TASKS.keepRange.action.pointFactors[0].points;
+  check('T14 current range curve', [100, 50, 0, -50, -34, 0, 50, 100, 100], [0.4, 0.6, 0.8, 1.0, 1.08, 1.25, 1.5, 1.75, 2.0].map(r => curve(cr, r)));
+  check('T14b r=1.082 (cycle 3)', -33.67, curve(cr, 540.83 / 500));
+  check('T14c clamp below 0.4', 100, curve(cr, 0.1));
+  check('T16 point distance curve', [-60, 0, 60, 30, 0, -60], [1 / 3, 0.5, 1, 1.5, 2, 3].map(q => curve(dq, q)));
+  check('T16b clamp beyond 3 and below 1/3', [-60, -60], [curve(dq, 5), curve(dq, 0.1)]);
+  const ally = TASKS.moveScout.action.pointFactors[1].points, enemy = TASKS.moveScout.action.pointFactors[0].points;
+  check('ally curve 50 u / 300 u / 70.71 u (9.5 P2)', [-100, 0, -91.7], [curve(ally, 50), curve(ally, 300), curve(ally, dist([-350, 250], [-400, 300]))], 0.05);
+  check('enemy curve at 70.71 u (9.5 P4)', -18.3, curve(enemy, dist([650, 150], [700, 100])), 0.05);
+  const att = TASKS.attackTarget.action.candidateFactors[0].points;
+  check('attack distance curve 900 u / 1500 u / 1011 u', [-27.78, -94.44, -40.13], [curve(att, 900), curve(att, 1500), curve(att, Math.hypot(1000, 150))]);
+  check('hit chance low at 10 % (cycle 3)', 68.97, curve(TASKS.attackTarget.factors[2].points, 0.10));
+  const w1 = makeWorld(7), w2 = makeWorld(7), w3 = makeWorld(8);
+  const s1 = [0, 1, 2].map(() => w1.random()), s2 = [0, 1, 2].map(() => w2.random());
+  check('RNG same seed same stream', s1, s2, 0);
+  check('RNG different seed differs', true, w3.random() !== s1[0]);
+  check('RNG values in [0,1)', true, s1.every(v => v >= 0 && v < 1));
+  const w4 = makeWorld(1), before = w4.draws;
+  const pts = Array.from({ length: 20 }, () => samplePointInDisk(w4, [100, -50], 1000));
+  check('sampling uses 2 draws per point (invariant 5)', 40, w4.draws - before);
+  check('all 20 points inside disk of R=1000 around the craft', true, pts.every(p => dist(p, [100, -50]) <= 1000 + 1e-9));
+  const w5 = makeWorld(3); let inner = 0; const N = 4000;
+  for (let i = 0; i < N; i++) if (dist(samplePointInDisk(w5, [0, 0], 1000), [0, 0]) <= 500) inner++;
+  check('even spread: about 25 % within R/2 (sqrt rule)', 0.25, inner / N, 0.03);
+  check('role data: 2 goals, 3 tasks, radius 1000', [2, 3, 1000], [ROLES.scout.goals.length, Object.keys(TASKS).length, ROLES.scout.roleEvaluationRadius], 0);
+
+  // ---- steps 2 and 3: goal table (9.2), T1 to T8 ----
+  const goalsOf = o => {   // scout at (0,0) with n enemies on a ring of 500 to 900 u
+    const w = makeWorld(1), c = addCraft(w, { id: 'S', side: 'A', hull: 'Firefly', pos: [0, 0], movementOrders: o.mv ? 1 : 0, attackOrders: o.atk ? 1 : 0 });
+    for (let i = 0; i < o.n; i++) { const a = i * 0.9; addCraft(w, { id: 'E' + i, side: 'B', hull: 'Firefly', pos: [(500 + 60 * i) * Math.cos(a), (500 + 60 * i) * Math.sin(a)] }); }
+    w.injectedPoints = [[500, -500]];
+    const tr = thinkCycle(c, w);
+    return { tr, g: Object.fromEntries(tr.goals.map(g => [g.id, g.score])) };
+  };
+  [[{ n: 0 }, 90, -100], [{ n: 1 }, 90, 15], [{ n: 3 }, 90, 45], [{ n: 6 }, 90, 90], [{ n: 7 }, 90, 105],
+   [{ n: 3, atk: 1 }, 70, 45], [{ n: 0, mv: 1 }, -20, -100], [{ n: 1, mv: 1 }, -20, 15], [{ n: 3, mv: 1, atk: 1 }, -40, 45]]
+    .forEach(([o, m, a], i) => { const r = goalsOf(o); check('9.2 row ' + (i + 1), [m, a], [r.g.scoutMovement, r.g.basicAttack]); });
+  let r = goalsOf({ n: 0 });
+  check('T1 placed Move to injected point, score 55, deadline 600 ticks', [true, 55, 600, 0], [!!r.tr.placed && r.tr.placed.taskId === 'moveScout' && r.tr.placed.component === 'hull', r.tr.placed.score, r.tr.placed.deadlineTick, r.tr.draws]);
+  r = goalsOf({ n: 1, mv: 1 });
+  check('T2 attack wins, movement not selectable, no Move evaluated', [true, false, 0], [r.tr.winnerGoalId === 'basicAttack', r.tr.goals[0].eligible, r.tr.tasks.filter(t => t.id === 'moveScout').length]);
+  r = goalsOf({ n: 3 });
+  check('T3 three separate enemy lines (45)', [3, 45], [r.tr.goals[1].contributions.filter(l => l.factorId === 'enemyInRange').length, r.tr.goals[1].score]);
+  { const w = makeWorld(1), c = addCraft(w, { id: 'S', side: 'A', hull: 'Firefly', movementOrders: 1 });
+    addCraft(w, { id: 'E1', side: 'B', hull: 'Firefly', pos: [400, 0] }); addCraft(w, { id: 'E2', side: 'B', hull: 'Firefly', pos: [1100, 0] });
+    const tr = thinkCycle(c, w); check('T4 only the enemy at 400 u counts', [15, 1], [tr.goals[1].score, tr.goals[1].contributions.length]); }
+  r = goalsOf({ n: 0, mv: 1 });
+  check('T5 no goal selectable, nothing placed, no task evaluated', [null, 0, null], [r.tr.winnerGoalId, r.tr.tasks.length, r.tr.placed]);
+  { const w = makeWorld(1), c = addCraft(w, { id: 'S', side: 'A', hull: 'Firefly' });
+    addCraft(w, { id: 'AL', side: 'A', hull: 'Firefly', pos: [100, 0] });
+    addCraft(w, { id: 'E1', side: 'B', hull: 'Firefly', pos: [600, 0] }); addCraft(w, { id: 'E2', side: 'B', hull: 'Firefly', pos: [0, 600] });
+    w.injectedPoints = [[110, 0]]; const tr = thinkCycle(c, w);
+    check('T6 movement 90 vs attack 30, Move vetoed, no attack task, nothing placed', [90, 30, 1, 'vetoed', null], [tr.goals[0].score, tr.goals[1].score, tr.tasks.length, tr.tasks[0].status, tr.placed]); }
+  check('T7 six enemies: exactly one draw (goal tie); three enemies: none', [1, 0], [goalsOf({ n: 6 }).tr.draws, goalsOf({ n: 3 }).tr.draws]);
+  { const w = makeWorld(1), c = addCraft(w, { id: 'S', side: 'A', hull: 'Firefly' });
+    addCraft(w, { id: 'E1', side: 'B', hull: 'Firefly', pos: [1200, 0] }); w.injectedPoints = [[950, 0]];
+    const tr = thinkCycle(c, w);
+    check('T8 enemy outside radius contributes nothing, point (950,0) scores 55', [0, 55], [tr.goals[1].contributions.filter(l => l.factorId === 'enemyInRange').length, tr.placed.score]); }
+
+  // ---- scenario A (spec 9.5) ----
+  { const { world, craft } = buildScenario('A', 0), tr = thinkCycle(craft, world);
+    check('9.5 points P1..P6', [-95, -86.7, 55, 36.7, 55, 55], tr.tasks[0].plan.items.map(i => i.score), 0.05);
+    check('9.5 one tie draw among P3 P5 P6, placed with score 55', [1, 55], [tr.draws, tr.placed.score]); }
+
+  // ---- scenario B cycle 1 (T19) ----
+  { const { world, craft } = buildScenario('B', 0), tr = thinkCycle(craft, world), at = tr.tasks.find(t => t.id === 'attackTarget');
+    const sc = Object.fromEntries(at.plan.items.map(i => [i.id, i.score]));
+    check('B1 goals: Scout movement -20, Basic attack 45 (three enemy lines)', [-20, 45, 3], [tr.goals[0].score, tr.goals[1].score, tr.goals[1].contributions.filter(l => l.factorId === 'enemyInRange').length]);
+    check('T19 cycle 1 candidates E1 E2 E3', [7.22, -106.11, -38.47], [sc.E1, sc.E2, sc.E3]);
+    check('T19 Attack target 57.22 placed on G1 vs E1, deadline 120 s, Keep range not evaluated', [57.22, 'weaponGroup:G1', 'E1', 1000 + 1200, 'notEvaluated'],
+      [tr.placed.score, tr.placed.component, tr.placed.payload.targetId, tr.placed.deadlineTick, tr.tasks.find(t => t.id === 'keepRange').status]);
+    check('T19 E1 components distance, value, hit, shoots us', [-27.78, 10, 0, 25], at.plan.items.find(i => i.id === 'E1').contributions.map(l => l.value));
+    check('T19 E2 components distance, value, hit, shoots allies', [-94.44, 20, -41.67, 10], at.plan.items.find(i => i.id === 'E2').contributions.map(l => l.value)); }
+
+  // ---- scenario B cycle 2 (T20, T17) ----
+  { const { world, craft } = buildScenario('B', 1), tr = thinkCycle(craft, world), kr = tr.tasks.find(t => t.id === 'keepRange'), at = tr.tasks.find(t => t.id === 'attackTarget');
+    check('T20 five points', [20, 65.10, -4, 51.82, -150], kr.plan.items.map(i => i.score));
+    check('T20 Current range +100, danger +10', [100, 10], [byFactor(kr.contributions, 'currentRange').value, byFactor(kr.plan.items[0].contributions, 'danger').value]);
+    check('T20 Keep range 100 placed (best P2 65.10 listed, not added), destination P2', [100, 'P2', 'placed', false, 450, -300],
+      [kr.score, kr.plan.bestId, kr.status, kr.contributions[kr.contributions.length - 1].added, ...tr.placed.payload.point]);
+    check('T20 Attack target -138.47 rejected, best candidate E3, E1 excluded', [-138.47, 'rejected', 'E3', 'E1'], [at.score, at.status, at.plan.bestId, at.plan.excluded[0]]);
+    check('T20 hull task cancelled with reason replaced', true, tr.events.some(e => e.type === 'TaskEnded' && e.reason === 'replaced'));
+    check('T17 P5 has two separate explosion lines (E1, E3); the own zone adds none', [['E1', 'E3'].join(), 0],
+      [kr.plan.items[4].contributions.filter(l => l.factorId === 'explosionZone').map(l => l.objectId).sort().join(), kr.plan.items[0].contributions.filter(l => l.objectId === 'F21').length]);
+    check('T17 P1 has the ally zone of A12 only', 'A12', kr.plan.items[0].contributions.filter(l => l.factorId === 'explosionZone').map(l => l.objectId).join()); }
+  for (const [pref, exp] of [[1, 10], [0, 0], [-3, -30]]) {
+    const { world, craft } = buildScenario('B', 1, { F21: { preferenceForDanger: pref } }), kr = thinkCycle(craft, world).tasks.find(t => t.id === 'keepRange');
+    check('T18 danger at preference ' + pref, exp, byFactor(kr.plan.items[0].contributions, 'danger').value); }
+  for (const [opp, c1, c2] of [[0, 0, 0], [1, 10, 20], [3, 30, 60]]) {
+    const { world, craft } = buildScenario('B', 0, { F21: { opportunism: opp } }), at = thinkCycle(craft, world).tasks.find(t => t.id === 'attackTarget');
+    const v = id => byFactor(at.plan.items.find(i => i.id === id).contributions, 'value').value;
+    check('T23 target value at opportunism ' + opp + ' (cost 100, cost 200)', [c1, c2], [v('E1'), v('E2')]); }
+
+  // ---- scenario B cycle 3 (T21) ----
+  { const { world, craft } = buildScenario('B', 2), tr = thinkCycle(craft, world), at = tr.tasks.find(t => t.id === 'attackTarget'), kr = tr.tasks.find(t => t.id === 'keepRange');
+    check('T21 Attack -46.10 rejected, Keep range -33.67 rejected without points, nothing placed', [-46.10, 'rejected', -33.67, 'rejected', null, null], [at.score, at.status, kr.score, kr.status, kr.plan, tr.placed]);
+    const sc = Object.fromEntries(at.plan.items.map(i => [i.id, i.score]));
+    check('T21 candidates E3 -5.07, E2 -60.78', [-5.07, -60.78], [sc.E3, sc.E2]);
+    check('T21 hit chance low +68.97, all firing -10, all have targets -100', [68.97, -10, -100], ['hitChanceLow', 'allFiring', 'allHaveTargets'].map(id => byFactor(at.contributions, id).value));
+    check('T21 Keep range current range -33.67, not adjusting, not under cover (na line)', [-33.67, false, true], [byFactor(kr.contributions, 'currentRange').value, !!byFactor(kr.contributions, 'adjusting'), !!(byFactor(kr.contributions, 'underCover') || {}).na]); }
+
+  // ---- T27, T28 ----
+  { const got = [], sc = [];
+    for (const d of [300, 400, 500, 625, 750]) {
+      const w = makeWorld(5), c = addCraft(w, { id: 'S', side: 'A', hull: 'Firefly', preferredRange: 500, movementOrders: 1, attackOrders: 1, groups: [{ id: 'G1', target: 'E1' }] });
+      addCraft(w, { id: 'E1', side: 'B', hull: 'Firefly', pos: [d, 0] });
+      const kr = thinkCycle(c, w).tasks.find(t => t.id === 'keepRange'); got.push(kr.status); sc.push(kr.score); }
+    check('T27 Keep range gate at r = 0.6, 0.8, 1.0, 1.25, 1.5', ['placed', 'rejected', 'rejected', 'rejected', 'placed'], got);
+    check('T27 situation scores', [50, 0, -50, 0, 50], sc); }
+  { const { world, craft } = buildScenario('B', 1), ctx = buildSnapshot(craft, world);
+    const gate = evaluateTask(craft, TASKS.keepRange, ctx, world, null, null);
+    const sum = evaluateTask(craft, Object.assign({}, TASKS.keepRange, { pointScoreMode: 'sum' }), ctx, world, null, null);
+    const bp = e => byFactor(e.contributions, 'bestPlan');
+    check('T28 gate 100 vs sum 165.10, both list the best point 65.10', [100, 165.10, 65.10, 65.10, false, true], [gate.score, sum.score, bp(gate).value, bp(sum).value, bp(gate).added, bp(sum).added]); }
+
+  // ---- T24, T30 (D25), T11 ----
+  { const w = makeWorld(1), c = addCraft(w, { id: 'S', side: 'A', hull: 'Firefly', movementOrders: 1, groups: [{ id: 'G1' }, { id: 'G2' }] });
+    addCraft(w, { id: 'E1', side: 'B', hull: 'Firefly', pos: [500, 0] }); const tr = thinkCycle(c, w);
+    check('T24 two groups without targets: both evaluated, one placed per cycle', [2, 1], [tr.tasks.filter(t => t.id === 'attackTarget').length, tr.tasks.filter(t => t.status === 'placed').length]); }
+  { const w = makeWorld(1), c = addCraft(w, { id: 'S', side: 'A', hull: 'Firefly', movementOrders: 1, groups: [{ id: 'G1', target: 'E1' }, { id: 'G2' }] });
+    addCraft(w, { id: 'E1', side: 'B', hull: 'Firefly', pos: [500, 0] }); addCraft(w, { id: 'E2', side: 'B', hull: 'Firefly', pos: [600, 0] });
+    const tr = thinkCycle(c, w), g1 = tr.tasks.find(t => t.groupId === 'G1'), g2 = tr.tasks.find(t => t.groupId === 'G2');
+    check('T30 G2 +50 no target and no -100; G1 no -100 either (a group without a target exists)', [true, false, false],
+      [!!byFactor(g2.contributions, 'noTarget'), !!byFactor(g2.contributions, 'allHaveTargets'), !!byFactor(g1.contributions, 'allHaveTargets')]); }
+  { const rng = makeWorld(999), crowd = Array.from({ length: 20 }, () => samplePointInDisk(rng, [0, 0], 1000));
+    const noPlace = X => { let n = 0; for (let s = 1; s <= 300; s++) { const w = makeWorld(s), c = addCraft(w, { id: 'S', side: 'A', hull: 'Firefly', intelligence: X });
+      crowd.forEach((p, i) => addCraft(w, { id: 'L' + i, side: 'A', hull: 'Firefly', pos: p })); if (!thinkCycle(c, w).placed) n++; } return n / 300; };
+    const f1 = noPlace(1), f20 = noPlace(20);
+    check('T11 share of cycles placing nothing, 20 crowded allies: X=1 far more often than X=20 (rates ' + f1.toFixed(2) + ' / ' + f20.toFixed(2) + ')', [true, true], [f1 > 0.3, f20 < 0.05]); }
+
+  // ---- step 5a: task manager and movement (T9, T10, T12, T13, T29) ----
+  const mv = (px, py) => ({ kind: 'move', point: [px, py] }), atkP = (id) => ({ kind: 'attack', groupId: 'G1', targetId: id });
+  const endedOf = (w, uid) => w.log.find(e => e.type === 'TaskEnded' && e.uid === uid);
+  { const w = makeWorld(2), c = addCraft(w, { id: 'S', side: 'A', hull: 'Firefly' });
+    const t = placeTask(c, w, TASKS.moveScout, 'hull', mv(2000, 0)).inst;
+    runTicks(w, 599); const x599 = c.pos[0], still = getList(c, 'hull').length; runTicks(w, 1); const e = endedOf(w, t.uid);
+    check('T9 move to a target 2000 u away: removed at tick 600 with reason deadline, craft stopped short', [1, 600, 'deadline', true, 0], [still, e && e.tick, e && e.reason, x599 > 990 && x599 < 1010 && c.pos[0] === x599, getList(c, 'hull').length]); }
+  { const w = makeWorld(2), c = addCraft(w, { id: 'S', side: 'A', hull: 'Firefly', groups: [{ id: 'G1' }] }); addCraft(w, { id: 'E1', side: 'B', hull: 'Firefly', pos: [500, 0], hp: 100000 });
+    const t1 = placeTask(c, w, TASKS.moveScout, 'hull', mv(100, 0)).inst, t2 = placeTask(c, w, TASKS.moveScout, 'hull', mv(100, 100)).inst;
+    placeTask(c, w, TASKS.attackTarget, 'weaponGroup:G1', atkP('E1'));
+    const st0 = [t1.state, t2.state]; runTicks(w, 20);
+    check('T10 second move waits, first runs first (straight along x), weapon task fires in parallel', ['running,waiting', true, true], [st0.join(), c.pos[1] === 0 && c.pos[0] > 30, w.log.some(e => e.type === 'Shot')]);
+    runTicks(w, 50); const e1 = endedOf(w, t1.uid);
+    check('T10 first move completes, then the second becomes running and moves up', ['completed', 'running', true], [e1 && e1.reason, t2.state, c.pos[1] > 0]); }
+  { const w = makeWorld(2), c = addCraft(w, { id: 'S', side: 'A', hull: 'Firefly', groups: [{ id: 'G1' }] }); addCraft(w, { id: 'E1', side: 'B', hull: 'Firefly', pos: [500, 0], hp: 100000 });
+    placeTask(c, w, TASKS.moveScout, 'hull', mv(100, 0)); placeTask(c, w, TASKS.moveScout, 'hull', mv(0, 100)); placeTask(c, w, TASKS.attackTarget, 'weaponGroup:G1', atkP('E1'));
+    const r = placeTask(c, w, TASKS.keepRange, 'hull', mv(5, 5));
+    check('T12 replaces cancels both hull tasks (replaced), only the new one remains, weapon task untouched', [2, 1, 'replaced', 1], [r.ended.length, getList(c, 'hull').length, w.log.filter(e => e.type === 'TaskEnded')[0].reason, getList(c, 'weaponGroup:G1').length]); }
+  { const w = makeWorld(2), c = addCraft(w, { id: 'S', side: 'A', hull: 'Firefly', groups: [{ id: 'G1' }] }); addCraft(w, { id: 'E1', side: 'B', hull: 'Firefly', pos: [500, 0], hp: 100000 });
+    const t = placeTask(c, w, TASKS.moveScout, 'hull', mv(1000, 0)).inst; runTicks(w, 50);
+    placeTask(c, w, TASKS.attackTarget, 'weaponGroup:G1', atkP('E1')); runTicks(w, 50);
+    check('T13 an attack order while moving does not interrupt the move (same task, still advancing)', [true, 'running', true], [getList(c, 'hull')[0] === t, t.state, Math.abs(c.pos[0] - 100 * HULLS.Firefly.speed * CONST.tickSeconds) < 0.01]); }
+  { const offs = s => { const w = makeWorld(21); for (let i = 0; i < 100; i++) addCraft(w, { id: 'C' + String(i).padStart(3, '0'), side: 'A', hull: 'Firefly' }); initThinking(w, s); return w.crafts.map(c => c.thinkOffset); };
+    const o15 = offs(15), o15b = offs(15), o30 = offs(30);
+    check('T29 offsets in [0,15), reproducible, not all equal; with 30 s in [0,30) and some above 15', [true, true, true, true, true],
+      [o15.every(v => v >= 0 && v < 15), JSON.stringify(o15) === JSON.stringify(o15b), new Set(o15).size > 1, o30.every(v => v >= 0 && v < 30), Math.max(...o30) > 15]); }
+
+  // ---- step 5b: weapons and combat (T22, T25) ----
+  const duel = o => { const w = makeWorld(o.seed || 4), c = addCraft(w, { id: 'S', side: 'A', hull: 'Firefly', radius: o.radius, groups: [{ id: 'G1' }] });
+    const e = addCraft(w, { id: 'E1', side: 'B', hull: 'Firefly', pos: o.pos, hp: o.hp || 100000 });
+    const t = placeTask(c, w, TASKS.attackTarget, 'weaponGroup:G1', atkP('E1')).inst; return { w, c, e, t }; };
+  { const { w, c, t } = duel({ pos: [400, 0] }); let n = 0; while (!endedOf(w, t.uid) && n++ < 1300) stepTick(w); const e = endedOf(w, t.uid);
+    check('T22 ends on the 5th hit of the group: completed, cause hitsByGroup>=5, 5 hits', ['completed', 'hitsByGroup>=5', 5], [e.reason, e.cause, c.groups[0].hits]); }
+  { const { w, t } = duel({ pos: [400, 0], hp: 10 }); let n = 0; while (!endedOf(w, t.uid) && n++ < 1300) stepTick(w); const e = endedOf(w, t.uid);
+    check('T22 target destroyed: cancelled by targetGone, target removed from the world', ['cancelled', 'targetGone', null], [e.reason, e.cause, findCraft(w, 'E1')]); }
+  { const { w, e: en, t } = duel({ pos: [600, 0] }); runTicks(w, 5); en.pos = [1500, 0]; runTicks(w, 1); const e = endedOf(w, t.uid);
+    check('T22 target beyond the radius: cancelled by targetOutsideRadius', ['cancelled', 'targetOutsideRadius'], [e && e.reason, e && e.cause]); }
+  { const { w, t } = duel({ pos: [1500, 0], radius: 3000 }); runTicks(w, 1199); const alive = !endedOf(w, t.uid); runTicks(w, 1); const e = endedOf(w, t.uid);
+    check('T22 deadline: still queued at tick 1199, removed at tick 1200 (reason deadline)', [true, 1200, 'deadline'], [alive, e && e.tick, e && e.reason]); }
+  { const gate = d => { const { w, c } = duel({ pos: [d, 0] }); runTicks(w, 60); return [w.log.filter(e => e.type === 'Shot').length, c.groups[0].target, c.groups[0].firing]; };
+    const far = gate(700), at = gate(625), near = gate(541);
+    check('T25 at 1.4 x the weapon is prepared (target set) and waits; at exactly 1.25 x and at 1.08 x it fires', [0, 'E1', false, true, true], [far[0], far[1], far[2], at[0] > 0 && at[2], near[0] > 0 && near[2]]); }
+  check('hit chance model: 90 % at 500 u, 1 % at 2000 u, 0 beyond, linear between', [0.9, 0.9, 0.455, 0.01, 0], [hitChanceAt(100), hitChanceAt(500), hitChanceAt(1250), hitChanceAt(2000), hitChanceAt(2001)], 0.001);
+  { const run = () => { const { world } = buildScenario('B', 0); initThinking(world, 15); runTicks(world, 1800);
+      return JSON.stringify([world.crafts.map(c => [c.id, +c.pos[0].toFixed(6), +c.pos[1].toFixed(6), c.hp]), world.log.length, world.draws]); };
+    check('invariant 4: scenario B with thinking, 1800 ticks, two runs with the same seed are identical', true, run() === run()); }
+
+  // ---- step 6: map view maths ----
+  { const v = fitView(makeView(800, 600), [[0, 0], [1500, 0], [-600, 300]]), p = [450, -300], back = screenToWorld(v, worldToScreen(v, p));
+    check('view: world to screen and back is the identity', [450, -300], back, 1e-6);
+    const crafts = [{ id: 'E1', pos: [900, 0] }, { id: 'E3', pos: [1000, 150] }], s = worldToScreen(v, crafts[1].pos);
+    check('pick: 5 px off E3 hits E3; 11.9 px hits; 20 px misses; the nearer of two wins', ['E3', 'E3', null, 'E3'],
+      [pickCraft(v, crafts, s[0] + 3, s[1] + 4)?.id, pickCraft(v, crafts, s[0] + 11.9, s[1])?.id, pickCraft(v, crafts, s[0] + 20, s[1]) ? 'hit' : null, pickCraft(v, crafts, s[0] - 4, s[1] - 3, 50)?.id]);
+    const before = screenToWorld(v, [300, 200]); zoomAt(v, 300, 200, 1.5); const after = screenToWorld(v, [300, 200]);
+    check('zoom keeps the world point under the cursor', before, after, 1e-6); }
+
+  { const { world, craft } = buildScenario('B', 1), tr = thinkCycle(craft, world);
+    check('trace carries pos, radius and reference target for the overlays', [0, 0, 2000, 'E1', 900, 0], [...tr.pos, tr.radius, tr.refTarget.id, ...tr.refTarget.pos]); }
+  // ---- step 8: inspector view-model ----
+  { const { world, craft } = buildScenario('B', 0), tr = thinkCycle(craft, world), rows = goalRows(tr), ba = rows.find(r => r.id === 'basicAttack');
+    const inRange = ba.lines.filter(l => l.label === 'Enemy in range');
+    check('step 8 B cycle 1: Basic attack 45.0 is the winner with three separate "Enemy in range" lines',
+      ['45.0', true, 3, 45, 'E1,E2,E3'], [fmt1(ba.score), ba.winner, inRange.length, ba.total, inRange.map(l => l.objectId).join(',')]);
+    check('step 8 B cycle 1: every per-ship line carries a distance', true, inRange.every(l => l.dist != null && l.dist > 0));
+    check('step 8 B cycle 1: latest decision line names goal, task, target and score',
+      true, /^Basic attack \(45\.0\) \u2192 Attack target on G1 \u2192 E\d, placed \(-?\d+\.\d\d\)/.test(describeDecision(tr)) || describeDecision(tr).indexOf('nothing placed') === 0); }
+  { const { world, craft } = buildScenario('B', 1), tr = thinkCycle(craft, world);
+    check('step 8 latest decision text always starts with goal or "nothing placed"', true, /^(Basic attack|Scout movement|nothing placed)/.test(describeDecision(tr)));
+    check('step 8 no trace gives "no decision yet"', 'no decision yet', describeDecision(null)); }
+
+  { const { world, craft } = buildScenario('B', 1), tr = thinkCycle(craft, world), rows = taskRows(tr), kr = rows.find(r => r.id === 'keepRange'), at = rows.find(r => r.id === 'attackTarget');
+    check('step 9a B cycle 2: Keep range 100.00 with "best point P2 = 65.10 listed, not added (gate)"', [100, 'Best point P2 = 65.10 listed, not added (gate)', 'placed'], [kr.score, kr.bestText, kr.status]);
+    check('step 9a B cycle 2: Attack target -138.47 lists its candidate rows (E1 is already the target, so excluded), best first', [-138.47, 'E3,E2', true], [+at.score.toFixed(2), planRows(tr, at.key).map(r => r.id).join(','), planRows(tr, at.key).every((r, i, a) => i === 0 || a[i - 1].score >= r.score)]);
+    check('step 9a B cycle 2: five points sorted 65.10, 51.82, 20.00, -4.00, -150.00', [65.1, 51.82, 20, -4, -150], planRows(tr, kr.key).map(r => +r.score.toFixed(2)));
+    check('step 9a a row total equals its score', true, planRows(tr, kr.key).every(r => Math.abs(r.total - r.score) < 1e-9)); }
+
+  { const { world, craft } = buildScenario('B', 1); craft.traces = [thinkCycle(craft, world)];
+    const q = queueRows(craft, world), hull = q.find(r => r.component === 'hull'), h = historyRows(craft, world);
+    check('step 9b B cycle 2: hull queue has Keep range running with a 60 s deadline; an earlier hull task ended as replaced',
+      ['Keep range', 'running', 60, true], [hull.live[0].name, hull.live[0].state, hull.live[0].remaining, hull.ended.some(e => e.reason === 'replaced')]);
+    check('step 9b history lists the decision and the replaced event, newest first', ['ended', 'decision'], h.map(x => x.kind));
+    world.tick += 100; check('step 9b remaining deadline counts down with the world clock', 50, queueRows(craft, world)[0].live[0].remaining, 1e-6); }
+
+
+  // ---- step 10: controls (pure helpers behind the top bar) ----
+  { const sumOf = tr => tr.tasks.reduce((m, t) => (m[t.key] = t, m), {});
+    let b = loadFixture('B', 0), tr = thinkNow(b.world, b.craft), t = sumOf(tr);
+    check('step 10 B cycle 1 by think now: Attack target 57.22 placed on G1, Keep range not evaluated', [57.22, 'placed', 'notEvaluated'], [t['attackTarget:G1'].score, t['attackTarget:G1'].status, t.keepRange ? t.keepRange.status : 'absent']);
+    b = loadFixture('B', 1); tr = thinkNow(b.world, b.craft); t = sumOf(tr);
+    check('step 10 B cycle 2 by think now: Keep range 100 placed (point P2 65.10), Attack target -138.47', [100, 'placed', -138.47, 'P2'], [t.keepRange.score, t.keepRange.status, t['attackTarget:G1'].score, t.keepRange.plan.bestId]);
+    check('step 10 fixture points are used once (cleared after the focus craft thinks)', [null, 'P2'], [b.world.injectedPoints, tr.tasks.find(x => x.key === 'keepRange').plan.bestId]);
+    b = loadFixture('B', 2); tr = thinkNow(b.world, b.craft); t = sumOf(tr);
+    check('step 10 B cycle 3 by think now: Attack target -46.10 rejected, Keep range -33.67 rejected, nothing placed', [-46.1, 'rejected', -33.67, 'rejected', null], [t['attackTarget:G1'].score, t['attackTarget:G1'].status, t.keepRange.score, t.keepRange.status, tr.placed]); }
+  { const a = loadFixture('B', 0, 5), a2 = loadFixture('B', 0, 5), c = loadFixture('B', 0, 6);
+    check('step 10 reset with the same seed repeats the stream, another seed differs', [true, true], [a.world.random() === a2.world.random(), a.world.random() !== c.world.random()]);
+    check('step 10 seed field is stored in the world', [5, 6], [a.world.seed, c.world.seed]); }
+  { const b = loadFixture('B', 0), w = b.world; enableThinking(w, 5);
+    const offs = w.crafts.map(c => c.thinkOffset);
+    check('step 10 think cycle field: offsets lie in 0 to 5 s, one draw per craft', [true, w.crafts.length], [offs.every(o => o >= 0 && o < 5), w.draws]);
+    const c = w.crafts[0], stop = nextThinkStop(w, c), first = c.nextThinkTick;
+    const r1 = advanceTicks(w, 100000, { stopTick: stop }), before = c.lastTrace;
+    check('step 10 run to next think pauses just before the think (no new decision yet)', [first - 1, true], [w.tick, before === undefined || c.nextThinkTick === first]);
+    const stop2 = nextThinkStop(w, c); advanceTicks(w, 100000, { stopTick: stop2 });
+    check('step 10 second press runs the one tick that contains the think and pauses after it', [first, first + 50, true], [w.tick, c.nextThinkTick, c.lastTrace !== before && c.lastTrace.tick === first]);
+    const r3 = advanceTicks(w, 100000, { craftId: c.id, pauseOnThink: true });
+    check('step 10 pause when selected craft thinks: stops on the tick of its next cycle (5 s later)', first + 50, w.tick); }
+  { const mk = () => { const w = loadFixture('B', 0, 3).world; enableThinking(w, 15); advanceTicks(w, 600); return w; };
+    const w1 = mk(), w2 = mk();
+    check('step 10 free run is reproducible for a seed (positions and draw count)', true, JSON.stringify(w1.crafts.map(c => c.pos)) === JSON.stringify(w2.crafts.map(c => c.pos)) && w1.draws === w2.draws); }
+
+  // ---- step 11a: scenario C, the skirmish ----
+  { const defs = generateSkirmish(1), again = generateSkirmish(1), other = generateSkirmish(2);
+    check('step 11a C layout: 3 + 3 crafts, Firefly, Firefly, Mole per side, one group G1 each, radius = skirmishRadius', ['A1,A2,A3,B1,B2,B3', 'Firefly,Firefly,Mole,Firefly,Firefly,Mole', true, true],
+      [defs.map(d => d.id).join(), defs.map(d => d.hull).join(), defs.every(d => d.groups.length === 1 && d.groups[0].id === 'G1'), defs.every(d => d.radius === CONST.skirmishRadius)]);
+    check('step 11a C parameters: preferredRange 400 to 900 (steps of 50), preferenceForDanger -2 to +2 (steps of 0.5), sides apart', [true, true, true],
+      [defs.every(d => d.preferredRange >= 400 && d.preferredRange <= 900 && d.preferredRange % 50 === 0), defs.every(d => d.preferenceForDanger >= -2 && d.preferenceForDanger <= 2 && (d.preferenceForDanger * 2) % 1 === 0), defs.every(d => d.side === 'A' ? d.pos[0] < 0 : d.pos[0] > 0)]);
+    check('step 11a C layout is seeded: same seed same layout, another seed differs', [true, true], [JSON.stringify(defs) === JSON.stringify(again), JSON.stringify(defs) !== JSON.stringify(other)]); }
+  { const run = () => { const b = loadFixture('C', 0, 10), w = b.world; enableThinking(w, 15); let n = 0, res = null;
+      while (n < 36000 && !(res = skirmishResult(w))) { stepTick(w); n++; }
+      return { w, res, offsets: JSON.stringify(w.crafts.map(c => c.thinkOffset)) }; };
+    const r1 = run(), r2 = run(), log = r1.w.log, count = t => log.filter(l => l.type === t).length;
+    check('step 11a C seed 10 runs to the end without error: one side wins, shots fired, craft removed', [true, 'B', true, true], [!!r1.res, r1.res && r1.res.winner, count('Shot') > 0, count('Destroyed') >= 1]);
+    check('step 11a C result is reproducible (end tick, survivors, random draws)', [true, true], [r1.res.tick === r2.res.tick && r1.w.crafts.map(c => c.id).join() === r2.w.crafts.map(c => c.id).join(), r1.w.draws === r2.w.draws]);
+    const fresh = loadFixture('C', 0, 10).world; enableThinking(fresh, 15);
+    check('step 11a C crafts think on their own at different offsets (6 crafts, all thought, offsets differ)', [6, true, true], [fresh.crafts.length, r1.w.crafts.length === 0 || r1.w.crafts.some(c => c.traces && c.traces.length > 1), new Set(fresh.crafts.map(c => c.thinkOffset)).size === 6]);
+    check('step 11a skirmishResult: null while both sides live; winner when one side is gone', [null, 'B'], [skirmishResult(fresh), r1.res.winner]); }
+  { const prev = CONST.mapClamp, b = loadFixture('C', 0, 3), w = b.world; enableThinking(w, 15);
+    for (let i = 0; i < 20000 && !skirmishResult(w); i++) stepTick(w);
+    check('step 11a map clamp: no craft leaves the 5000 u map in a long run', true, w.crafts.every(c => Math.abs(c.pos[0]) <= CONST.worldSize / 2 + 20 && Math.abs(c.pos[1]) <= CONST.worldSize / 2 + 20));
+    check('step 11a map clamp keeps injected fixture points as given (B cycle 2 still reproduces P2)', 'P2', (() => { const f = loadFixture('B', 1); return thinkNow(f.world, f.craft).tasks.find(x => x.key === 'keepRange').plan.bestId; })()); }
+
+  // ---- demo UI extras: shot arrows data and role select ----
+  { const allShots = [], w2 = loadFixture('C', 0, 10).world, seen = new Set(); enableThinking(w2, 15);
+      for (let i = 0; i < 4500; i++) { stepTick(w2); for (const s of w2.shots) if (!seen.has(s)) { seen.add(s); allShots.push(s); } }
+      check('step 11c shot arrows: every shot records from, to (2 coordinates) and whether it hit', true, allShots.length > 0 && allShots.every(s => s.from.length === 2 && s.to.length === 2 && typeof s.hit === 'boolean'));
+      check('step 11c shot arrows: the hit flags match the Hit events of the log', w2.log.filter(l => l.type === 'Hit').length, allShots.filter(s => s.hit).length); }
+  { const mkB = () => loadFixture('B', 0), goalsOf = tr => tr.goals.map(g => g.id).join();
+    let b = mkB(); setRole(b.craft, 'wanderer'); let tr = thinkNow(b.world, b.craft);
+    check('step 11c role Wanderer: only Scout movement is scored, radius 1000 (the fixture radius 2000 belonged to the old role)', ['scoutMovement', 1000], [goalsOf(tr), tr.radius]);
+    b = mkB(); setRole(b.craft, 'gunner'); tr = thinkNow(b.world, b.craft);
+    check('step 11c role Gunner: only Basic attack is scored, radius 1000', ['basicAttack', 1000], [goalsOf(tr), tr.radius]);
+    b = mkB(); setRole(b.craft, 'longScout'); tr = thinkNow(b.world, b.craft);
+    check('step 11c role Long scout: both goals, radius 2000', ['scoutMovement,basicAttack', 2000], [goalsOf(tr), tr.radius]);
+    b = mkB(); setRole(b.craft, 'scout'); tr = thinkNow(b.world, b.craft);
+    check('step 11c choosing the same role changes nothing: B cycle 1 still 57.22 with its own radius 2000', [57.22, 2000], [tr.tasks.find(t => t.key === 'attackTarget:G1').score, tr.radius]);
+    let threw = false; try { setRole(b.craft, 'nope'); } catch (e) { threw = true; }
+    check('step 11c an unknown role is refused', [true, 'scout'], [threw, b.craft.role]); }
+}
+// ==== END: FIXTURES ====
+// ==== SECTION: VIEWMODEL ==== (step 8)
+// Pure text and row building for the inspector; reads only a DecisionTrace, so it is checked in Node.
+const fmt1 = v => v.toFixed(2).replace(/0$/, '');               // 45 -> "45.0", 33.33 -> "33.33"
+const fmt2 = v => v.toFixed(2);
+const humanize = id => { const t = String(id).replace(/([A-Z])/g, ' $1').toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
+function taskLabel(t, withGroup) { return humanize(t.id) + (withGroup && t.groupId ? ' on ' + t.groupId : ''); }
+function payloadText(p) {
+  if (!p) return '';
+  if (p.kind === 'attack') return p.targetId != null ? ' \u2192 ' + p.targetId : '';
+  if (p.kind === 'move' && p.point) return ' \u2192 (' + p.point.map(v => Math.round(v)).join(', ') + ')';
+  return '';
+}
+// One-line summary of the latest decision (handoff step 8).
+function describeDecision(tr) {
+  if (!tr) return 'no decision yet';
+  const goals = tr.goals.map(g => humanize(g.id) + ' ' + fmt1(g.score)).join(', ');
+  if (!tr.winnerGoalId) return 'nothing placed: no goal is eligible (' + goals + ')';
+  const win = tr.goals.find(g => g.id === tr.winnerGoalId), head = humanize(win.id) + ' (' + fmt1(win.score) + ')';
+  const dup = id => tr.tasks.filter(t => t.id === id).length > 1;
+  if (tr.placed) {
+    const t = tr.tasks.find(x => x.status === 'placed');
+    const others = tr.tasks.filter(x => x !== t && x.status !== 'notEvaluated').map(x => taskLabel(x, dup(x.id)) + ' ' + fmt2(x.score));
+    return head + ' \u2192 ' + taskLabel(t, true) + payloadText(tr.placed.payload).replace(/^/, '') + ', placed (' + fmt2(t.score) + ')' +
+      (others.length ? '; not chosen: ' + others.join(', ') : '');
+  }
+  const dropped = tr.tasks.find(x => x.status === 'dropped');
+  if (dropped) return head + ' \u2192 ' + taskLabel(dropped, true) + payloadText(dropped.plan && dropped.plan.payload) + ', dropped: ' + dropped.reason;
+  const list = tr.tasks.map(t => taskLabel(t, dup(t.id)) + (t.status === 'notEvaluated' ? ' not evaluated' : ' ' + fmt2(t.score) + (t.status === 'vetoed' ? ' (vetoed)' : ''))).join(', ');
+  return 'nothing placed: ' + list;
+}
+// One display line of a contribution (object id, distance, value; na and listed-only lines are marked).
+function describeLine(l) {
+  return { label: l.label, objectId: l.objectId || null, dist: l.dist != null ? Math.round(l.dist) : null, value: l.value,
+    na: !!l.na, note: l.na ? (l.note || 'does not apply') : (l.added === false ? 'listed, not added' : ''), metric: l.metric != null ? l.metric : null };
+}
+function goalRows(tr) {
+  if (!tr) return [];
+  return tr.goals.map(g => ({ id: g.id, name: humanize(g.id), score: g.score, eligible: g.eligible, winner: g.id === tr.winnerGoalId,
+    lines: g.contributions.map(describeLine), total: sumLines(g.contributions) }));
+}
+const STATUS_TEXT = { placed: 'placed', rejected: 'rejected', vetoed: 'vetoed', notEvaluated: 'not evaluated', dropped: 'dropped', placeable: 'placeable' };
+// Tasks of the winning goal (step 9a). The "Best point/candidate" line is lifted out of the factor lines into `best`.
+function taskRows(tr) {
+  if (!tr) return [];
+  return tr.tasks.map(t => {
+    const bl = t.contributions.find(l => l.factorId === 'bestPlan'), kindWord = t.plan && t.plan.kind === 'points' ? 'point' : 'candidate';
+    const best = bl ? { id: bl.objectId, score: bl.value, added: bl.added !== false } : null;
+    return { key: t.key, id: t.id, name: taskLabel(t, !!t.groupId), status: t.status, statusText: STATUS_TEXT[t.status] || t.status, mode: t.mode, reason: t.reason,
+      score: t.score, lines: t.contributions.filter(l => l.factorId !== 'bestPlan').map(describeLine), best,
+      bestText: best ? 'Best ' + kindWord + ' ' + best.id + ' = ' + fmt2(best.score) + (best.added ? ', added to the total' : ' listed, not added (' + t.mode + ')') : '',
+      planKind: t.plan ? t.plan.kind : null, itemCount: t.plan ? t.plan.items.length : 0, total: sumLines(t.contributions) };
+  });
+}
+// Evaluated objects of one task: every sample point or candidate, best score first, with its factor lines.
+function planRows(tr, taskKey) {
+  const t = tr && tr.tasks.find(x => x.key === taskKey);
+  if (!t || !t.plan) return [];
+  return t.plan.items.map(it => ({ id: it.id, pos: it.pos, score: it.score, best: it.id === t.plan.bestId, lines: it.contributions.map(describeLine), total: sumLines(it.contributions) }))
+    .sort((a, b) => b.score - a.score);
+}
+// Task queue per component (step 9b): live tasks in execution order, then the most recent ended ones (from world.log).
+const taskName = id => id === 'placeholder' ? 'Placeholder order' : humanize(id);
+function queueRows(craft, world) {
+  const comps = Object.keys(craft.tasks).sort((a, b) => (a === 'hull' ? -1 : b === 'hull' ? 1 : a < b ? -1 : 1));
+  return comps.map(comp => {
+    const live = craft.tasks[comp].map((t, i) => ({ order: i + 1, uid: t.uid, name: taskName(t.taskId), payload: payloadText(t.payload).replace(/^ \u2192 /, ''), state: t.state,
+      remaining: Number.isFinite(t.deadlineTick) ? Math.max(0, (t.deadlineTick - world.tick) * CONST.tickSeconds) : null,
+      cancel: (TASKS[t.taskId] && TASKS[t.taskId].cancelWhen.length) ? TASKS[t.taskId].cancelWhen.join(', ') : 'none' }));
+    const ended = world.log.filter(e => e.type === 'TaskEnded' && e.craftId === craft.id && e.component === comp).slice(-5).reverse()
+      .map(e => ({ name: taskName(e.taskId), payload: payloadText(e.payload).replace(/^ \u2192 /, ''), reason: e.reason, cause: e.cause, tick: e.tick, time: e.tick * CONST.tickSeconds }));
+    return { component: comp, label: comp === 'hull' ? 'hull' : 'weapon group ' + comp.split(':')[1], live, ended };
+  });
+}
+// History (step 9b): the last 20 decisions and the last 20 TaskEnded events of the craft, newest first.
+function historyRows(craft, world) {
+  const dec = (craft.traces || []).slice(-20).map(tr => ({ kind: 'decision', tick: tr.tick, time: tr.time, text: describeDecision(tr), trace: tr }));
+  const end = world.log.filter(e => e.type === 'TaskEnded' && e.craftId === craft.id).slice(-20)
+    .map(e => ({ kind: 'ended', tick: e.tick, time: e.tick * CONST.tickSeconds, text: taskName(e.taskId) + (e.component !== 'hull' ? ' (' + e.component.split(':')[1] + ')' : '') + ' ended: ' + e.reason + (e.cause ? ' (' + e.cause + ')' : '') }));
+  return dec.concat(end).sort((a, b) => b.tick - a.tick || (a.kind === 'ended' ? -1 : 1));
+}
+// ==== END: VIEWMODEL ====
+// ==== SECTION: CONTROLS ==== (step 10; pure, the top bar only calls these)
+// Fixtures A and B are single-cycle states: crafts have no think timer until enableThinking is called (checkbox "crafts think on their own").
+function loadFixture(id, cycle, seed) {
+  const b = buildScenario(id, cycle, null, seed);
+  b.world.focusId = b.scenario.focus;
+  return b;
+}
+// Forces one cycle for a craft (button "think now"). The craft's own schedule (nextThinkTick) is not moved.
+// Fixture sample points belong to the focus craft of the cycle: they are used once, then cleared.
+function thinkNow(world, craft) {
+  const tr = recordTrace(craft, thinkCycle(craft, world));
+  if (craft.id === world.focusId) world.injectedPoints = null;
+  return tr;
+}
+// D13: gives every craft a thinking offset (one draw each, craft id order) and the cycle length; injected fixture points are dropped.
+function enableThinking(world, secs) { world.injectedPoints = null; initThinking(world, secs); }
+function setThinkSeconds(world, secs) { world.thinkCycleSeconds = secs; }   // new length for the cycles after the next think; offsets stay
+// Tick at which "run to next think" pauses: just before the craft's next think, or (already just before) the tick that contains the think.
+function nextThinkStop(world, craft) {
+  if (!craft || !Number.isFinite(craft.nextThinkTick)) return null;
+  const think = Math.max(craft.nextThinkTick, world.tick + 1);
+  return think - 1 > world.tick ? think - 1 : think;
+}
+// Runs up to maxTicks ticks. opts: { stopTick, craftId, pauseOnThink }. Returns { ticks, stop: 'tick' | 'think' | null }.
+function advanceTicks(world, maxTicks, opts) {
+  const o = opts || {};
+  for (let i = 0; i < maxTicks; i++) {
+    const c = o.craftId != null ? findCraft(world, o.craftId) : null, prev = c ? c.lastTrace : null;
+    stepTick(world);
+    if (o.stopTick != null && world.tick >= o.stopTick) return { ticks: i + 1, stop: 'tick' };
+    if (o.pauseOnThink && c && c.lastTrace !== prev) return { ticks: i + 1, stop: 'think' };
+  }
+  return { ticks: maxTicks, stop: null };
+}
+// Scenario C ends when one side has no craft left. Returns null while both sides are alive, else { winner: side | null, tick }.
+function skirmishResult(world) {
+  const sides = new Set(world.crafts.map(c => c.side));
+  if (sides.size >= 2) return null;
+  return { winner: sides.size ? [...sides][0] : null, tick: world.tick };
+}
+// Changes a craft's role (the select in the inspector). Takes effect at the craft's next decision. A radius of the craft's own (fixtures, scenario C)
+// belongs to the old role, so it is dropped and the new role's roleEvaluationRadius applies. The same role again changes nothing.
+function setRole(craft, roleId) {
+  if (!ROLES[roleId]) throw new Error('unknown role ' + roleId);
+  if (craft.role !== roleId) { craft.role = roleId; delete craft.radius; }
+  return ROLES[roleId].roleEvaluationRadius;
+}
+// ==== END: CONTROLS ====
+// ==== ENGINE-END ====
+
+// ==== SECTION: UI ==== (steps 6 to 10)
+// Shared state: the scenario loaded with "Load into map". running/speed are driven by the top-bar controls of a later step.
+const demo = { histTrace: null, hover: null, scrollTo: null, scenarioId: null, cycle: null, world: null, craft: null, selectedId: null, running: false, speed: 1, thinkTrace: null, thinkUntil: 0, seed: 1, thinkSecs: CONST.thinkCycleSeconds, auto: false, pauseOnThink: false, runStop: null, runKind: null, result: null, showShots: true };
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const $ = id => document.getElementById(id);
+
+// ---- map: canvas, view, drawing ----
+function screenToMap(p) {   // inverse of worldToScreen, rounded to whole units
+  const o = worldToScreen(view, [0, 0]), u = worldToScreen(view, [1, 1]);
+  return [0, 1].map(i => Math.round((p[i] - o[i]) / (u[i] - o[i])));
+}
+const canvas = $('map'), wrap = $('mapwrap'), g2 = canvas.getContext('2d');
+const view = makeView(800, 600);
+let dpr = 1, dirty = true;
+function resize() {
+  const r = wrap.getBoundingClientRect();
+  dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1, Math.round(r.width * dpr)); canvas.height = Math.max(1, Math.round(r.height * dpr));
+  const keep = view.scale / Math.min(view.w, view.h);   // keep the zoom relative to the canvas size
+  view.w = Math.max(1, r.width); view.h = Math.max(1, r.height); view.scale = keep * Math.min(view.w, view.h);
+  dirty = true;
+}
+function fitToScenario() {
+  if (!demo.world) return;
+  const h = CONST.worldSize / 2, pts = demo.world.crafts.map(c => c.pos);
+  fitView(view, pts.length ? pts : [[-h, -h], [h, h]], 3000);   // an empty map shows the whole world dirty = true;
+}
+// ---- overlays for the selected craft; decision data comes only from its stored DecisionTrace (craft.lastTrace) ----
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const scoreColour = s => 'hsl(' + Math.round(60 + 60 * clamp(s / 100, -1, 1)) + ',75%,45%)';   // -100 red, 0 yellow, +100 green
+function circleAt(p, rWorld) { const s = worldToScreen(view, p); g2.beginPath(); g2.arc(s[0], s[1], rWorld * view.scale, 0, 2 * Math.PI); g2.stroke(); }
+function drawUnder(sel, col) {
+  if ($('optDanger') && $('optDanger').checked) {
+    g2.setLineDash([4, 4]); g2.lineWidth = 1; g2.globalAlpha = 0.55;
+    for (const c of demo.world.crafts) { g2.strokeStyle = c.side === 'A' ? col('--ally') : col('--enemy'); circleAt(c.pos, HULLS[c.hull].dangerLarge); }
+    g2.globalAlpha = 1; g2.setLineDash([]);
+  }
+  const tr = traceOf(sel);
+  if (!tr) return;
+  g2.setLineDash([8, 6]); g2.lineWidth = 1.5; g2.strokeStyle = col('--sel'); g2.globalAlpha = 0.8;   // evaluation radius, where the craft decided
+  circleAt(tr.pos, tr.radius);
+  g2.globalAlpha = 1; g2.setLineDash([]);
+}
+function drawOver(sel, col) {
+  if (!sel) return;
+  const orders = (sel.tasks.hull || []).filter(t => t.payload && t.payload.point).map(t => t.payload.point);
+  if (orders.length) {                                                                  // movement orders as a polyline with end dots
+    g2.strokeStyle = col('--sel'); g2.fillStyle = col('--sel'); g2.lineWidth = 1.5; g2.beginPath();
+    let s = worldToScreen(view, sel.pos); g2.moveTo(s[0], s[1]);
+    for (const p of orders) { s = worldToScreen(view, p); g2.lineTo(s[0], s[1]); }
+    g2.stroke();
+    for (const p of orders) { s = worldToScreen(view, p); g2.beginPath(); g2.arc(s[0], s[1], 3, 0, 2 * Math.PI); g2.fill(); }
+  }
+  const tr = traceOf(sel);
+  g2.font = '10px system-ui, sans-serif';
+  if (!tr) { g2.fillStyle = col('--muted'); g2.fillText('No decision stored for ' + sel.id + ' yet.', 8, 34); return; }
+  if (demo.histTrace) { g2.fillStyle = col('--bad'); g2.font = 'bold 12px system-ui, sans-serif'; g2.fillText('HISTORICAL decision, tick ' + tr.tick + ' (back to live in the inspector)', 8, 18); }
+  tr.tasks.forEach((t, ti) => {
+    if (!t.plan || (demo.histTrace && t.plan.kind !== 'points')) return;   // past decision: enemy positions are not shown
+    t.plan.items.forEach((it, k) => {
+      const s = worldToScreen(view, it.pos), best = it.id === t.plan.bestId;
+      if (t.plan.kind === 'points') {
+        g2.fillStyle = scoreColour(it.score); g2.beginPath(); g2.arc(s[0], s[1], 4, 0, 2 * Math.PI); g2.fill();
+        if (best) { g2.strokeStyle = col('--ink'); g2.lineWidth = 2; g2.beginPath(); g2.arc(s[0], s[1], 8, 0, 2 * Math.PI); g2.stroke(); }
+        g2.fillStyle = col('--ink'); g2.fillText(it.score.toFixed(2), s[0] + 7, s[1] - 7);
+      } else {                                                                              // candidate enemies: score under the name
+        if (best) { g2.strokeStyle = scoreColour(it.score); g2.lineWidth = 2; g2.beginPath(); g2.arc(s[0], s[1], 10, 0, 2 * Math.PI); g2.stroke(); }
+        g2.fillStyle = scoreColour(it.score); g2.fillText('cand ' + it.score.toFixed(2), s[0] - 14, s[1] + 26 + ti * 0);
+      }
+    });
+  });
+  if (demo.hover) {                                                                        // hover link: mark the object of the hovered inspector row
+    const [tk, iid] = demo.hover.split('|'), t = tr.tasks.find(x => x.key === tk), it = t && t.plan && t.plan.items.find(x => String(x.id) === iid);
+    if (it && it.pos && (!demo.histTrace || t.plan.kind === 'points')) { const s = worldToScreen(view, it.pos); g2.strokeStyle = col('--sel'); g2.lineWidth = 3; g2.beginPath(); g2.arc(s[0], s[1], 15, 0, 2 * Math.PI); g2.stroke();
+      g2.fillStyle = col('--sel'); g2.font = 'bold 11px system-ui, sans-serif'; g2.fillText(iid, s[0] + 16, s[1] + 4); g2.font = '10px system-ui, sans-serif'; }
+  }
+  const at = worldToScreen(view, tr.pos), now = worldToScreen(view, sel.pos);
+  if (demo.histTrace || Math.hypot(at[0] - now[0], at[1] - now[1]) > 8) {                    // where the craft was when it decided
+    g2.strokeStyle = g2.fillStyle = col('--sel'); g2.lineWidth = 2; g2.beginPath(); g2.arc(at[0], at[1], 9, 0, 2 * Math.PI);
+    g2.moveTo(at[0] - 13, at[1]); g2.lineTo(at[0] + 13, at[1]); g2.moveTo(at[0], at[1] - 13); g2.lineTo(at[0], at[1] + 13); g2.stroke();
+    g2.fillText('decided here', at[0] + 12, at[1] + 18);
+  }
+  if (tr.refTarget && !demo.histTrace) {                                                                       // reference target (D18): diamond and tag
+    const s = worldToScreen(view, tr.refTarget.pos), d = 10;
+    g2.strokeStyle = col('--ink'); g2.lineWidth = 1.5; g2.beginPath();
+    g2.moveTo(s[0], s[1] - d); g2.lineTo(s[0] + d, s[1]); g2.lineTo(s[0], s[1] + d); g2.lineTo(s[0] - d, s[1]); g2.closePath(); g2.stroke();
+    g2.fillStyle = col('--ink'); g2.fillText('ref', s[0] - d - 16, s[1] - d);
+  }
+}
+// Shot arrows: shooter to target at the moment of firing; side colour of the shooter; solid = hit, dashed = miss. Visible for SHOT_TICKS of world
+// time, and at least SHOT_MS of real time (so a shot is still seen at 16x). Redrawn while the world runs.
+const SHOT_TICKS = 20, SHOT_MS = 400, shotSeen = new WeakMap();
+function drawShots(world, col) {
+  const nowMs = Date.now(), sideOf = id => { const c = world.crafts.find(x => x.id === id); return c ? c.side : null; };
+  for (const sh of world.shots) {
+    if (!sh.from) continue;
+    if (!shotSeen.has(sh)) shotSeen.set(sh, nowMs);
+    const a = Math.max(1 - (world.tick - sh.tick) / SHOT_TICKS, 1 - (nowMs - shotSeen.get(sh)) / SHOT_MS);
+    if (a <= 0) continue;
+    const p = worldToScreen(view, sh.from), q = worldToScreen(view, sh.to), len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (len < 1) continue;
+    const ux = (q[0] - p[0]) / len, uy = (q[1] - p[1]) / len, a0 = [p[0] + ux * 9, p[1] + uy * 9], a1 = [q[0] - ux * 9, q[1] - uy * 9];
+    const shooterSide = world.crafts.some(c => c.id === sh.shooterId) ? sideOf(sh.shooterId) : (sh.targetSide === 'A' ? 'B' : 'A');
+    g2.save(); g2.globalAlpha = Math.min(1, a); g2.strokeStyle = g2.fillStyle = shooterSide === 'A' ? col('--ally') : col('--enemy');
+    g2.lineWidth = sh.hit ? 2.5 : 1.5; g2.setLineDash(sh.hit ? [] : [5, 4]);
+    g2.beginPath(); g2.moveTo(a0[0], a0[1]); g2.lineTo(a1[0], a1[1]); g2.stroke(); g2.setLineDash([]);
+    const hx = a1[0], hy = a1[1], L = 9;   // arrow head at the target end
+    g2.beginPath(); g2.moveTo(hx, hy); g2.lineTo(hx - ux * L - uy * L * 0.45, hy - uy * L + ux * L * 0.45); g2.lineTo(hx - ux * L + uy * L * 0.45, hy - uy * L - ux * L * 0.45); g2.closePath(); g2.fill();
+    g2.restore();
+  }
+}
+function draw() {
+  const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
+  g2.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g2.clearRect(0, 0, view.w, view.h);
+  const half = CONST.worldSize / 2, line = (a, b) => { const p = worldToScreen(view, a), q = worldToScreen(view, b); g2.beginPath(); g2.moveTo(p[0], p[1]); g2.lineTo(q[0], q[1]); g2.stroke(); };
+  g2.lineWidth = 1; g2.strokeStyle = col('--line'); g2.globalAlpha = 0.45;
+  for (let k = -half; k <= half; k += 500) { line([k, -half], [k, half]); line([-half, k], [half, k]); }
+  g2.globalAlpha = 1; g2.lineWidth = 2;
+  const c0 = worldToScreen(view, [-half, -half]), c1 = worldToScreen(view, [half, half]);
+  g2.strokeRect(c0[0], c0[1], c1[0] - c0[0], c1[1] - c0[1]);
+  g2.font = '11px system-ui, sans-serif'; g2.fillStyle = col('--muted'); g2.textBaseline = 'alphabetic';
+  g2.fillText('grid 500 u, world ' + CONST.worldSize + ' u' + (demo.mouse ? '   mouse ' + screenToMap(demo.mouse).join(', ') : ''), 8, view.h - 8);
+  if (!demo.world) { g2.fillText('Pick a scenario in the top bar to start.', 8, 18); return; }
+  const selC = demo.world.crafts.find(c => c.id === demo.selectedId) || null;
+  drawUnder(selC, col);
+  for (const c of demo.world.crafts) {            // destroyed crafts are no longer in the list
+    const s = worldToScreen(view, c.pos), { iconSize: r, iconShape: shape, hp: maxHp } = HULLS[c.hull];
+    const colour = c.side === 'A' ? col('--ally') : col('--enemy');
+    g2.fillStyle = colour; g2.beginPath();
+    if (shape === 'square') g2.rect(s[0] - r, s[1] - r, 2 * r, 2 * r);
+    else if (shape === 'triangle') { g2.moveTo(s[0], s[1] - 1.3 * r); g2.lineTo(s[0] + 1.15 * r, s[1] + 0.8 * r); g2.lineTo(s[0] - 1.15 * r, s[1] + 0.8 * r); g2.closePath(); }
+    else g2.arc(s[0], s[1], r, 0, 2 * Math.PI);
+    g2.fill();
+    g2.fillStyle = col('--ink'); g2.fillText(c.id, s[0] + r + 3, s[1] - r);
+    g2.strokeStyle = colour; g2.lineWidth = 1; g2.strokeRect(s[0] - 10.5, s[1] + r + 3.5, 20, 3);   // hull bar
+    g2.fillStyle = colour; g2.fillRect(s[0] - 10, s[1] + r + 4, 19 * Math.max(0, Math.min(1, c.hp / maxHp)), 2);
+  }
+  if (demo.showShots) drawShots(demo.world, col);
+  drawOver(selC, col);
+  const sel = selC;
+  if (sel) { const s = worldToScreen(view, sel.pos); g2.strokeStyle = col('--sel'); g2.lineWidth = 2; g2.beginPath(); g2.arc(s[0], s[1], Math.max(12, HULLS[sel.hull].iconSize * 1.5 + 3), 0, 2 * Math.PI); g2.stroke(); }
+}
+// Fixed-step loop: real time is turned into whole 0.1 s ticks while demo.running; drawing happens only when something changed.
+let lastFrame = null, acc = 0;
+function frame(now) {
+  const dt = lastFrame == null ? 0 : Math.min(0.25, (now - lastFrame) / 1000); lastFrame = now;
+  if (demo.running && demo.world) {
+    acc = Math.min(acc + dt * demo.speed, 5);
+    const n = Math.min(50, Math.floor(acc / CONST.tickSeconds));
+    if (n > 0) {
+      const r = advanceTicks(demo.world, n, { stopTick: demo.runStop, craftId: demo.selectedId, pauseOnThink: demo.pauseOnThink });
+      acc -= r.ticks * CONST.tickSeconds; dirty = true;
+      if (r.stop) stopRun(r.stop);
+      else if ((SCENARIOS[demo.scenarioId] || {}).generate) { const res = skirmishResult(demo.world); if (res) { demo.result = res; stopRun('end'); } }
+    }
+  } else acc = 0;
+  const selNow = demo.world && demo.world.crafts.find(c => c.id === demo.selectedId);
+  if (selNow && selNow.lastTrace !== demo.thinkTrace) { demo.thinkTrace = selNow.lastTrace; demo.thinkUntil = now + 1000; dirty = true; }   // "thinking" for about 1 s of real time after a cycle
+  if (demo.thinkUntil && now >= demo.thinkUntil) { demo.thinkUntil = 0; dirty = true; }
+  if (dirty) { dirty = false; updateClock(); renderInspector(now); draw(); }
+  requestAnimationFrame(frame);
+}
+
+// ---- selection and the inspector (step 8: header, thinking state, latest decision, goals; reads only craft.lastTrace) ----
+const openGoals = new Set();   // goal ids whose contribution lines are expanded
+let lastInspectorHtml = null;
+const openItems = new Set(), showAll = new Set();   // objects rows expanded ("taskKey|itemId"), tasks listing all of their objects
+const traceOf = c => (c && (demo.histTrace || c.lastTrace)) || null;   // the trace the panels and the overlay show (historical in step 9b)
+const rowId = (taskKey, itemId) => 'row-' + taskKey.replace(/[^\w]/g, '_') + '-' + String(itemId).replace(/[^\w]/g, '_');
+const signed = v => (v > 0 ? '+' : '') + fmt2(v);
+const cls = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
+function lineHtml(l) {
+  const who = (l.objectId ? ' <span class="muted">' + esc(l.objectId) + (l.dist != null ? ', ' + l.dist + ' u' : '') + '</span>' : '') +
+    (l.metric != null ? ' <span class="muted">(' + l.metric.toFixed(3) + ')</span>' : '') + (l.note ? ' <span class="muted">[' + esc(l.note) + ']</span>' : '');
+  return '<li><span>' + esc(l.label) + who + '</span><span class="v ' + (l.na ? 'muted' : cls(l.value)) + '">' + (l.na ? 'n/a' : signed(l.value)) + '</span></li>';
+}
+function goalsHtml(tr) {
+  if (!tr) return '<div class="muted">No decision stored yet.</div>';
+  let h = '<table id="goals">';
+  for (const r of goalRows(tr)) {
+    const open = openGoals.has(r.id);
+    h += '<tr class="grow' + (r.winner ? ' win' : '') + '" data-goal="' + esc(r.id) + '"><td>' + (open ? '\u25BE ' : '\u25B8 ') + esc(r.name) + '</td><td class="num ' + cls(r.score) + '">' + fmt1(r.score) + '</td><td>' +
+      (r.eligible ? '<span class="tag ok">eligible</span>' : '<span class="tag">not eligible</span>') + (r.winner ? ' <span class="tag win">\u2605 winner</span>' : '') + '</td></tr>';
+    const goal = open && ROLES[tr.role].goals.find(g => g.id === r.id);
+    if (open) h += '<tr><td colspan="3"><div class="muted">Candidate actions</div><ul class="actions">' + goal.tasks.map(id => '<li data-action="' + esc(id) + '">' + esc(humanize(id)) + '</li>').join('') +
+      '</ul><div class="muted">Goal score factors</div><ul class="lines">' + (r.lines.length ? r.lines.map(lineHtml).join('') : '<li class="muted">no factor applies</li>') +
+      '<li class="total"><span>Total</span><span class="v ' + cls(r.total) + '">' + signed(r.total) + '</span></li></ul></td></tr>';
+  }
+  return h + '</table>';
+}
+
+function tasksHtml(tr) {
+  const rows = taskRows(tr);
+  if (!tr) return '<div class="muted">No decision stored yet.</div>';
+  if (!tr.winnerGoalId) return '<div class="muted">No goal was eligible, so no task was evaluated.</div>';
+  if (!rows.length) return '<div class="muted">The winning goal has no task to evaluate.</div>';
+  return rows.map(r => '<div class="task"><h4>' + esc(r.name) + ' <span class="tag ' + esc(r.status) + '">' + esc(r.statusText) + '</span><span class="tag">' + esc(r.mode) + '</span><span style="margin-left:auto" class="' + cls(r.score) + '">' + fmt2(r.score) + '</span></h4>' +
+    (r.reason ? '<div class="muted">' + esc(r.reason) + '</div>' : '') +
+    '<ul class="lines">' + r.lines.map(lineHtml).join('') +
+    (r.bestText ? '<li class="best"><span>' + esc(r.bestText) + '</span><span class="v ' + (r.best.added ? cls(r.best.score) : 'muted') + '">' + signed(r.best.score) + '</span></li>' : '') +
+    '<li class="total"><span>Total' + (r.best && !r.best.added ? ' (best ' + (r.planKind === 'points' ? 'point' : 'candidate') + ' not added)' : '') + '</span><span class="v ' + cls(r.total) + '">' + signed(r.total) + '</span></li></ul></div>').join('');
+}
+function objectsHtml(tr) {
+  if (!tr) return '<div class="muted">No decision stored yet.</div>';
+  const tasks = taskRows(tr).filter(r => r.itemCount > 0);
+  if (!tasks.length) return '<div class="muted">No task evaluated sample points or candidates in this decision.</div>';
+  return tasks.map(r => {
+    const items = planRows(tr, r.key), all = showAll.has(r.key), shown = all ? items : items.slice(0, 5);
+    let h = '<div class="task"><h4>' + esc(r.name) + ' <span class="muted">' + (r.planKind === 'points' ? 'sample points' : 'candidate enemies') + ' (' + items.length + ')</span></h4><table class="objtable">';
+    for (const it of shown) {
+      const k = r.key + '|' + it.id, open = openItems.has(k);
+      h += '<tr class="objrow' + (it.best ? ' win' : '') + '" id="' + rowId(r.key, it.id) + '" data-hover="' + esc(k) + '" data-item="' + esc(k) + '"><td>' + (open ? '\u25BE ' : '\u25B8 ') + esc(it.id) +
+        (it.pos && (r.planKind === 'points' || !demo.histTrace) ? ' <span class="muted">(' + it.pos.map(v => Math.round(v)).join(', ') + ')</span>' : '') + (it.best ? ' <span class="tag win">best</span>' : '') + '</td><td class="num ' + cls(it.score) + '">' + fmt2(it.score) + '</td></tr>';
+      if (open) h += '<tr><td colspan="2"><ul class="lines">' + (it.lines.length ? it.lines.map(lineHtml).join('') : '<li class="muted">no factor applies</li>') +
+        '<li class="total"><span>Total</span><span class="v ' + cls(it.total) + '">' + signed(it.total) + '</span></li></ul></td></tr>';
+    }
+    h += '</table>';
+    const ex = (tr.tasks.find(x => x.key === r.key).plan.excluded) || [];
+    if (ex.length) h += '<div class="muted">not a candidate (already targeted or queued): ' + esc(ex.join(', ')) + '</div>';
+    if (items.length > 5) h += '<button data-showall="' + esc(r.key) + '" style="margin-top:4px">' + (all ? 'show top 5 only' : 'show all ' + items.length) + '</button>';
+    return h + '</div>';
+  }).join('');
+}
+
+function queueHtml(c) {
+  return queueRows(c, demo.world).map(q => {
+    let h = '<div class="task"><h4>' + esc(q.label) + ' <span class="muted">(' + q.live.length + ' queued)</span></h4><table class="qtable">';
+    if (!q.live.length) h += '<tr><td class="muted">empty</td></tr>';
+    for (const t of q.live) h += '<tr><td>#' + t.order + '</td><td><b>' + esc(t.name) + '</b>' + (t.payload ? ' \u2192 ' + esc(t.payload) : '') + '<div class="muted">cancel when: ' + esc(t.cancel) + '</div></td><td>' + esc(t.state) +
+      '</td><td class="num" style="text-align:right;white-space:nowrap">' + (t.remaining == null ? 'no deadline' : t.remaining.toFixed(1) + ' s left') + '</td></tr>';
+    for (const e of q.ended) h += '<tr class="ended"><td></td><td>' + esc(e.name) + (e.payload ? ' \u2192 ' + esc(e.payload) : '') + '</td><td>ended: ' + esc(e.reason) + (e.cause ? ' (' + esc(e.cause) + ')' : '') + '</td><td style="text-align:right;white-space:nowrap">at ' + e.time.toFixed(1) + ' s</td></tr>';
+    return h + '</table></div>';
+  }).join('');
+}
+function historyHtml(c) {
+  const rows = historyRows(c, demo.world);
+  if (!rows.length) return '<div class="muted">Nothing yet.</div>';
+  return '<ul class="hist">' + rows.map(r => r.kind === 'decision'
+    ? '<li class="dec' + (demo.histTrace === r.trace ? ' cur' : '') + '" data-hist="' + r.trace.seq + '"><span class="muted">' + r.time.toFixed(1) + ' s</span> decision: ' + esc(r.text) + '</li>'
+    : '<li class="muted"><span>' + r.time.toFixed(1) + ' s</span> ' + esc(r.text) + '</li>').join('') + '</ul>' +
+    '<div class="muted" style="margin-top:4px">Click a decision to load its stored trace into the panels and the map.</div>';
+}
+// The last 10 decisions of the craft, newest first; selecting one shows its stored trace.
+function decisionLogHtml(c) {
+  const list = (c.traces || []).slice(-10).reverse(), shown = traceOf(c);
+  if (!list.length) return '';
+  return '<ul class="hist declog">' + list.map((t, i) => '<li class="dec' + (t === shown ? ' cur' : '') + '"><button data-hist="' + t.seq + '" aria-pressed="' + (t === shown) + '"><span class="muted">' + t.time.toFixed(1) + ' s</span> ' +
+    esc(describeDecision(t)) + (i ? '' : ' <span class="tag">latest</span>') + '</button></li>').join('') + '</ul>';
+}
+function thinkingHtml(c, now) {
+  if (demo.thinkUntil && now < demo.thinkUntil) return '<b>thinking</b> <span class="muted">(decision just made, tick ' + (c.lastTrace ? c.lastTrace.tick : '?') + ')</span>';
+  if (!Number.isFinite(c.nextThinkTick)) return '<span class="muted">not scheduled: tick "crafts think on their own" in the top bar, or press Think now</span>';
+  const total = demo.world.thinkCycleSeconds || CONST.thinkCycleSeconds, rem = Math.max(0, (c.nextThinkTick - demo.world.tick) * CONST.tickSeconds);
+  return 'waiting, next think in <b>' + rem.toFixed(1) + ' s</b><div class="bar"><div class="barfill" style="width:' + (100 * clamp(rem / total, 0, 1)).toFixed(1) + '%"></div></div>';
+}
+function roleSelect(c) {
+  return '<select id="selRole" title="Role of this craft (goals + evaluation radius). Takes effect at its next decision: press Think now to see it.">' +
+    Object.keys(ROLES).map(id => '<option value="' + id + '"' + (id === c.role ? ' selected' : '') + '>' + esc(ROLES[id].name) + ' (' + ROLES[id].roleEvaluationRadius + ' u)</option>').join('') + '</select>';
+}
+function renderInspector(now) {
+  const el = $('inspector'); if (!el) return;
+  const ae = typeof document !== 'undefined' ? document.activeElement : null;
+  if (ae && ae.id === 'selRole') return;   // an open dropdown would be destroyed by a re-render; the panel catches up when the select loses focus
+  let h;
+  if (!demo.world) h = '<h2>Role: ' + esc(ROLES.scout.name) + '</h2><div class="muted">Goals: ' + ROLES.scout.goals.map(g => humanize(g.id)).join(', ') + '. Tasks: ' + Object.keys(TASKS).map(humanize).join(', ') + '.<br>Pick a scenario in the top bar, or use "Load into map" in the Checks tab.</div>';
+  else {
+    const c = demo.world.crafts.find(x => x.id === demo.selectedId);
+    if (!c) h = '<div class="muted">' + (demo.selectedId ? esc(demo.selectedId) + ' is destroyed.' : demo.world.crafts.length ? 'Click a craft on the map.' : 'The map is empty. Press Spawn to add a craft.') + '</div>';
+    else {
+      const hull = HULLS[c.hull], row = (k, v) => '<tr><td class="muted">' + k + '</td><td>' + esc(v) + '</td></tr>';
+      const groups = c.groups.length ? c.groups.map(g => g.id + ' (' + WEAPONS[g.weapon].name + '): ' + (g.target != null ? 'target ' + g.target : 'no target') + (g.firing ? ', firing' : '') + ', ' + g.hits + ' hits').join('; ') : 'none';
+      const banner = demo.histTrace ? '<div id="histbanner"><span><b>Historical</b> decision, tick ' + demo.histTrace.tick + ' (' + demo.histTrace.time.toFixed(1) + ' s). The task queue and the header show the live state.</span><button data-live="1">Back to live</button></div>' : '';
+      h = banner + '<h2>' + esc(c.id) + ' \u00B7 ' + esc(HULLS[c.hull].name) + ' \u00B7 ' + roleSelect(c) + ' <span class="muted">(side ' + esc(c.side) + ')</span></h2>' +
+        '<table class="stats">' + row('intelligence', c.intelligence) + row('preferredRange', c.preferredRange) + row('preferenceForDanger', c.preferenceForDanger) + row('opportunism', c.opportunism) +
+        row('weapon groups', groups) + row('position', c.pos.map(v => v.toFixed(0)).join(', ')) + row('hull points', c.hp + ' / ' + hull.hp) + '</table>' +
+        '<div class="bar"><div class="hpfill" style="width:' + (100 * clamp(c.hp / hull.hp, 0, 1)).toFixed(1) + '%"></div></div>' +
+        '<div class="sec"><h3>Thinking</h3>' + thinkingHtml(c, now) + '</div>' +
+        '<div class="sec"><h3>' + (demo.histTrace ? 'Decision (historical)' : 'Latest decision') + '</h3><div class="decision">' + (traceOf(c) ? esc(describeDecision(traceOf(c))) + ' <span class="muted">(tick ' + traceOf(c).tick + ', ' + traceOf(c).time.toFixed(1) + ' s)</span><div>Craft position at decision: <b>' + traceOf(c).pos.map(v => v.toFixed(0)).join(', ') + '</b></div>' : '<span class="muted">no decision yet</span>') + '</div>' + decisionLogHtml(c) + '</div>' +
+        '<div class="sec"><h3>Goals</h3>' + goalsHtml(traceOf(c)) + '<div class="muted" style="margin-top:4px">Click a goal to show its contribution lines.</div></div>' +
+        '<div class="sec"><h3>Tasks of the winning goal</h3>' + tasksHtml(traceOf(c)) + '</div>' +
+        '<div class="sec"><h3>Evaluated objects</h3>' + objectsHtml(traceOf(c)) + '<div class="muted">Hover a row to mark the object on the map; click a point or a candidate enemy on the map to jump to its row (shift-click selects an enemy).</div></div>' +
+        '<div class="sec"><h3>Task queue</h3>' + queueHtml(c) + '</div>' +
+        '<div class="sec"><h3>History</h3>' + historyHtml(c) + '</div>';
+    }
+  }
+  if (h !== lastInspectorHtml) { el.innerHTML = h; lastInspectorHtml = h; }
+  if (demo.scrollTo) { showTab('tab-obs'); const t = $(demo.scrollTo); demo.scrollTo = null; if (t) { t.scrollIntoView({ block: 'center' }); t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 1200); } }
+}
+$('inspector').addEventListener('change', e => {
+  const t = e.target; if (!t || t.id !== 'selRole') return;
+  const c = selectedCraft(); if (!c) return;
+  const radius = setRole(c, t.value); if (t.blur) t.blur();
+  demo.histTrace = null; note(c.id + ' is now a ' + ROLES[c.role].name + ' (radius ' + radius + ' u): it decides with this role from its next think'); dirty = true;
+});
+$('inspector').addEventListener('focusout', () => { dirty = true; });
+function showDecision(seq) {
+  const c = selectedCraft(), tr = c && (c.traces || []).find(x => x.seq === seq);
+  demo.histTrace = tr && tr !== c.lastTrace ? tr : null; demo.hover = null; dirty = true;
+}
+$('inspector').addEventListener('pointerdown', e => { const hi = e.target.closest && e.target.closest('[data-hist]'); if (hi && e.button === 0) showDecision(+hi.dataset.hist); });
+$('inspector').addEventListener('click', e => {
+  const t = e.target.closest ? e.target : null; if (!t) return;
+  const sa = t.closest('[data-showall]'), it = t.closest('[data-item]'), r = t.closest('[data-goal]'), hi = t.closest('[data-hist]'), lv = t.closest('[data-live]');
+  if (lv) { demo.histTrace = null; dirty = true; return; }
+  if (hi) { showDecision(+hi.dataset.hist); return; }
+  if (sa) { const k = sa.dataset.showall; if (showAll.has(k)) showAll.delete(k); else showAll.add(k); dirty = true; return; }
+  if (it) { const k = it.dataset.item; if (openItems.has(k)) openItems.delete(k); else openItems.add(k); dirty = true; return; }
+  if (r) { const id = r.dataset.goal; if (openGoals.has(id)) openGoals.delete(id); else openGoals.add(id); dirty = true; }
+});
+function setHover(k) { if (demo.hover !== k) { demo.hover = k; dirty = true; } }
+$('inspector').addEventListener('mouseover', e => { const r = e.target.closest && e.target.closest('[data-hover]'); setHover(r ? r.dataset.hover : null); });
+$('inspector').addEventListener('mouseleave', () => setHover(null));
+function select(id) {
+  demo.selectedId = id; dirty = true;
+  const c = demo.world && demo.world.crafts.find(x => x.id === id);
+  demo.thinkTrace = c ? c.lastTrace : null; demo.thinkUntil = 0; demo.histTrace = null; demo.hover = null;   // an old decision is not shown as "thinking"
+}
+// o.think (default true): the focus craft thinks once on load (self-check buttons). The top bar loads with think:false, then "Think now" does it.
+function loadScenario(id, cycle, o) {
+  o = o || {};
+  if (id === 'empty') return loadEmpty(o.seed);
+  const seed = o.seed != null ? o.seed : SCENARIOS[id].seed, b = loadFixture(id, cycle, seed);
+  Object.assign(demo, { scenarioId: id, cycle, world: b.world, craft: b.craft, selectedId: b.craft.id, running: false, runStop: null, seed, result: null });
+  $('seed').value = seed; $('selScenario').value = id + ':' + cycle;
+  setThinkSeconds(b.world, demo.thinkSecs); $('radius').value = CONST.skirmishRadius;
+  demo.auto = !!SCENARIOS[id].autoThink || demo.autoChoice === true; $('optAuto').checked = demo.auto;   // scenario C is meaningless without thinking
+  if (o.think !== false) { thinkNow(b.world, b.craft); }   // the overlays show the decision of this cycle
+  if (demo.auto) enableThinking(b.world, demo.thinkSecs);
+  demo.running = !!SCENARIOS[id].autoThink;   // the skirmish starts playing; fixtures A and B wait for Play / Step / Think now
+  updatePlayButton();
+  demo.thinkTrace = null; demo.thinkUntil = 0; demo.histTrace = null; demo.hover = null; openGoals.clear(); openItems.clear(); showAll.clear();   // the focus craft has just thought: the frame loop shows "thinking" once
+  note('loaded scenario ' + id + ', cycle ' + (cycle + 1) + (demo.running ? ': running, crafts think on their own' : o.think === false ? ': press Think now (or Play after ticking "crafts think on their own")' : ''));
+  fitToScenario(); dirty = true;
+}
+// The default map: no craft, the player adds them with Spawn. Kept out of SCENARIOS, which holds the checked fixtures.
+function loadEmpty(seed) {
+  seed = seed != null ? seed : demo.seed;
+  const world = makeWorld(seed);
+  demo.auto = demo.autoChoice ?? true; $('optAuto').checked = demo.auto;
+  setThinkSeconds(world, demo.thinkSecs);
+  Object.assign(demo, { scenarioId: 'empty', cycle: 0, world, craft: null, selectedId: null, running: false, runStop: null, seed, result: null, thinkTrace: null, thinkUntil: 0, histTrace: null, hover: null });
+  openGoals.clear(); openItems.clear(); showAll.clear();
+  $('seed').value = seed; $('selScenario').value = 'empty:0'; updatePlayButton();
+  note('empty map: spawn a craft, then press Play');
+  fitToScenario(); dirty = true;
+}
+function renderSelfCheck() {
+  const rows = runChecks(), failed = rows.filter(r => !r.ok).length;
+  let h = '<h2>Self-check: <span style="color:var(--' + (failed ? 'bad' : 'ok') + ')">' + (failed ? failed + ' FAILED of ' + rows.length : 'all ' + rows.length + ' PASS') + '</span></h2><div class="loadrow">';
+  for (const id of Object.keys(SCENARIOS)) SCENARIOS[id].cycles.forEach((cy, i) => {
+    h += '<button data-load="' + id + ':' + i + '" title="' + esc(cy.label) + '">Load into map: ' + id + ' cycle ' + (i + 1) + '</button>'; });
+  h += '</div><table id="checks"><tr><th>check</th><th>expected</th><th>actual</th><th></th></tr>';
+  for (const r of rows) h += '<tr><td>' + esc(r.id) + '</td><td>' + esc(formatValue(r.expected)) + '</td><td>' + esc(formatValue(r.actual)) +
+    '</td><td class="' + (r.ok ? 'ok' : 'bad') + '">' + (r.ok ? 'PASS' : 'FAIL') + '</td></tr>';
+  const el = $('selfcheck');
+  el.innerHTML = h + '</table>';
+  const bad = el.querySelectorAll('#checks td.bad').length, badge = $('chkBadge');
+  badge.textContent = bad ? bad + ' failed' : 'pass'; badge.className = 'tag ' + (bad ? 'rejected' : 'ok');
+  el.querySelectorAll('button[data-load]').forEach(b => b.addEventListener('click', () => { const [id, i] = b.dataset.load.split(':'); loadScenario(id, +i); }));
+}
+
+// ---- pointer input: click selects (hit radius 12 px), drag pans, wheel zooms, double-click refits ----
+let drag = null;
+const local = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+canvas.addEventListener('pointerdown', e => { const p = local(e); drag = { x: p[0], y: p[1], cx: view.cx, cy: view.cy, moved: false }; if (canvas.setPointerCapture && e.pointerId != null) canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointerleave', () => { demo.mouse = null; dirty = true; });
+canvas.addEventListener('pointermove', e => {
+  const p = local(e); demo.mouse = p; dirty = true;
+  if (!drag) return;
+  if (Math.hypot(p[0] - drag.x, p[1] - drag.y) > 4) drag.moved = true;
+  if (drag.moved) { view.cx = drag.cx - (p[0] - drag.x) / view.scale; view.cy = drag.cy - (p[1] - drag.y) / view.scale; dirty = true; }
+});
+canvas.addEventListener('pointerup', e => {
+  const d = drag; drag = null;
+  if (!d || d.moved || !demo.world) return;
+  const p = local(e), selC = demo.world.crafts.find(c => c.id === demo.selectedId), tr = traceOf(selC);
+  // [ASSUMED 19] a click on a sample point or on a candidate enemy of the shown decision jumps to its row in the inspector; shift-click selects the enemy craft.
+  let best = null, bd = 12;
+  if (tr && !e.shiftKey) for (const t of tr.tasks) if (t.plan && (!demo.histTrace || t.plan.kind === 'points')) for (const it of t.plan.items) {
+    if (!it.pos) continue; const s = worldToScreen(view, it.pos), d = Math.hypot(s[0] - p[0], s[1] - p[1]); if (d <= bd) { bd = d; best = { t, it }; } }
+  if (best) { const k = best.t.key; showAll.add(k); openItems.add(k + '|' + best.it.id); demo.scrollTo = rowId(k, best.it.id); dirty = true; return; }
+  const hit = pickCraft(view, demo.world.crafts, p[0], p[1], 12);
+  if (hit) select(hit.id);     // a click on empty ground keeps the current selection
+});
+canvas.addEventListener('wheel', e => { e.preventDefault(); const p = local(e); zoomAt(view, p[0], p[1], e.deltaY < 0 ? 1.25 : 0.8); dirty = true; }, { passive: false });
+canvas.addEventListener('dblclick', () => fitToScenario());
+if ($('optDanger')) $('optDanger').addEventListener('change', () => { dirty = true; });
+
+// ---- top bar controls (step 10); the logic lives in the CONTROLS engine section ----
+const note = msg => { $('status').textContent = msg; };
+const selectedCraft = () => (demo.world && demo.world.crafts.find(c => c.id === demo.selectedId)) || null;
+function updateClock() { const w = demo.world; $('clock').textContent = w ? 't = ' + (w.tick * CONST.tickSeconds).toFixed(1) + ' s, tick ' + w.tick + (demo.result ? ' \u00B7 ' + (demo.result.winner ? 'side ' + demo.result.winner + ' wins' : 'draw') : '') : ''; }
+function updatePlayButton() {
+  $('btnPlay').textContent = demo.running ? 'Pause' : 'Play'; $('btnPlay').classList.toggle('on', demo.running);
+  document.querySelectorAll('#bar button[data-speed]').forEach(b => b.classList.toggle('on', +b.dataset.speed === demo.speed));
+}
+function stopRun(why) {
+  demo.running = false; const kind = demo.runKind; demo.runStop = null; demo.runKind = null; acc = 0;
+  const c = selectedCraft();
+  if (why === 'end') note('skirmish over at t = ' + (demo.world.tick * CONST.tickSeconds).toFixed(1) + ' s: ' + (demo.result.winner ? 'side ' + demo.result.winner + ' wins' : 'no craft left'));
+  else if (why === 'think') note('paused: ' + demo.selectedId + ' has just thought (tick ' + demo.world.tick + ')');
+  else if (kind === 'before') note('paused just before the next think of ' + demo.selectedId + ' (tick ' + demo.world.tick + '); press again to run the think');
+  else if (kind === 'after') note('paused after the think of ' + demo.selectedId + ' (tick ' + demo.world.tick + ')');
+  else note('paused at tick ' + demo.world.tick);
+  updatePlayButton(); dirty = true;
+}
+function needWorld() { if (demo.world) return true; note('Load a scenario first (top bar or Checks tab)'); return false; }
+function fillScenarioPicker() {
+  const sel = $('selScenario'); let h = '<option value="empty:0">Empty map</option>';
+  for (const id of Object.keys(SCENARIOS)) SCENARIOS[id].cycles.forEach((cy, i) => { h += '<option value="' + id + ':' + i + '">' + esc(id + ' ' + cy.label) + '</option>'; });
+  if (!SCENARIOS.C) h += '<option value="" disabled>C skirmish (step 11a)</option>';
+  sel.innerHTML = h;
+}
+function readSeed() { const v = Math.trunc(+$('seed').value); return Number.isFinite(v) ? v : demo.seed; }
+function doReset() { if (!demo.scenarioId) { note('Pick a scenario first'); return; } loadScenario(demo.scenarioId, demo.cycle, { think: false, seed: readSeed() }); }
+// ---- spawn dialog ----
+const options = obj => Object.keys(obj).map(k => '<option value="' + k + '">' + esc(obj[k].name || k) + '</option>').join('');
+$('spHull').innerHTML = options(HULLS); $('spRole').innerHTML = options(ROLES);
+$('spHull').addEventListener('change', () => { $('spHp').value = HULLS[$('spHull').value].hp; });
+$('btnSpawn').addEventListener('click', () => {
+  if (!needWorld()) return;
+  demo.running = false; demo.runStop = null; updatePlayButton();   // the world waits while the craft is configured
+  for (const [id, list] of [['spHull', HULLS], ['spWeapon', WEAPONS]]) { const was = $(id).value; $(id).innerHTML = options(list); if (list[was]) $(id).value = was; }
+  $('spHp').value = HULLS[$('spHull').value].hp; $('spawnDlg').showModal();
+});
+$('spCancel').addEventListener('click', () => $('spawnDlg').close());
+$('spawnForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const w = demo.world, side = $('spSide').value, n = id => +$(id).value;
+  let k = 1; while (w.crafts.some(c => c.id === side + '-S' + k) || w.log.some(l => l.craftId === side + '-S' + k)) k++;
+  w.injectedPoints = null;   // fixture sample points belong to the fixture craft's position
+  const c = addCraft(w, { id: side + '-S' + k, spawned: true, side, hull: $('spHull').value, role: $('spRole').value, pos: [n('spX'), n('spY')],
+    hp: n('spHp'), intelligence: n('spInt'), preferredRange: n('spRange'), preferenceForDanger: n('spDanger'), opportunism: n('spOpp'),
+    inAsteroidField: $('spAst').checked, groups: Array.from({ length: n('spGuns') }, (_, i) => ({ id: 'G' + (i + 1), weapon: $('spWeapon').value })) });
+  if (demo.auto) { c.thinkOffset = 0; c.nextThinkTick = w.tick + 1; }
+  if (!skirmishResult(w)) demo.result = null;
+  $('spawnDlg').close(); select(c.id); note('spawned ' + c.id + ' at ' + c.pos.join(', ') + ' (paused; Reset ' + (demo.scenarioId === 'empty' ? 'clears the map)' : 'removes it)'));
+});
+
+fillScenarioPicker();
+$('selScenario').addEventListener('change', e => { if (!e.target.value) return; const [id, i] = e.target.value.split(':'); loadScenario(id, +i, { think: false }); });
+$('btnReset').addEventListener('click', doReset);
+$('seed').addEventListener('keydown', e => { if (e.key === 'Enter') doReset(); });
+$('btnPlay').addEventListener('click', () => { if (!needWorld()) return; if (demo.result) { note('the skirmish is over: Reset to play it again'); return; } demo.running = !demo.running; demo.runStop = null; demo.runKind = null; if (!demo.running) note('paused at tick ' + demo.world.tick); updatePlayButton(); dirty = true; });
+document.querySelectorAll('#bar button[data-speed]').forEach(b => b.addEventListener('click', () => { demo.speed = +b.dataset.speed; updatePlayButton(); }));
+$('btnStep').addEventListener('click', () => { if (!needWorld()) return; if (demo.result) { note('the skirmish is over: Reset to play it again'); return; } demo.running = false; demo.runStop = null; advanceTicks(demo.world, 1); note('stepped to tick ' + demo.world.tick); updatePlayButton(); dirty = true; });
+$('btnRunThink').addEventListener('click', () => {
+  if (!needWorld()) return;
+  const c = selectedCraft(), stop = nextThinkStop(demo.world, c);
+  if (stop == null) { note((c ? c.id : 'The selected craft') + ' has no think timer: tick "crafts think on their own"'); return; }
+  demo.runKind = stop === c.nextThinkTick ? 'after' : 'before'; demo.runStop = stop; demo.running = true; updatePlayButton();
+});
+$('btnThinkNow').addEventListener('click', () => {
+  if (!needWorld()) return;
+  const c = selectedCraft(); if (!c) { note('Select a craft first'); return; }
+  thinkNow(demo.world, c); demo.histTrace = null; note(c.id + ' thought at tick ' + demo.world.tick); dirty = true;
+});
+$('thinkSecs').addEventListener('change', e => {
+  const v = clamp(Math.round(+e.target.value) || CONST.thinkCycleSeconds, 1, 600); e.target.value = v; demo.thinkSecs = v;
+  if (demo.world) { setThinkSeconds(demo.world, v); note('think cycle ' + v + ' s (offsets are redrawn on Reset or when thinking is switched on)'); }
+});
+$('optAuto').addEventListener('change', e => {
+  demo.auto = demo.autoChoice = e.target.checked;
+  if (demo.world) {
+    if (demo.auto) enableThinking(demo.world, demo.thinkSecs);
+    else for (const c of demo.world.crafts) c.nextThinkTick = Infinity;
+    dirty = true;
+  }
+});
+$('optShots').addEventListener('change', e => { demo.showShots = e.target.checked; dirty = true; });
+$('optPauseThink').addEventListener('change', e => { demo.pauseOnThink = e.target.checked; });
+
+// ---- parameters, assumptions and theme (step 11b) ----
+const ROOTS = { CONST, HULLS, WEAPONS };
+const DEFAULTS = { CONST: JSON.parse(JSON.stringify(CONST)) };   // simulation rules only: hulls and weapons keep no defaults
+delete DEFAULTS.CONST.weapon;
+const getPath = (root, path) => path.split('.').reduce((o, k) => o[k], root);
+function setPath(root, path, v) { const k = path.split('.'), last = k.pop(); k.reduce((o, x) => o[x], root)[last] = v; }
+// [path in ROOTS, label, step, when it takes effect]. thinkCycleSeconds is the top-bar field; tickSeconds and worldSize are fixed.
+const PARAMS = [
+  ['CONST.defaultTaskDeadline', 'default task deadline (s)', 1, 'live'], ['CONST.goalMinScore', 'goalMinScore', 1, 'live'], ['CONST.taskMinScore', 'taskMinScore', 1, 'live'],
+  ['CONST.intelligence', 'intelligence (samples = 2 x)', 1, 'on Reset'], ['CONST.fireGateRatio', 'fireGateRatio (D22)', 0.05, 'live'],
+  ['CONST.skirmishRadius', 'scenario C radius (u)', 100, 'live'], ['CONST.mapClamp', 'clamp sample points to map (1/0)', 1, 'live']
+
+];
+const ASSUMED_S5 = [
+  'Weapon model (the spec has none): hit chance 90 % up to the weapon\'s preferred range (500 u), falling linearly to 1 % at its maximum range (2000 u), 0 beyond; one shot every 2 s; a hit removes 10 hull points; a craft at 0 hull is removed.',
+  'Hull data from the project facts: Firefly speed 16.67 u/s, cost 100, danger zone small 100 / large 250; Mole 8.33 u/s, cost 200, small 150 / large 300. Hull points (Firefly 100, Mole 200) are assumed.',
+  'Under cover is always false (no asteroid field in the demo); the factor appears in the trace as "n/a".',
+  'D26: Attack target uses pointScoreMode sum; Keep range uses gate (D17 = B); Move (scout) uses sum.',
+  'Roles: every craft starts as a Scout, both sides the same (radius 1000 in scenarios A and C, 2000 in scenario B as in the spec example). The role select in the inspector also offers three demo roles that are not in the spec (D14: other roles are open): Long scout (same goals, radius 2000), Gunner (Basic attack only), Wanderer (Scout movement only).',
+  'Basic attack goal tasks: Keep range, Attack target (spec 9A).',
+  'Thinking: thinkCycleSeconds 15, random offset 0 to 15 s per craft (D13). The inspector shows "thinking" for about 1 s of real time after a cycle; the cycle itself is instantaneous.'
+];
+const ASSUMED_BUILD = [
+  'D20 vs cycle 1: "Weapon hit chance low" is n/a when the group has no target (read literally it would give +100 and break the spec\'s 57.22). To be confirmed.',
+  'Cycle 3 fixture: F21 carries a placeholder move order so Basic attack beats Scout movement, as the spec assumes.',
+  'Attack target is evaluated once per weapon group (trace key attackTarget:G1).',
+  'Flat factors that do not apply leave no line (T26), except Under cover; a per-object curve leaves no line when its value is exactly 0.',
+  'Keep range (gate) with a situation score not above 0 evaluates no points and draws nothing.',
+  'A reference target outside the evaluation radius is ignored (invariant 3), so Keep range is not evaluated.',
+  'Placing Attack target does not set group.target; the task execution does.',
+  'The per-object value hook is named valueFn (valueOf clashes with Object.prototype).',
+  'The 5 hits that complete an attack task are counted while that task is the running one (D24 says since placement; with a queue, earlier orders\' hits would count otherwise).',
+  'Combat rolls draw from the same random stream as the decisions.',
+  'When an attack task ends the group drops its target; a queued task takes over next tick.',
+  'Hit chance uses the weapon\'s preferred range (500), not the craft\'s preferredRange.',
+  'A click on empty ground does not deselect.',
+  'Screen y points down; the world is 5000 u wide, centred on the origin.',
+  'The radius circle is drawn where the craft decided; movement orders and danger zones come from the world state, not from the trace.',
+  'The "nothing placed" line has no goal prefix (handoff example).',
+  'Goal scores are shown with at least 1 decimal, up to 2.',
+  'Selecting another craft never flashes "thinking" for an old decision.',
+  'Click on a sample point or candidate on the map jumps to its row; shift-click selects the enemy craft.',
+  'History = last 20 decisions and last 20 TaskEnded events merged; at most 30 decisions are kept per craft.',
+  'Ended tasks show the 5 most recent per component.',
+  'A candidate that the group already targets or has queued is not a candidate (D7); it is listed as "not a candidate".',
+  'The top bar loads a scenario without a decision (press Think now); the self-check "Load into map" buttons make the focus craft think once.',
+  'Fixtures A and B have no think timers until "crafts think on their own" is on.',
+  'The think-cycle field changes the cycle length at once; offsets are redrawn on Reset, on load, or when thinking is switched on.',
+  'Think now never changes a craft\'s own schedule.',
+  'The seed field is an integer applied on Reset or Enter; picking a scenario resets it to that scenario\'s own seed.',
+  'Scenario C layout: side A starts in the west, side B in the east (x 200 to 1500 u from the centre line, y within +-1500 u); hulls Firefly, Firefly, Mole per side; preferredRange 400 to 900 (steps of 50) and preferenceForDanger -2 to +2 (steps of 0.5) drawn from a layout stream of their own (seed + 1000003). Fully random positions on the 5000 u map left the sides out of each other\'s radius for most of a run.',
+  'Randomly sampled move points are clamped to the map square (the spec has no map edge; without it scouts drifted off the map). Injected fixture points are used as given. Switch off with the clamp parameter.',
+  'Scenario C ends when one side has no craft left; there is no time limit.',
+  'Loading scenario C switches "crafts think on their own" on.',
+  'Changing a role in the inspector takes effect at the craft\'s next decision (Think now shows it at once) and drops the craft\'s own radius, so the role\'s radius applies. The spec applies a role at creation; changing it later is a demo feature. Existing tasks stay queued.',
+  'Shot arrows: from shooter to target, in the shooter\'s side colour, solid for a hit and dashed for a miss. They fade over 2 s of world time but stay at least 0.4 s of real time, so they remain visible at 16x.',
+  'Parameter edits in this box apply at once except those marked "on Reset". The self-check runs again after every edit; a check that depends on an edited value is expected to fail.'
+];
+function renderParams() {
+  const chg = PARAMS.filter(([p]) => getPath(ROOTS, p) !== getPath(DEFAULTS, p)).length;
+  let h = '<h2>Assumptions and parameters</h2><div class="muted" style="margin-bottom:4px">Every number below is an example parameter or an assumption (spec section 4). Edit a value: it applies as marked and the self-check in the Checks tab runs again.</div>' +
+    '<h3 style="font-size:12px;margin:6px 0 2px">Assumed (not in the spec)</h3><ul>' + ASSUMED_S5.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' +
+    '<h3 style="font-size:12px;margin:6px 0 2px">Parameters <span class="muted">(' + (chg ? chg + ' changed' : 'all at default') + '; think cycle is in the top bar; tick 0.1 s and world 5000 u are fixed)</span></h3><table class="ptable">';
+  for (const [p, lab, st, wh] of PARAMS) {
+    const v = getPath(ROOTS, p), d = getPath(DEFAULTS, p);
+    h += '<tr' + (v !== d ? ' class="chg"' : '') + '><td>' + esc(lab) + '</td><td><input type="number" step="' + st + '" data-param="' + esc(p) + '" value="' + v + '"></td><td class="def">' + (v !== d ? 'default ' + d : '') + '</td><td class="when">' + wh + '</td></tr>';
+  }
+  h += '</table><div class="loadrow"><button id="btnRestore">Restore defaults</button><button id="btnApply" title="Rebuild the loaded scenario with the current parameters">Reset scenario</button></div>' +
+    '<details><summary>Assumptions made while building (' + ASSUMED_BUILD.length + ')</summary><ol>' + ASSUMED_BUILD.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol></details>';
+  $('assumptions').innerHTML = h;
+}
+function paramsChanged() { renderParams(); renderSelfCheck(); dirty = true; }
+function applyRadius(v) {
+  CONST.skirmishRadius = v; $('radius').value = v;
+  if (demo.world && (SCENARIOS[demo.scenarioId] || {}).generate) for (const c of demo.world.crafts) if (c.role === 'scout') c.radius = v;   // crafts with another role keep their role's radius
+}
+function setParam(path, v) {
+  const [lo, hi] = LIMITS[path.split('.').pop()] || [-Infinity, Infinity];
+  if (path === 'CONST.skirmishRadius') applyRadius(clamp(v, 100, 5000)); else setPath(ROOTS, path, clamp(v, lo, hi));
+  paramsChanged();
+}
+// ---- side panel tabs and the Balance tab ----
+const LIMITS = { iconSize: [2, 30], hp: [1, 1e6], speed: [0, 1000], cost: [0, 1e6], dangerSmall: [0, 5000], dangerLarge: [0, 5000],
+  preferredRange: [1, 5000], maxRange: [1, 5000], fireInterval: [0.1, 600], damage: [0, 1e6], hitAtPreferred: [0, 1], hitAtMax: [0, 1] };
+const WEAPON_FIELDS = [
+    ['preferredRange', 'Preferred range (u)', 50], ['maxRange', 'Maximum range (u)', 50], ['fireInterval', 'Shooting interval (s)', 0.5],
+    ['damage', 'Damage per hit', 1], ['hitAtPreferred', 'Hit chance at preferred range (0 to 1)', 0.01], ['hitAtMax', 'Hit chance at maximum range (0 to 1)', 0.01]];
+const HULL_FIELDS = [['hp', 'Hull points', 10], ['speed', 'Movement speed (u/s)', 0.01], ['cost', 'Cost', 10], ['dangerSmall', 'Small danger zone (u)', 10], ['dangerLarge', 'Large danger zone (u)', 10], ['iconSize', 'Icon size (px)', 1], ['iconShape', 'Icon shape', ['circle', 'triangle', 'square']]];
+// one card per type; an array in place of the step makes a drop-down
+function card(root, id, obj, fields) {
+  const attr = f => ' data-root="' + root + '" data-id="' + id + '" data-field="' + f + '"';
+  return '<div class="card"><input class="title" aria-label="Name"' + attr('name') + ' value="' + esc(obj.name).replace(/"/g, '&quot;') + '">' +
+    fields.map(([f, lab, st]) => '<label>' + lab + (Array.isArray(st)
+      ? '<select' + attr(f) + '>' + st.map(o => '<option' + (o === obj[f] ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>'
+      : '<input type="number" step="' + st + '" value="' + obj[f] + '"' + attr(f) + '>') + '</label>').join('') + '</div>';
+}
+const cards = (root, fields) => Object.entries(ROOTS[root]).map(([id, o]) => card(root, id, o, fields)).join('');
+function renderBalance() {
+  $('pane-hulls').innerHTML = cards('HULLS', HULL_FIELDS);
+  $('pane-comps').innerHTML = '<h2>Cannons</h2>' + cards('WEAPONS', WEAPON_FIELDS) + '<h2>Shields</h2><p class="muted">No shields exist in the demo yet.</p>';
+}
+// a new type starts as a copy of the first one of its kind
+function addType(root, prefix, label) {
+  let n = 1; while (ROOTS[root][prefix + n]) n++;
+  const id = prefix + n;
+  ROOTS[root][id] = Object.assign({}, Object.values(ROOTS[root])[0], { name: label + ' ' + n });
+  renderBalance();
+  const el = document.querySelector('#pane-bal [data-id="' + id + '"]'); el.focus(); el.select();
+}
+function showTab(id) {
+  const tab = $(id);
+  if (tab.parentNode.classList.contains('sub')) $('balTypes').hidden = id === 'tab-rules';
+  if (id === 'tab-hulls' || id === 'tab-comps') $('balNew').textContent = id === 'tab-hulls' ? 'New hull' : 'New cannon';
+  for (const b of tab.parentNode.querySelectorAll('[role=tab]')) {
+    const on = b === tab; b.setAttribute('aria-selected', on); $(b.getAttribute('aria-controls')).hidden = !on;
+  }
+}
+$('selfcheck').addEventListener('click', e => { const b = e.target.closest('button'); if (b && /load/i.test(b.textContent)) showTab('tab-obs'); });
+for (const b of document.querySelectorAll('#side [role=tab]')) b.addEventListener('click', () => showTab(b.id));
+$('pane-bal').addEventListener('change', e => {
+  const t = e.target, { root, id, field } = t.dataset; if (!field) return;
+  const obj = ROOTS[root][id];
+  if (field === 'name') obj.name = t.value.trim() || obj.name;
+  else if (field === 'iconShape') obj[field] = t.value;
+  else { const v = parseFloat(t.value), [lo, hi] = LIMITS[field]; if (Number.isFinite(v)) obj[field] = clamp(v, lo, hi); }
+  t.value = obj[field];
+  renderSelfCheck(); dirty = true;
+});
+$('balNew').addEventListener('click', () => $('pane-hulls').hidden ? addType('WEAPONS', 'cannon', 'New cannon') : addType('HULLS', 'hull', 'New hull'));
+$('balExport').addEventListener('click', () => {
+  const data = { exportedAt: new Date().toISOString(), hulls: HULLS, components: { cannons: WEAPONS, shields: {} } };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  a.download = 'balance-' + data.exportedAt.slice(0, 19).replace(/:/g, '-') + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('assumptions').addEventListener('change', e => {
+  const t = e.target; if (!t.dataset || !t.dataset.param) return;
+  const v = parseFloat(t.value); if (!Number.isFinite(v)) { renderParams(); return; }
+  setParam(t.dataset.param, v);
+});
+$('assumptions').addEventListener('click', e => {
+  const t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+  if (t.id === 'btnRestore') { for (const [p] of PARAMS) setPath(ROOTS, p, getPath(DEFAULTS, p)); applyRadius(CONST.skirmishRadius); paramsChanged(); }
+  if (t.id === 'btnApply') doReset();
+});
+$('radius').addEventListener('change', e => { applyRadius(clamp(Math.round(+e.target.value) || CONST.skirmishRadius, 100, 5000)); paramsChanged(); });
+if (typeof window.matchMedia === 'function') window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { dirty = true; });   // the canvas reads the theme colours when it draws
+renderParams();
+renderBalance();
+
+renderSelfCheck();
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(wrap);
+window.addEventListener('resize', resize);
+resize();
+loadEmpty();
+requestAnimationFrame(frame);
+// ==== END: UI ====
+</script>
+</body>
+</html>
