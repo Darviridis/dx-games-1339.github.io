@@ -39,7 +39,7 @@ button{font:inherit;padding:3px 8px;border:1px solid var(--line);background:var(
 .sec{margin-top:10px}.sec>h3{font-size:12px;margin:0 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .decision{border:1px solid var(--line);border-left:4px solid var(--cat,var(--muted));border-radius:4px;padding:6px 8px;overflow-wrap:anywhere}
 .stats{width:100%;border-collapse:collapse}.stats td{padding:1px 4px 1px 0;vertical-align:top}
-.task.goal h4{cursor:pointer;margin:0;user-select:none}.task.goal h4[aria-expanded=true]{margin-bottom:4px}.task.win{background:#ffffff0d}
+.task.goal h4{cursor:pointer;margin:0;user-select:none}.task.goal h4[aria-expanded=true]{margin-bottom:4px}.task.goal h4{display:grid;grid-template-columns:minmax(0,1fr) 80px 64px 56px;column-gap:6px;white-space:normal}.task.goal h4 .tag{white-space:nowrap}.task.goal h4 .score{text-align:right}.task.win{background:#ffffff0d}
 .tag{font-size:11px;padding:0 5px;border-radius:8px;border:1px solid var(--line);color:var(--muted)}.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.win{color:var(--sel);border-color:var(--sel)}
 .lines{margin:0;padding:0;list-style:none;font-size:12px}.lines li{display:flex;gap:6px;justify-content:space-between;padding:1px 0}.lines .v{font-variant-numeric:tabular-nums;white-space:nowrap}.lines li.total{border-top:1px solid var(--line);margin-top:2px;padding-top:2px;font-weight:600}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
@@ -100,12 +100,12 @@ ul.hist li.dec.cat{border-left:3px solid var(--cat)}
 .catkey{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--muted);margin:8px 0 0}.catkey span{display:inline-flex;align-items:center;gap:4px}
 .catkey i{width:10px;height:10px;border-radius:2px;background:var(--cat);display:inline-block}
 .catsq{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--cat,transparent);margin-right:5px}
-#poipop li.why{cursor:help;border-radius:3px}#poipop li.why:hover,#poipop li.why:focus-visible{background:#ffffff14;outline:none}#poipop .sub{margin-top:6px;font-size:11px}
+#poipop li.why,#decpop li.why{cursor:help;border-radius:3px}#poipop li.why:hover,#poipop li.why:focus-visible,#decpop li.why:hover,#decpop li.why:focus-visible{background:#ffffff14;outline:none}#poipop .sub{margin-top:6px;font-size:11px}
 #whypop{position:fixed;z-index:62;width:320px;max-width:calc(100vw - 16px);box-sizing:border-box;background:var(--panel);color:var(--ink);border:1px solid var(--sel);border-radius:6px;box-shadow:0 6px 20px #000a;padding:8px 10px;pointer-events:none;font-size:12px}
 #whypop[hidden]{display:none}#whypop h4{margin:0 0 4px;font-size:12px;display:flex;justify-content:space-between;gap:8px}#whypop div{margin-top:4px}#whypop svg{display:block;margin-top:6px}#whypop .work{border-top:1px solid var(--line);padding-top:4px;font-variant-numeric:tabular-nums}
 .stats input{font:inherit;width:64px;padding:0 4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;text-align:right}
 #decpop{position:fixed;z-index:60;width:390px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:hidden;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 20px #0008;padding:8px 10px;pointer-events:none;font-size:12px}
-#decpop[hidden]{display:none}#decpop h4{margin:0 0 4px;font-size:12px}
+#decpop[hidden]{display:none}#decpop h4{margin:0 0 4px;font-size:12px;display:flex;justify-content:space-between;gap:8px}#decpop .hint{font-size:11px;margin-bottom:6px}#decpop.frozen{pointer-events:auto;overflow:auto;border-color:var(--sel)}
 #poipop{position:fixed;z-index:61;width:340px;max-width:calc(100vw - 16px);max-height:min(420px,calc(100vh - 16px));overflow:auto;box-sizing:border-box;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 20px #0008;padding:8px 10px;pointer-events:none;font-size:12px}
 #poipop[hidden]{display:none}#poipop.frozen{pointer-events:auto;border-color:var(--sel)}#poipop h4{margin:0 0 4px;font-size:12px;display:flex;justify-content:space-between;gap:8px}
 #poipop .pp{border:1px solid var(--line);border-left:4px solid var(--cat,var(--muted));border-radius:4px;padding:4px 8px;margin:0 0 6px}
@@ -2397,8 +2397,8 @@ function poiAt(p, reach) {
 }
 // ---- factor explanation: hover (or focus) a factor of the frozen popup ----
 const whyPop = document.createElement('div'); whyPop.id = 'whypop'; whyPop.hidden = true; whyPop.setAttribute('role', 'tooltip'); document.body.appendChild(whyPop);
-let poiLines = [], whyShown = null;
-const whyLine = l => lineHtml(l).replace('<li>', () => '<li class="why" tabindex="0" data-why="' + (poiLines.push(l) - 1) + '">');
+let poiLines = [], decLines = [], collecting = poiLines, whyShown = null;   // each popup keeps the lines it shows
+const whyLine = l => lineHtml(l).replace('<li>', () => '<li class="why" tabindex="0" data-why="' + (collecting.push(l) - 1) + '">');
 const SET_WORDS = { enemies: 'enemy', allies: 'ally', safeMarkers: '"Scouted: safe" marker', enemiesShootingMe: 'enemy that shot at this craft in the last 30 s', dangerZonesContainingPoint: 'craft whose large danger zone covers the point' };
 // A number in the unit of its input: distances in u, shares in %, range multiples as x.
 function inputValue(w, v) {
@@ -2455,8 +2455,9 @@ function explain(l) {
   }
 }
 function hideWhy() { whyPop.hidden = true; whyShown = null; }
+const hidePoiWhy = () => { if (whyShown && poiPop.contains(whyShown)) hideWhy(); };   // leaves the decision popup's explanation alone
 function showWhy(li) {
-  const l = poiLines[+li.dataset.why]; if (!l) return hideWhy();
+  const pop = li.closest('#poipop, #decpop'), l = (pop === decPop ? decLines : poiLines)[+li.dataset.why]; if (!l) return hideWhy();
   if (whyShown !== li) {
     const e = explain(l);
     whyPop.innerHTML = '<h4><span>' + esc(l.label) + '</span><span class="' + (l.na ? 'muted' : cls(l.value)) + '">' + (l.na ? 'n/a' : signed(l.value)) + '</span></h4>' +
@@ -2464,16 +2465,18 @@ function showWhy(li) {
     whyShown = li;
   }
   whyPop.hidden = false;
-  const p = poiPop.getBoundingClientRect(), r = li.getBoundingClientRect(), w = whyPop.offsetWidth, h = whyPop.offsetHeight;
-  let left = p.right + 8, top = r.top - 8;                                  // right of the point popup, else left of it
-  if (left + w > innerWidth - 8) left = p.left - w - 8;
-  if (left < 8) { left = clamp(p.left, 8, Math.max(8, innerWidth - w - 8)); top = r.bottom + 4; if (top + h > innerHeight - 8) top = r.top - h - 4; }   // narrow screen
+  const p = pop.getBoundingClientRect(), r = li.getBoundingClientRect(), w = whyPop.offsetWidth, h = whyPop.offsetHeight;
+  // beside the popup: the point popup prefers its right, the decision popup its left (the side panel is on its right)
+  const sides = [p.right + 8, p.left - w - 8];
+  if (pop === decPop) sides.reverse();
+  let left = sides.find(x => x >= 8 && x + w <= innerWidth - 8), top = r.top - 8;
+  if (left === undefined) { left = clamp(p.left, 8, Math.max(8, innerWidth - w - 8)); top = r.bottom + 4; if (top + h > innerHeight - 8) top = r.top - h - 4; }   // narrow screen
   whyPop.style.left = left + 'px'; whyPop.style.top = clamp(top, 8, Math.max(8, innerHeight - h - 8)) + 'px';
 }
 const scoreBlock = (title, r) => '<div class="muted sub">' + title + '</div><ul class="lines">' + r.lines.map(whyLine).join('') +
   '<li class="total"><span>Total</span><span class="v ' + cls(r.total) + '">' + signed(r.total) + '</span></li></ul>';
 function poiHtml(x, frozen) {
-  poiLines = [];
+  collecting = poiLines = [];
   const line = frozen ? whyLine : lineHtml;
   const points = x.kind === 'points';
   let h = '<h4><span>' + (points ? 'Point (' + x.pos.map(v => Math.round(v)).join(', ') + ')' : 'Target ' + esc(x.id)) + ' <span class="muted">tick ' + x.tr.tick + '</span></span>' + (frozen ? '<button data-close aria-label="Close">\u00D7</button>' : '') + '</h4>';
@@ -2502,24 +2505,28 @@ function poiSync() {   // called on every redraw, so the popup follows pan and z
   if (stale(poiFrozen)) poiFrozen = null;
   if (stale(poiHover)) poiHover = null;
   const x = poiFrozen || poiHover;
-  if (!x) { poiPop.hidden = true; poiShown = null; hideWhy(); return; }
+  if (!x) { poiPop.hidden = true; poiShown = null; hidePoiWhy(); return; }
   const key = [x.tr.seq, x.tr.tick, x.key, x.id, !!poiFrozen].join('|');
-  if (key !== poiShown) { hideWhy(); poiPop.innerHTML = poiHtml(x, !!poiFrozen); poiShown = key; poiPop.scrollTop = 0; }
+  if (key !== poiShown) { hidePoiWhy(); poiPop.innerHTML = poiHtml(x, !!poiFrozen); poiShown = key; poiPop.scrollTop = 0; }
   poiPop.classList.toggle('frozen', !!poiFrozen); poiPop.hidden = false;
   const r = canvas.getBoundingClientRect(), s = worldToScreen(view, x.pos), px = r.left + s[0], py = r.top + s[1], w = poiPop.offsetWidth, h = poiPop.offsetHeight;
   let left = px + 14; if (left + w > innerWidth - 8) left = px - w - 14;
   poiPop.style.left = clamp(left, 8, Math.max(8, innerWidth - w - 8)) + 'px';
   poiPop.style.top = clamp(py - 20, 8, Math.max(8, innerHeight - h - 8)) + 'px';
 }
+// Factor lines of a frozen popup explain themselves on hover or focus.
+function wireWhy(pop, isFrozen) {
+  for (const type of ['mouseover', 'focusin']) pop.addEventListener(type, e => { const li = isFrozen() && e.target.closest('[data-why]'); if (li) showWhy(li); else hideWhy(); });
+  for (const type of ['mouseleave', 'focusout', 'scroll']) pop.addEventListener(type, hideWhy);
+}
 poiPop.addEventListener('click', e => { if (e.target.closest('[data-close]')) { poiClose(); hideWhy(); } });
-for (const type of ['mouseover', 'focusin']) poiPop.addEventListener(type, e => { const li = poiFrozen && e.target.closest('[data-why]'); if (li) showWhy(li); else hideWhy(); });
-for (const type of ['mouseleave', 'focusout']) poiPop.addEventListener(type, hideWhy);
-poiPop.addEventListener('scroll', hideWhy);
+wireWhy(poiPop, () => !!poiFrozen);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && (poiFrozen || poiHover)) poiClose(); });
 $('optPoi').addEventListener('change', () => { poiClose(); });
 
 function draw() {
   poiSync();
+  decSync();
   const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
   g2.setTransform(dpr, 0, 0, dpr, 0, 0);
   g2.clearRect(0, 0, view.w, view.h);
@@ -2634,9 +2641,10 @@ function goalsHtml(tr) {
   if (!tr) return '<div class="muted">No decision stored yet.</div>';
   return goalRows(tr).map(r => {
     const open = openGoals.has(r.id), goal = GOALS[r.id];
-    let h = '<div class="task goal' + (r.winner ? ' win' : '') + (goalCategory(r.id) ? ' cat-' + goalCategory(r.id) : '') + '"' + catTitle(goalCategory(r.id)) + '><h4 data-goal="' + esc(r.id) + '" aria-expanded="' + open + '">' + (open ? '\u25BE ' : '\u25B8 ') + esc(r.name) +
-      (r.eligible ? ' <span class="tag ok">eligible</span>' : ' <span class="tag">not eligible</span>') + (r.winner ? '<span class="tag win">\u2605 winner</span>' : '') +
-      '<span style="margin-left:auto" class="' + cls(r.score) + '">' + fmt2(r.score) + '</span></h4>';
+    let h = '<div class="task goal' + (r.winner ? ' win' : '') + (goalCategory(r.id) ? ' cat-' + goalCategory(r.id) : '') + '"' + catTitle(goalCategory(r.id)) + '><h4 data-goal="' + esc(r.id) + '" aria-expanded="' + open + '"><span>' + (open ? '\u25BE ' : '\u25B8 ') + esc(r.name) + '</span>' +
+      '<span>' + (r.eligible ? '<span class="tag ok">eligible</span>' : '<span class="tag">not eligible</span>') + '</span>' +
+      '<span>' + (r.winner ? '<span class="tag win">\u2605 winner</span>' : '') + '</span>' +
+      '<span class="score ' + cls(r.score) + '">' + fmt2(r.score) + '</span></h4>';
     if (open) h += '<div class="muted">Candidate actions</div><ul class="actions">' + goal.tasks.map(id => '<li class="' + catClass(taskCategory(id)).trim() + '" tabindex="0" data-action="' + esc(id) + '"><span class="actname">' + esc(taskName(id)) + '</span>' + criteriaHtml(id, tr) + '</li>').join('') +
       '</ul><div class="muted">Goal score factors</div><ul class="lines">' + (r.lines.length ? r.lines.map(lineHtml).join('') : '<li class="muted">no factor applies</li>') +
       '<li class="total"><span>Total</span><span class="v ' + cls(r.total) + '">' + signed(r.total) + '</span></li></ul>';
@@ -2700,7 +2708,7 @@ function decisionLogHtml(c) {
   const list = (c.traces || []).slice(-10).reverse(), shown = traceOf(c);
   if (!list.length) return '';
   return '<ul class="hist declog">' + list.map((t, i) => '<li class="dec' + catClass(decisionCategory(t)) + (t === shown ? ' cur' : '') + '"><button data-hist="' + t.seq + '" aria-pressed="' + (t === shown) + '">' + catSquare(goalSquareCategory(t)) + '<span class="muted">' + t.time.toFixed(1) + ' s</span> ' +
-    esc(describeDecision(t)) + (i ? '' : ' <span class="tag">latest</span>') + '</button></li>').join('') + '</ul><div class="muted ctlnote">Hover a decision to see why it won; click it to load its trace.</div>';
+    esc(describeDecision(t)) + (i ? '' : ' <span class="tag">latest</span>') + '</button></li>').join('') + '</ul><div class="muted ctlnote">Hover a decision to see why it won; click it to keep that open and load its trace.</div>';
 }
 function thinkingHtml(c, now) {
   if (demo.thinkUntil && now < demo.thinkUntil) return '<b>thinking</b> <span class="muted">(decision just made, tick ' + (c.lastTrace ? c.lastTrace.tick : '?') + ')</span>';
@@ -2867,14 +2875,17 @@ $('inspector').addEventListener('change', e => {
   demo.histTrace = null; note(c.id + ' is now a ' + ROLES[c.role].name + ' (radius ' + radius + ' u): it decides with this role from its next think'); dirty = true;
 });
 $('inspector').addEventListener('focusout', () => { dirty = true; });
-// ---- hover explanation for the items of the decision list (Latest decision and History) ----
-function decisionPopupHtml(tr) {
-  const lines = r => '<ul class="lines">' + (r.lines.length ? r.lines.map(lineHtml).join('') : '<li class="muted"><span>no factor applies</span></li>') +
+// ---- the items of the decision list (Latest decision and History): hover to preview why it won, click to freeze that popup ----
+function decisionPopupHtml(tr, frozen) {
+  collecting = decLines = [];
+  const line = frozen ? whyLine : lineHtml;
+  const lines = r => '<ul class="lines">' + (r.lines.length ? r.lines.map(l => line(l)).join('') : '<li class="muted"><span>no factor applies</span></li>') +
     '<li class="total"><span>Total</span><span class="v ' + cls(r.total) + '">' + signed(r.total) + '</span></li></ul>';
   const goals = goalRows(tr), tasks = taskRows(tr);
-  let h = '<h4>' + esc(describeDecisionShort(tr)) + ' <span class="muted">(' + tr.time.toFixed(1) + ' s)</span></h4>';
+  let h = '<h4><span>' + esc(describeDecisionShort(tr)) + ' <span class="muted">(' + tr.time.toFixed(1) + ' s)</span></span>' + (frozen ? '<button data-close aria-label="Close">\u00D7</button>' : '') + '</h4>' +
+    '<div class="muted hint">' + (frozen ? 'Hover a factor to see how it was computed. Esc closes.' : 'Click the decision to keep this open and examine its factors.') + '</div>';
   const winG = goals.find(g => g.winner);
-  if (!winG) return h + '<div class="muted">No goal was eligible, so no task was evaluated.</div><ul class="lines">' + goals.map(g => '<li><span>' + esc(g.name) + '</span><span class="v ' + cls(g.score) + '">' + fmt2(g.score) + '</span></li>').join('') + '</ul>';
+  if (!winG) return h + '<div class="muted">No goal was eligible, so no task was evaluated.</div>' + goals.map(g => '<div class="pp cat-' + (goalCategory(g.id) || '') + '"><div class="pt"><span>' + esc(g.name) + '</span><span class="' + cls(g.score) + '">' + fmt2(g.score) + '</span></div>' + lines(g) + '</div>').join('');
   const others = goals.filter(g => !g.winner && g.eligible).map(g => esc(g.name) + ' ' + fmt2(g.score));
   h += '<div class="pp cat-' + (goalCategory(winG.id) || '') + '"><div class="pt"><span>' + catSquare(goalCategory(winG.id)) + 'Goal chosen: ' + esc(winG.name) + '</span><span class="' + cls(winG.score) + '">' + fmt2(winG.score) + '</span></div>' +
     '<div class="muted">Highest-scoring eligible goal' + (others.length ? '; beaten: ' + others.join(', ') : '') + '. Its factors:</div>' + lines(winG) + '</div>';
@@ -2894,24 +2905,49 @@ function describeDecisionShort(tr) {
   return !win ? 'Nothing placed' : t ? goalName(win.id) + ' \u2192 ' + taskLabel(t, true) : goalName(win.id) + ': no task placed';
 }
 const decPop = document.createElement('div'); decPop.id = 'decpop'; decPop.hidden = true; decPop.setAttribute('role', 'tooltip'); document.body.appendChild(decPop);
-let decPopSeq = null;
-function hideDecPop() { decPop.hidden = true; decPopSeq = null; }
-function showDecPop(li) {
+let decShown = null, decFrozen = null;   // what the popup holds; decFrozen is set once an item was clicked
+function closeDecPop() {
+  if (decFrozen) hideWhy();
+  decPop.hidden = true; decPop.classList.remove('frozen'); decShown = decFrozen = null;
+}
+const hideDecPop = () => { if (!decFrozen) closeDecPop(); };   // leaving the list does not close a frozen popup
+function decSync() {   // a frozen popup belongs to one craft of one world
+  if (decFrozen && (decFrozen.world !== demo.world || decFrozen.craftId !== demo.selectedId)) closeDecPop();
+}
+function decisionOf(li) {
   const holder = li.dataset.hist != null ? li : li.querySelector('[data-hist]'), c = selectedCraft();
-  const tr = holder && c && (c.traces || []).find(x => x.seq === +holder.dataset.hist);
-  if (!tr) { hideDecPop(); return; }
-  if (decPopSeq !== tr.seq) { decPop.innerHTML = decisionPopupHtml(tr); decPopSeq = tr.seq; }
-  decPop.hidden = false;
+  return (holder && c && (c.traces || []).find(x => x.seq === +holder.dataset.hist)) || null;
+}
+function openDecPop(li, tr, frozen) {
+  if (decShown !== tr || !!decFrozen !== frozen) { hideWhy(); decPop.innerHTML = decisionPopupHtml(tr, frozen); decShown = tr; decPop.scrollTop = 0; }
+  decFrozen = frozen ? { tr, world: demo.world, craftId: demo.selectedId } : null;
+  decPop.classList.toggle('frozen', frozen); decPop.hidden = false;
   const r = li.getBoundingClientRect(), w = decPop.offsetWidth, hgt = decPop.offsetHeight, vw = innerWidth, vh = innerHeight;
   let left = r.left - w - 8, top = r.top;                       // beside the side panel, over the map
   if (left < 8) { left = clamp(r.left, 8, vw - w - 8); top = r.bottom + 4; if (top + hgt > vh - 8) top = r.top - hgt - 4; }   // narrow screen: below (or above) the row
   decPop.style.left = left + 'px'; decPop.style.top = clamp(top, 8, Math.max(8, vh - hgt - 8)) + 'px';
+}
+function showDecPop(li) {   // preview on hover or focus; a frozen popup stays as it is
+  if (decFrozen) return;
+  const tr = decisionOf(li);
+  if (tr) openDecPop(li, tr, false); else closeDecPop();
+}
+function toggleDecPop(li) {   // click: freeze this decision; a second click on it releases
+  const tr = decisionOf(li); if (!tr) return;
+  if (decFrozen && decFrozen.tr === tr) { closeDecPop(); return; }
+  poiClose(); openDecPop(li, tr, true);
 }
 $('inspector').addEventListener('mouseover', e => { const li = e.target.closest && e.target.closest('li.dec'); if (li) showDecPop(li); else hideDecPop(); });
 $('inspector').addEventListener('mouseleave', hideDecPop);
 $('inspector').addEventListener('focusin', e => { const li = e.target.closest && e.target.closest('li.dec'); if (li) showDecPop(li); });
 $('inspector').addEventListener('focusout', hideDecPop);
 $('inspector').addEventListener('scroll', hideDecPop, true);
+// pointerdown, because a running world redraws the list between press and release; a keyboard press arrives as a click with detail 0
+$('inspector').addEventListener('pointerdown', e => { const li = e.target.closest && e.target.closest('li.dec'); if (li && e.button === 0) toggleDecPop(li); });
+$('inspector').addEventListener('click', e => { const li = e.detail === 0 && e.target.closest && e.target.closest('li.dec'); if (li) toggleDecPop(li); });
+decPop.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeDecPop(); });
+wireWhy(decPop, () => !!decFrozen);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDecPop(); });
 function showDecision(seq) {
   const c = selectedCraft(), tr = c && (c.traces || []).find(x => x.seq === seq);
   demo.histTrace = tr && tr !== c.lastTrace ? tr : null; demo.hover = null; dirty = true;
@@ -2984,7 +3020,7 @@ function renderSelfCheck() {
 // ---- pointer input: click selects (hit radius 12 px), drag pans, wheel zooms, double-click refits ----
 let drag = null;
 const local = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-canvas.addEventListener('pointerdown', e => { const p = local(e); drag = { x: p[0], y: p[1], cx: view.cx, cy: view.cy, moved: false }; if (canvas.setPointerCapture && e.pointerId != null) canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointerdown', e => { closeDecPop(); const p = local(e); drag = { x: p[0], y: p[1], cx: view.cx, cy: view.cy, moved: false }; if (canvas.setPointerCapture && e.pointerId != null) canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointerleave', () => { demo.mouse = null; poiHover = null; dirty = true; });
 canvas.addEventListener('pointermove', e => {
   const p = local(e); demo.mouse = p; dirty = true;
@@ -3270,6 +3306,7 @@ function addType(root, prefix, label) {
 }
 function showTab(id) {
   const tab = $(id);
+  if (id !== 'tab-obs' && tab.parentNode.parentNode.id === 'side') closeDecPop();
   if (tab.parentNode.classList.contains('sub')) $('balTypes').hidden = id === 'tab-rules';
   if (id === 'tab-hulls' || id === 'tab-comps') $('balNew').textContent = id === 'tab-hulls' ? 'New hull' : 'New cannon';
   for (const b of tab.parentNode.querySelectorAll('[role=tab]')) {
