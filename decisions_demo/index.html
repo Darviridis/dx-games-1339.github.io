@@ -20,6 +20,7 @@ body{background:var(--bg);color:var(--ink);font:13px/1.4 system-ui,"Segoe UI",sa
 #map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
 #side{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
 .tabs{display:flex;flex:none;border-bottom:1px solid var(--line)}
+table.stats tr.energyrow{flex-wrap:wrap;row-gap:0}table.stats tr.energyrow td.full{flex:0 0 100%;padding-right:0}
 .tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted);padding:7px 12px 5px}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--sel);font-weight:600}
 .tabs.sub{margin:0 12px}.tabs.sub button{padding:5px 14px 3px}
@@ -45,7 +46,7 @@ button{font:inherit;padding:3px 8px;border:1px solid var(--line);background:var(
 .qtable{width:100%;border-collapse:collapse;font-size:12px}.qtable td{padding:2px 4px;border-top:1px solid var(--line);vertical-align:top}.ended td{color:var(--muted)}
 .hist{list-style:none;margin:0;padding:0;font-size:12px}.hist li{padding:2px 4px;border-top:1px solid var(--line)}.declog{max-height:180px;overflow:auto;margin-top:4px}.declog button{all:unset;display:block;width:100%;cursor:pointer}.declog button:focus-visible{outline:2px solid var(--sel)}.actions{margin:2px 0 6px;padding-left:18px}.hist li.dec{cursor:pointer}.hist li.dec:hover{background:var(--bg)}.hist li.cur,.hist li.cur:hover{background:#3b4a42;box-shadow:inset 0 0 0 1px #6d8a7a}
 .task{border:1px solid var(--line);border-radius:4px;padding:5px 8px;margin-bottom:6px}.task h4{margin:0 0 3px;font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.tag.placed{color:var(--ok);border-color:var(--ok)}.tag.rejected,.tag.vetoed,.tag.dropped{color:var(--bad);border-color:var(--bad)}
+.tag.placed{color:var(--ok);border-color:var(--ok)}.tag.rejected,.tag.vetoed{color:var(--bad);border-color:var(--bad)}
 .lines li.best{font-style:italic}.objrow{cursor:pointer}.objrow:hover,.objrow.hl{background:var(--bg)}.flash{outline:2px solid var(--sel)}
 .objtable{width:100%;border-collapse:collapse;font-size:12px}.objtable td{padding:2px 4px;border-top:1px solid var(--line);vertical-align:top}.objtable td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ctlnote{font-size:11px}
@@ -98,8 +99,17 @@ ul.actions li.cat{border-left:3px solid var(--cat);padding-left:6px}
 ul.hist li.dec.cat{border-left:3px solid var(--cat)}
 .catkey{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--muted);margin:8px 0 0}.catkey span{display:inline-flex;align-items:center;gap:4px}
 .catkey i{width:10px;height:10px;border-radius:2px;background:var(--cat);display:inline-block}
+.catsq{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--cat,transparent);margin-right:5px}
+#poipop li.why{cursor:help;border-radius:3px}#poipop li.why:hover,#poipop li.why:focus-visible{background:#ffffff14;outline:none}#poipop .sub{margin-top:6px;font-size:11px}
+#whypop{position:fixed;z-index:62;width:320px;max-width:calc(100vw - 16px);box-sizing:border-box;background:var(--panel);color:var(--ink);border:1px solid var(--sel);border-radius:6px;box-shadow:0 6px 20px #000a;padding:8px 10px;pointer-events:none;font-size:12px}
+#whypop[hidden]{display:none}#whypop h4{margin:0 0 4px;font-size:12px;display:flex;justify-content:space-between;gap:8px}#whypop div{margin-top:4px}#whypop svg{display:block;margin-top:6px}#whypop .work{border-top:1px solid var(--line);padding-top:4px;font-variant-numeric:tabular-nums}
+.stats input{font:inherit;width:64px;padding:0 4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;text-align:right}
 #decpop{position:fixed;z-index:60;width:390px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:hidden;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 20px #0008;padding:8px 10px;pointer-events:none;font-size:12px}
 #decpop[hidden]{display:none}#decpop h4{margin:0 0 4px;font-size:12px}
+#poipop{position:fixed;z-index:61;width:340px;max-width:calc(100vw - 16px);max-height:min(420px,calc(100vh - 16px));overflow:auto;box-sizing:border-box;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 20px #0008;padding:8px 10px;pointer-events:none;font-size:12px}
+#poipop[hidden]{display:none}#poipop.frozen{pointer-events:auto;border-color:var(--sel)}#poipop h4{margin:0 0 4px;font-size:12px;display:flex;justify-content:space-between;gap:8px}
+#poipop .pp{border:1px solid var(--line);border-left:4px solid var(--cat,var(--muted));border-radius:4px;padding:4px 8px;margin:0 0 6px}
+#poipop .pt{display:flex;justify-content:space-between;gap:8px;font-weight:600}#poipop ul.lines{margin:3px 0 0}
 #decpop .pp{border:1px solid var(--line);border-left:4px solid var(--cat,var(--muted));border-radius:4px;padding:4px 8px;margin:0 0 6px}
 #decpop .pt{display:flex;justify-content:space-between;gap:8px;font-weight:600}#decpop .pp .muted{font-size:11px;font-weight:400}
 #decpop ul.lines{margin:3px 0 0}
@@ -122,6 +132,7 @@ ul.hist li.dec.cat{border-left:3px solid var(--cat)}
 <span class="ctl"><label title="thinkCycleSeconds (D13). Applies at once to the cycle length; offsets are redrawn on Reset or when thinking is switched on">think cycle <input type="number" id="thinkSecs" value="15" min="1" max="600" step="1"> s</label>
 <label title="Gives every craft a random thinking offset (D13) so it thinks every cycle; fixtures A and B have no think timers until this is on"><input type="checkbox" id="optAuto"> crafts think on their own</label>
 <label><input type="checkbox" id="optPauseThink"> pause when the selected craft thinks</label>
+<label title="Hover a sample point or candidate target of the shown decision to see how it was scored; click to keep the popup open (Esc closes it)"><input type="checkbox" id="optPoi" checked> examinable poi</label>
 <label title="roleEvaluationRadius of the Scout role in scenario C (applies to the running skirmish at once)">C radius <input type="number" id="radius" value="1000" min="100" max="5000" step="100"> u</label>
 </span><span id="clock"></span></div>
 <div id="arms" aria-label="Craft weapons"></div>
@@ -132,7 +143,7 @@ ul.hist li.dec.cat{border-left:3px solid var(--cat)}
 <details id="legend"><summary>Legend</summary>
 <div class="lg"><span class="sw"><span class="lg-dot" style="background:var(--ally)"></span></span>side A craft (name beside it)</div>
 <div class="lg"><span class="sw"><span class="lg-dot" style="background:var(--enemy)"></span></span>side B craft</div>
-<div class="lg"><span class="sw">⚑</span>placed marker, side colour</div>
+<div class="lg"><span class="sw">⚑</span>Scouted: safe marker, side colour; dotted ring = covered area; time left</div>
 <div class="lg"><span class="sw"><span class="lg-dash" style="border-color:var(--muted);border-top-width:1px"></span></span>thin dashed line: engagement (craft has a target), distance in units</div>
 <div class="lg"><span class="sw"><span class="lg-hp" style="color:var(--ink)"></span></span>hull points bar under a craft</div>
 <div class="lg"><span class="sw"><span class="lg-hp" style="color:#b8c0c8"></span></span>silver bar, lowest: shield left</div>
@@ -169,14 +180,16 @@ ul.hist li.dec.cat{border-left:3px solid var(--cat)}
 <div class="tabpanel pad" role="tabpanel" id="pane-con" aria-labelledby="tab-con" hidden><h2>Decision constructor</h2><div class="muted">Save or load roles, goals and tasks. Export includes the built-in ones: copy an entry under a new id to make your own. Your own entries are kept in this browser.</div><div class="loadrow"><button id="conExport">Export to JSON</button><button id="conImport">Import from JSON</button><input type="file" id="conFile" accept=".json,application/json" hidden></div><div id="conResult" role="status"></div><div class="loadrow" id="conKinds"></div><div id="conList"></div></div>
 </div>
 
-<dialog id="spawnDlg"><form id="spawnForm"><h2>Spawn a craft</h2><div class="grid"><label>Side<select id="spSide"><option value="A">A</option><option value="B">B</option></select></label><label>Hull<select id="spHull"></select></label><label>Role<select id="spRole"></select></label><fieldset class="slotbox"><legend>Weapons and slots</legend><div id="spCells"></div><ul class="mounts" id="spMounts"></ul><div class="addrow"><select id="spWeapon" aria-label="Weapon"></select><select id="spZone" aria-label="Slot kind"><option value="auto">Any slots</option><option value="exterior">Exterior</option><option value="interior">Interior</option></select><button type="button" id="spAddW">Add weapon</button></div><div id="spSlotMsg" role="status"></div></fieldset><label>X (u)<input type="number" id="spX" value="0" required min="-2500" max="2500" step="any"></label><label>Y (u)<input type="number" id="spY" value="0" required min="-2500" max="2500" step="any"></label><label>Hull points<input type="number" id="spHp" value="100" required min="1" step="1"></label><label>Intelligence (sample points)<input type="number" id="spInt" value="20" required min="1" max="200" step="1"></label><label>Preferred range (u)<input type="number" id="spRange" value="200" required min="0"></label><label>Preference for danger<input type="number" id="spDanger" value="0" required step="any"></label><label>Opportunism<input type="number" id="spOpp" value="1" required step="any"></label><label class="chk"><input type="checkbox" id="spAst"> In asteroid field</label></div><div class="act"><button type="button" id="spCancel">Cancel</button><button type="submit">Spawn craft</button></div></form></dialog>
+<dialog id="spawnDlg"><form id="spawnForm"><h2>Spawn a craft</h2><div class="grid"><label>Side<select id="spSide"><option value="A">A</option><option value="B">B</option></select></label><label>Hull<select id="spHull"></select></label><label>Role<select id="spRole"></select></label><fieldset class="slotbox"><legend>Weapons and slots</legend><div id="spCells"></div><ul class="mounts" id="spMounts"></ul><div class="addrow"><select id="spWeapon" aria-label="Weapon"></select><select id="spZone" aria-label="Slot kind"><option value="auto">Any slots</option><option value="exterior">Exterior</option><option value="interior">Interior</option></select><button type="button" id="spAddW">Add weapon</button></div><div id="spSlotMsg" role="status"></div></fieldset><label>X (u)<input type="number" id="spX" value="0" required min="-2500" max="2500" step="any"></label><label>Y (u)<input type="number" id="spY" value="0" required min="-2500" max="2500" step="any"></label><label>Hull points<input type="number" id="spHp" value="100" required min="1" step="1"></label><label>Intelligence (sample points)<input type="number" id="spInt" value="20" required min="1" max="200" step="1"></label><label>Preferred range (u)<input type="number" id="spRange" value="200" required min="0"></label><label>Preference for danger<input type="number" id="spDanger" value="0" required step="any"></label><label>Opportunism<input type="number" id="spOpp" value="1" required step="any"></label><label>Impulsive (0 to 100)<input type="number" id="spImpulsive" value="5" required min="0" max="100" step="any"></label><label>Authority (0 to 2, blank = role default)<input type="number" id="spAuth" min="0" max="2" step="0.1"></label><label class="chk"><input type="checkbox" id="spAst"> In asteroid field</label></div><div class="act"><button type="button" id="spCancel">Cancel</button><button type="submit">Spawn craft</button></div></form></dialog>
 <script>
 // ==== ENGINE-START ====
 // ==== SECTION: DATA ====
 // All numbers are example parameters (spec section 4). [ASSUMED] = not in the spec, vetoable.
 const CONST = {
   tickSeconds: 0.1, thinkCycleSeconds: 15, defaultTaskDeadline: 60,
-  goalMinScore: 0, taskMinScore: 0, intelligence: 20, fireGateRatio: 1.25, worldSize: 5000,
+  goalMinScore: 0, taskMinScore: 0, intelligence: 20,
+  impulsive: 5,   // 0 to 100: every goal and task evaluation gets a random amount in [-impulsive, +impulsive]; each craft can carry its own value
+  fireGateRatio: 1.25, worldSize: 5000,
   visibilityHoldSeconds: 10, visibilityDecaySeconds: 20,   // one shot's visibility penalty (documentation 8.8.2)
   shieldDeflectionFraction: 0.6,   // most a shield absorbs from one hit, as a share of the total shield capacity
   energyRetreat: 0.30, energyResume: 0.65,   // self preserving: starts at or below the first, lasts until the second
@@ -186,6 +199,9 @@ const CONST = {
   recentHitSeconds: 100,   // [TODO: Re-evaluate] critical hull counts only if hit this recently
   lowShield: 0.30,   // [TODO: Re-evaluate] shield fraction at or below which shields are low (shielded craft only)
   markerCooldownSeconds: 60,   // "Marked location recently" fades from -100 to 0 over this time
+  markerRange: 400,            // [ASSUMED] radius of the area a marker covers
+  markerLifetimeSeconds: 120,  // [ASSUMED] a marker is deleted this long after it was placed
+  markerSafeValue: 1,          // [ASSUMED] value a creator gives a "Scouted: safe" marker; scales its effect on others
   mapClamp: 1,   // [ASSUMED] 1 = randomly sampled move points are clamped to the map square, 0 = off
   skirmishRadius: 1000,   // roleEvaluationRadius of the Scout role in scenario C (spec 11); scenarios A and B carry their own radius
   // [ASSUMED] placeholder weapon model (handoff section 5, Q1 answered "placeholder")
@@ -317,41 +333,64 @@ function validateLoadout(hullId, mounts) {
 //   curve:     query, points              (curve over the distance to each object)
 //   curveOf:   input (number), args?, points
 //   valueFrom: input (number), args?, scale?, scaleBy? (input)   -> input x scale x scaleBy
+// Marker types. Only those marked implemented can be placed; the rest are reserved for the next step.
+const MARKER_TYPES = {
+  scoutedSafe:    { name: 'Scouted: safe', implemented: true },
+  scoutedEnemy:   { name: 'Scouted: enemy', implemented: false },
+  rally:          { name: 'Rally', implemented: false },
+  requestingHelp: { name: 'Requesting help', implemented: false }
+};
+const AUTHORITY_RANGE = [0, 2];
 const GOALS = {
-  // ---- Self preserving: eligible only while the craft is recharging, and then it outscores every other goal. Weapons hold fire only while recharging. ----
+  // ---- Self preserving: eligible only while the craft is recharging or in danger; the other goals carry penalties for both. Weapons hold fire only while recharging. ----
   selfPreserve: { id: 'selfPreserve', name: 'Self preserving', tasks: ['retreatFromDanger', 'retreatToRecharge', 'holdAndRecharge'], factors: [
-      { id: 'lowEnergy', label: 'Energy needs recharging', kind: 'flat', input: 'craft.recharging', value: 1000 },
-      { id: 'danger', label: 'In imminent danger', kind: 'flat', input: 'craft.inDanger', value: 900 },
-      { id: 'noNeed', label: 'Nothing to preserve against', kind: 'flat', input: 'craft.preservationNeeded', not: true, value: -1000 } ] },
-  scoutMovement: { id: 'scoutMovement', name: 'Scout movement', tasks: ['moveScout'], factors: [
+      { id: 'lowEnergy', label: 'Energy needs recharging', kind: 'flat', input: 'craft.recharging', value: 100 },
+      { id: 'danger', label: 'In imminent danger', kind: 'flat', input: 'craft.inDanger', value: 100 },
+      { id: 'noNeed', label: 'Nothing to preserve against', kind: 'flat', input: 'craft.preservationNeeded', not: true, value: -100 } ] },
+  scoutMovement: { id: 'scoutMovement', name: 'Scout movement', tasks: ['moveScout', 'leaveScouted'], factors: [
+    { id: 'mustRecharge', label: 'Needs to recharge', kind: 'flat', input: 'craft.recharging', value: -100 },
+    { id: 'mustEscape', label: 'Must escape danger', kind: 'flat', input: 'craft.inDanger', value: -100 },
+    { id: 'lingering', label: 'Staying in a scouted area', kind: 'flat', input: 'craft.lingeringScouted', value: 60 },
     { id: 'alreadyMoving', label: 'Already moving',      kind: 'flat', input: 'craft.hasOrder', args: { component: 'hull' }, value: -20 },
     { id: 'notMoving',     label: 'Not moving',          kind: 'flat', input: 'craft.hasOrder', args: { component: 'hull' }, not: true, value: 90 },
     { id: 'attackingNow',  label: 'Attacking currently', kind: 'flat', input: 'craft.hasOrder', args: { component: 'weaponGroup' }, value: -20 } ] },
   basicAttack: { id: 'basicAttack', name: 'Basic attack', tasks: ['keepRange', 'attackTarget'], factors: [
+    { id: 'mustRecharge', label: 'Needs to recharge', kind: 'flat', input: 'craft.recharging', value: -100 },
+    { id: 'mustEscape', label: 'Must escape danger', kind: 'flat', input: 'craft.inDanger', value: -100 },
     { id: 'enemyInRange', label: 'Enemy in range',   kind: 'perObject', query: 'enemies', value: 15 },
     { id: 'energy', label: 'Own energy', kind: 'curveOf', input: 'craft.energyFraction', points: [[0.3, -80], [0.5, -45], [0.65, -15], [0.75, 0]] },   // [TODO: Re-evaluate] 75 % starting point for energy penalties
     { id: 'noEnemy',      label: 'No enemy present', kind: 'countZero', query: 'enemies', value: -100 } ] },
   markerPlacement: { id: 'markerPlacement', name: 'Marker placement', tasks: ['placeMarker'], factors: [
+    { id: 'mustRecharge', label: 'Needs to recharge', kind: 'flat', input: 'craft.recharging', value: -100 },
+    { id: 'mustEscape', label: 'Must escape danger', kind: 'flat', input: 'craft.inDanger', value: -100 },
     { id: 'alreadyMoving',  label: 'Already moving',           kind: 'flat', input: 'craft.hasOrder', args: { component: 'hull' }, value: 30 },
-    { id: 'markedRecently', label: 'Marked location recently', kind: 'curveOf', input: 'craft.markerRecency', points: [[0, -100], [1, 0]] } ] },
+    { id: 'markedRecently', label: 'Marked location recently', kind: 'curveOf', input: 'craft.markerRecency', points: [[0, -100], [1, 0]] },
+    { id: 'authority', label: 'Authority', kind: 'curveOf', input: 'craft.authority', points: [[0, -100], [0.5, -20], [1, 0], [2, 30]] },
+    { id: 'contact', label: 'Enemy in sight, area not safe', kind: 'perObject', query: 'enemies', value: -100 } ] },
   // ---- Frontline goals ----
   engage: { id: 'engage', name: 'Engage', tasks: ['engageTarget', 'takePosition'], factors: [
+    { id: 'mustRecharge', label: 'Needs to recharge', kind: 'flat', input: 'craft.recharging', value: -100 },
+    { id: 'mustEscape', label: 'Must escape danger', kind: 'flat', input: 'craft.inDanger', value: -100 },
       { id: 'enemyPresent', label: 'Enemy present', kind: 'flat', input: 'always', value: 20 },
-      { id: 'noEnemy', label: 'No enemy present', kind: 'countZero', query: 'enemies', value: -1000 },
+      { id: 'noEnemy', label: 'No enemy present', kind: 'countZero', query: 'enemies', value: -100 },
       { id: 'odds', label: 'Odds of winning', kind: 'curveOf', input: 'craft.odds', points: [[0.4, -80], [0.5, 0], [0.55, 30], [0.7, 70]] },
       { id: 'damaged', label: 'Own hull damage', kind: 'curveOf', input: 'craft.hpFraction', points: [[0.3, -50], [0.7, 0]] },
       { id: 'energy', label: 'Own energy', kind: 'curveOf', input: 'craft.energyFraction', points: [[0.3, -80], [0.5, -45], [0.65, -15], [0.75, 0]] },   // [TODO: Re-evaluate] 75 % starting point for energy penalties
       { id: 'wasRetreating', label: 'Falling back now', kind: 'flat', input: 'craft.hasTask', args: { task: 'fallBack' }, value: -25 } ] },
   withdraw: { id: 'withdraw', name: 'Fall back', tasks: ['fallBack', 'engageTarget'], factors: [
-      { id: 'noEnemy', label: 'No enemy present', kind: 'countZero', query: 'enemies', value: -1000 },
+    { id: 'mustRecharge', label: 'Needs to recharge', kind: 'flat', input: 'craft.recharging', value: -100 },
+    { id: 'mustEscape', label: 'Must escape danger', kind: 'flat', input: 'craft.inDanger', value: -100 },
+      { id: 'noEnemy', label: 'No enemy present', kind: 'countZero', query: 'enemies', value: -100 },
       { id: 'odds', label: 'Odds of winning', kind: 'curveOf', input: 'craft.odds', points: [[0.3, 100], [0.5, 30], [0.55, 0], [0.7, -60]] },
       { id: 'damaged', label: 'Own hull damage', kind: 'curveOf', input: 'craft.hpFraction', points: [[0.3, 50], [0.7, 0]] },
       { id: 'energy', label: 'Low energy', kind: 'curveOf', input: 'craft.energyFraction', points: [[0.3, 80], [0.5, 45], [0.65, 15], [0.75, 0]] },   // [TODO: Re-evaluate] 75 % starting point for energy penalties
       { id: 'underFire', label: 'Enemy shooting at us', kind: 'perObject', query: 'enemiesShootingMe', value: 10 },
       { id: 'keepGoing', label: 'Already falling back', kind: 'flat', input: 'craft.hasTask', args: { task: 'fallBack' }, value: 15 } ] },
   stayTogether: { id: 'stayTogether', name: 'Stay with group', tasks: ['moveWithGroup'], factors: [
+    { id: 'mustRecharge', label: 'Needs to recharge', kind: 'flat', input: 'craft.recharging', value: -100 },
+    { id: 'mustEscape', label: 'Must escape danger', kind: 'flat', input: 'craft.inDanger', value: -100 },
       { id: 'quiet', label: 'No enemy present', kind: 'countZero', query: 'enemies', value: 50 },
-      { id: 'contact', label: 'Enemy present', kind: 'perObject', query: 'enemies', value: -1000 } ] }
+      { id: 'contact', label: 'Enemy present', kind: 'perObject', query: 'enemies', value: -100 } ] }
 };
 const TASKS = {
   // [ASSUMED] instant task: drops a marker where the craft is, in its own component, so movement and weapons are not interrupted.
@@ -366,14 +405,16 @@ const TASKS = {
         { id: 'distEnemy',   label: 'Distance to enemy',  kind: 'curve', query: 'enemies', points: [[50, -20], [300, 0]] },
         { id: 'distAlly',    label: 'Distance to allies', kind: 'curve', query: 'allies',  points: [[50, -100], [300, 0]] },
         { id: 'noAllies200', label: 'No allies in range', kind: 'countZero', query: 'allies', within: 200, value: 50 },
-        { id: 'nearBorder',  label: 'Close to map border', kind: 'curveOf', input: 'point.borderDistance', points: [[0, -50], [500, 0]] } ] } },
+        { id: 'nearBorder',  label: 'Close to map border', kind: 'curveOf', input: 'point.borderDistance', points: [[0, -50], [500, 0]] },
+        // distance to the border of the marked area, negative inside: strong inside (stronger deeper), slight just outside
+        { id: 'scoutedSafe', label: 'Scouted: safe area', kind: 'areaCurve', query: 'safeMarkers', points: [[-400, -80], [0, -50], [1, -10], [300, 0]] } ] } },
   keepRange: { id: 'keepRange', name: 'Keep range', component: 'hull', deadline: 'default', replaces: true,
     referenceTarget: 'furthestOfFiringOrAimedWeapons', cancelWhen: [],
     factors: [
       { id: 'currentRange', label: 'Current range', kind: 'curveOf', input: 'craft.referenceTarget.relativeDistance',
         points: [[0.4, 100], [0.6, 50], [0.8, 0], [1.0, -50], [1.25, 0], [1.5, 50], [1.75, 100]] },
       { id: 'noReference', label: 'No firing or aimed target in radius', kind: 'flat', input: 'craft.referenceTarget.exists', not: true, value: -100 },   // [ASSUMED] value
-      { id: 'adjusting',  label: 'Already adjusting distance', kind: 'flat', input: 'craft.hasTask', args: { task: 'keepRange' }, value: -100 },
+      { id: 'adjusting',  label: 'Already adjusting distance', kind: 'flat', input: 'craft.hasTask', args: { task: 'keepRange' }, value: -20 },
       { id: 'underCover', label: 'Currently under cover',      kind: 'flat', input: 'craft.inCover', value: -25, showNa: true } ],
     action: { type: 'moveToSampledPoint', samples: { input: 'craft.intelligence' }, radius: 'role',
       pointFactors: [
@@ -384,6 +425,7 @@ const TASKS = {
   attackTarget: { id: 'attackTarget', name: 'Attack target', component: 'weaponGroup', deadline: 120, replaces: false,
     cancelWhen: [{ id: 'hitsByGroup', n: 5 }, { id: 'targetGone' }, { id: 'targetOutsideRadius' }],
     factors: [
+      { id: 'alreadyOrdered', label: 'Best target already ordered', kind: 'flat', input: 'group.bestTargetOrdered', value: -100 },
       { id: 'noTarget',       label: 'Weapon group has no target', kind: 'flat', input: 'group.hasTarget', not: true, value: 50 },
       { id: 'allHaveTargets', label: 'All weapons have targets',   kind: 'flat', input: 'craft.groups.allHaveTargets', value: -100 },
       { id: 'hitChanceLow',   label: 'Weapon hit chance low',      kind: 'curveOf', input: 'group.hitChance', points: [[0.01, 100], [0.30, 0]] },
@@ -391,16 +433,17 @@ const TASKS = {
       { id: 'energy', label: 'Energy for shooting', kind: 'curveOf', input: 'craft.energyFraction', points: [[0.3, -60], [0.5, -35], [0.65, -10], [0.75, 0]] } ],   // [TODO: Re-evaluate] 75 % starting point for energy penalties
     action: { type: 'attackTarget', candidates: 'enemiesInRadius',
       candidateFactors: [
-        { id: 'dist',  label: 'Distance to target', kind: 'curveOf', input: 'obj.distance', points: [[200, 50], [2000, -150]] },
+        { id: 'dist',  label: 'Distance to target', kind: 'curveOf', input: 'obj.distance', points: [[200, 50], [1550, -100]] },
         { id: 'value', label: 'Target value',       kind: 'valueFrom', input: 'obj.hullCost', scale: 0.1, scaleBy: 'craft.opportunism' },
         { id: 'hit',   label: 'Target hit chance',  kind: 'curveOf', input: 'obj.hitChanceFromMe', points: [[0.30, -50], [0.90, 50]] },
         { id: 'shootUs',     label: 'They shoot us',         kind: 'flat', input: 'obj.shotMeWithin',     args: { window: 30 }, value: 25 },
         { id: 'shootAllies', label: 'They shoot our allies', kind: 'flat', input: 'obj.shotAlliesWithin', args: { window: 30 }, value: 10 },
-        { id: 'alreadyTargeted', label: 'Already targeted by this group', kind: 'flat', input: 'obj.alreadyTargeted', value: -1000 } ] } },
+        { id: 'alreadyTargeted', label: 'Already targeted by this group', kind: 'flat', input: 'obj.alreadyTargeted', value: -100 } ] } },
   // ---- Frontline tasks ----
   engageTarget: { id: 'engageTarget', name: 'Engage target', component: 'weaponGroup', deadline: 120, replaces: true,
     cancelWhen: [{ id: 'hitsByGroup', n: 5 }, { id: 'targetGone' }, { id: 'targetOutsideRadius' }],
     factors: [
+      { id: 'alreadyOrdered', label: 'Best target already ordered', kind: 'flat', input: 'group.bestTargetOrdered', value: -100 },
       { id: 'noTarget', label: 'Weapon group has no target', kind: 'flat', input: 'group.hasTarget', not: true, value: 50 },
       { id: 'hasTarget', label: 'Already has a target', kind: 'flat', input: 'group.hasTarget', value: -20 },
       { id: 'betterTarget', label: 'Better target available', kind: 'curveOf', input: 'group.betterTargetGap', points: [[0, 1], [100, 40]] },
@@ -433,7 +476,7 @@ const TASKS = {
   retreatFromDanger: { id: 'retreatFromDanger', name: 'Retreat from danger', component: 'hull', deadline: 'default', replaces: true, cancelWhen: [],
     factors: [
       { id: 'danger', label: 'In imminent danger', kind: 'flat', input: 'craft.inDanger', value: 100 },
-      { id: 'noDanger', label: 'No imminent danger', kind: 'flat', input: 'craft.inDanger', not: true, value: -1000 },
+      { id: 'noDanger', label: 'No imminent danger', kind: 'flat', input: 'craft.inDanger', not: true, value: -100 },
       { id: 'moving', label: 'Already retreating from danger', kind: 'flat', input: 'craft.hasTask', args: { task: 'retreatFromDanger' }, value: -100 } ],
     action: { type: 'moveToSampledPoint', samples: { input: 'craft.intelligence' }, radius: 'role', pointFactors: [
       { id: 'away', label: 'Distance from enemies', kind: 'curveOf', input: 'point.nearestEnemyDistance', points: [[0, -100], [500, 0], [1500, 100]] },
@@ -443,7 +486,7 @@ const TASKS = {
       { id: 'nearBorder', label: 'Close to map border', kind: 'curveOf', input: 'point.borderDistance', points: [[0, -50], [400, 0]] } ] } },
   retreatToRecharge: { id: 'retreatToRecharge', name: 'Retreat to recharge', component: 'hull', deadline: 'default', replaces: true, cancelWhen: [{ id: 'recharged' }],
     factors: [
-      { id: 'notRecharging', label: 'Not recharging', kind: 'flat', input: 'craft.recharging', not: true, value: -1000 },
+      { id: 'notRecharging', label: 'Not recharging', kind: 'flat', input: 'craft.recharging', not: true, value: -100 },
       { id: 'fleeing', label: 'Already retreating from danger', kind: 'flat', input: 'craft.hasTask', args: { task: 'retreatFromDanger' }, value: -100 },
       { id: 'threat', label: 'Enemy too close to stop', kind: 'flat', input: 'craft.enemyNear', value: 70 },
       { id: 'safe', label: 'No enemy close', kind: 'flat', input: 'craft.enemyNear', not: true, value: -100 },
@@ -456,7 +499,8 @@ const TASKS = {
       { id: 'nearBorder', label: 'Close to map border', kind: 'curveOf', input: 'point.borderDistance', points: [[0, -50], [400, 0]] } ] } },
   holdAndRecharge: { id: 'holdAndRecharge', name: 'Stand still and recharge', component: 'hull', deadline: 'default', replaces: true, cancelWhen: [{ id: 'recharged' }],
     factors: [
-      { id: 'notRecharging', label: 'Not recharging', kind: 'flat', input: 'craft.recharging', not: true, value: -1000 },
+      { id: 'notRecharging', label: 'Not recharging', kind: 'flat', input: 'craft.recharging', not: true, value: -100 },
+      { id: 'already', label: 'Already recharging', kind: 'flat', input: 'craft.hasTask', args: { task: 'holdAndRecharge' }, value: -100 },
       { id: 'safe', label: 'No enemy close', kind: 'flat', input: 'craft.enemyNear', not: true, value: 60 },
       { id: 'threat', label: 'Enemy too close to stop', kind: 'flat', input: 'craft.enemyNear', value: -100 } ],
     action: { type: 'holdPosition' } },
@@ -474,10 +518,50 @@ const TASKS = {
 // A role lists goal ids from GOALS. Every craft is a DEFAULT_ROLE unless told otherwise.
 const DEFAULT_ROLE = 'scout';
 const ROLES = {
-  scout: { id: 'scout', name: 'Scout', roleEvaluationRadius: 1000, goals: ['scoutMovement', 'basicAttack', 'markerPlacement', 'selfPreserve'] },
+  scout: { id: 'scout', name: 'Scout', roleEvaluationRadius: 1000, authority: 1, goals: ['scoutMovement', 'basicAttack', 'markerPlacement', 'selfPreserve'] },
   // Fighters: engage on good odds, fall back on bad ones, stay grouped when nothing is in sight.
-  frontline: { id: 'frontline', name: 'Frontline', roleEvaluationRadius: 1200, goals: ['engage', 'withdraw', 'stayTogether', 'selfPreserve'] },
+  frontline: { id: 'frontline', name: 'Frontline', roleEvaluationRadius: 1200, authority: 0.5, goals: ['engage', 'withdraw', 'stayTogether', 'selfPreserve'] },
+  // Long-range fighters: hold the enemy at the edge of weapon reach and shoot even at a poor hit chance.
+  // standoffFraction: preferred distance to the nearest enemy, as a share of the shortest mounted weapon's maximum range. It also lifts the fire gate (D22).
+  skirmisher: { id: 'skirmisher', name: 'Skirmisher', roleEvaluationRadius: 1500, authority: 0.5, standoffFraction: 0.92, goals: ['skirmish', 'stayTogether', 'selfPreserve'] },
 };
+// Movement and firing are tasks of ONE goal: only one task is placed per cycle, and if the firing task has nothing new to order, movement takes the cycle.
+GOALS.skirmish = { id: 'skirmish', name: 'Skirmish', tasks: ['holdStandoff', 'longShot'], factors: [
+  { id: 'mustRecharge', label: 'Needs to recharge', kind: 'flat', input: 'craft.recharging', value: -100 },
+  { id: 'mustEscape', label: 'Must escape danger', kind: 'flat', input: 'craft.inDanger', value: -100 },
+  { id: 'enemyPresent', label: 'Enemy present', kind: 'flat', input: 'always', value: 60 },
+  { id: 'noEnemy', label: 'No enemy present', kind: 'countZero', query: 'enemies', value: -100 } ] };
+TASKS.holdStandoff = { id: 'holdStandoff', name: 'Hold long range', component: 'hull', deadline: 'default', replaces: true, cancelWhen: [],
+  factors: [
+    { id: 'range', label: 'Nearest enemy (vs standoff distance)', kind: 'curveOf', input: 'craft.nearestEnemyStandoff', points: [[0.7, 100], [0.9, 80], [0.95, 0], [1.07, 0], [1.25, 60]] },
+    { id: 'moving', label: 'Already adjusting range', kind: 'flat', input: 'craft.hasTask', args: { task: 'holdStandoff' }, value: -10 } ],
+  // a short sampling radius (not the role radius): the band to hit is narrow and the move should end before it is stale
+  action: { type: 'moveToSampledPoint', samples: { input: 'craft.intelligence' }, radius: 350, pointFactors: [
+    { id: 'dist', label: 'Distance to nearest enemy', kind: 'curveOf', input: 'point.nearestEnemyStandoff', points: [[0.3, -100], [0.7, -50], [1, 100], [1.07, 80], [1.15, 0], [2, -60], [5, -100]] },
+    { id: 'path', label: 'Path passes near enemy', kind: 'curveOf', input: 'point.pathEnemyStandoff', points: [[0, -80], [0.7, 0]] },
+    { id: 'cohesion', label: 'Stay near allies', kind: 'curveOf', input: 'point.allyCentroidDistance', points: [[200, 15], [800, -20]] },
+    { id: 'explosionZone', label: 'In explosion zone', kind: 'perObject', query: 'dangerZonesContainingPoint', value: -25 },
+    { id: 'nearBorder', label: 'Close to map border', kind: 'curveOf', input: 'point.borderDistance', points: [[0, -90], [400, 0]] } ] } };
+// No hit chance or energy penalty on purpose: a Skirmisher takes the long shot.
+TASKS.longShot = { id: 'longShot', name: 'Long shot', component: 'weaponGroup', deadline: 120, replaces: true,
+  cancelWhen: [{ id: 'hitsByGroup', n: 5 }, { id: 'targetGone' }, { id: 'targetOutsideRadius' }],
+  factors: [
+    { id: 'alreadyOrdered', label: 'Best target already ordered', kind: 'flat', input: 'group.bestTargetOrdered', value: -100 },
+    { id: 'noTarget', label: 'Weapon group has no target', kind: 'flat', input: 'group.hasTarget', not: true, value: 75 },
+    { id: 'hasTarget', label: 'Already has a target', kind: 'flat', input: 'group.hasTarget', value: -20 },
+    { id: 'betterTarget', label: 'Better target available', kind: 'curveOf', input: 'group.betterTargetGap', points: [[0, 1], [100, 40]] } ],
+  action: { type: 'attackTarget', candidates: 'enemiesInRadius', candidateFactors: [
+    { id: 'reach', label: 'Target within reach', kind: 'curveOf', input: 'obj.standoffRange', points: [[0.5, 40], [1.08, 30], [1.5, -40], [3, -100]] },
+    { id: 'shootUs', label: 'They shoot us', kind: 'flat', input: 'obj.shotMeWithin', args: { window: 30 }, value: 20 },
+    { id: 'focus', label: 'Allies fire at it', kind: 'flat', input: 'obj.shotByAllies', args: { window: 30 }, value: 20 },
+    { id: 'weak', label: 'Target is damaged', kind: 'curveOf', input: 'obj.hpFraction', points: [[0.2, 50], [1, 0]] } ] } };
+// The second Scout movement task: drop the current order and get out of an area already scouted. Same destination scoring as Move scout.
+TASKS.leaveScouted = { id: 'leaveScouted', name: 'Leave scouted area', component: 'hull', deadline: 'default', replaces: true, cancelWhen: [],
+  factors: [
+    { id: 'linger', label: 'Staying in a scouted area', kind: 'flat', input: 'craft.lingeringScouted', value: 50 },
+    { id: 'noLinger', label: 'Not staying in a scouted area', kind: 'flat', input: 'craft.lingeringScouted', not: true, value: -100 } ],
+  action: TASKS.moveScout.action };
+const authorityOf = craft => (craft.authority != null ? craft.authority : ROLES[craft.role].authority != null ? ROLES[craft.role].authority : 1);
 // Every role preserves itself, whether or not its goal list says so.
 const roleGoals = role => role.goals.includes('selfPreserve') ? role.goals : role.goals.concat('selfPreserve');
 // ==== END: DATA ====
@@ -550,6 +634,8 @@ function pickCraft(v, crafts, sx, sy, hitPx) {
 // ==== SECTION: FACTORS ==== (step 2)
 
 // A line with added:false is listed in the trace but is not part of the sum (gate mode, T28).
+const MAX_FACTOR = 100;   // default cap on what one motivation factor may add or subtract; custom tasks are exempt
+const isCustomTaskList = fs => Object.values(TASKS).some(t => t.origin === 'custom' && (t.factors === fs || (t.action && (t.action.pointFactors === fs || t.action.candidateFactors === fs))));
 const sumLines = lines => lines.reduce((s, l) => (l.added === false ? s : s + l.value), 0);
 // ---- registries: sets and inputs. Kinds are code; definitions only name them. An unknown name is an error. ----
 function lookup(registry, id, what) {
@@ -560,6 +646,7 @@ function lookup(registry, id, what) {
 const SETS = {
   enemies: ctx => ctx.enemies,
   allies: ctx => ctx.allies,
+  safeMarkers: ctx => ctx.markers.filter(m => m.type === 'scoutedSafe'),
   enemiesShootingMe: ctx => ctx.enemies.filter(e => e.shotUsWithin(30)),
   dangerZonesContainingPoint: ctx => ctx.crafts.filter(o => dist(ctx.point, o.pos) <= o.dangerLarge) // large zone, own zone excluded (D19)
 };
@@ -582,11 +669,18 @@ const INPUTS = {
   'point.nearestEnemyDistance':  { type: 'number', read: c => (c.enemies.length ? Math.min(...c.enemies.map(e => dist(c.point, e.pos))) : null) },
   'point.pathEnemyDistance':     { type: 'number', read: c => (c.enemies.length ? Math.min(...c.enemies.map(e => segmentDist(c.craft.pos, c.point, e.pos))) : null) },
   'point.rallyProgress':         { type: 'number', read: c => (c.rally ? dist(c.craft.pos, c.rally) - dist(c.point, c.rally) : null) },
+  'craft.nearestEnemyStandoff':  { type: 'number', read: c => (c.enemies.length ? Math.min(...c.enemies.map(e => e.dist)) / c.craft.standoffRange : null) },
+  'point.nearestEnemyStandoff':  { type: 'number', read: c => (c.enemies.length ? Math.min(...c.enemies.map(e => dist(c.point, e.pos))) / c.craft.standoffRange : null) },
+  'point.pathEnemyStandoff':     { type: 'number', read: c => (c.enemies.length ? Math.min(...c.enemies.map(e => segmentDist(c.craft.pos, c.point, e.pos))) / c.craft.standoffRange : null) },
+  'obj.standoffRange':           { type: 'number', read: c => c.distToCandidate / c.craft.standoffRange },
   'obj.hpFraction':              { type: 'number', read: c => c.candidate.hpFraction },
   'obj.shotByAllies':            { type: 'bool',   read: (c, a) => c.candidate.shotByAlliesWithin(a.window) },
   'always':                      { type: 'bool',   read: () => true },
   'craft.hasOrder':              { type: 'bool',   read: (c, a) => (a.component === 'hull' ? c.craft.hasMovementOrder : c.craft.hasAttackOrder) }, // 'hull' | 'weaponGroup' (any group)
   'craft.hasTask':               { type: 'bool',   read: (c, a) => c.craft.hasTask(a.task) },
+  'craft.authority':             { type: 'number', read: c => c.craft.authority },
+  // no enemy in sight, inside a safe area, and the current move order (if any) ends inside one too
+  'craft.lingeringScouted':      { type: 'bool',   read: c => !c.enemies.length && inSafeArea(c, c.craft.pos) && inSafeArea(c, c.craft.destination || c.craft.pos) },
   'craft.inCover':               { type: 'bool',   read: c => c.craft.inAsteroidField },
   'craft.groups.allHaveTargets': { type: 'bool',   read: c => c.craft.noGroupWithoutTarget },
   'craft.intelligence':          { type: 'number', read: c => c.craft.intelligence },
@@ -594,6 +688,7 @@ const INPUTS = {
   'craft.opportunism':           { type: 'number', read: c => c.craft.opportunism },
   'craft.referenceTarget.exists': { type: 'bool', read: c => !!c.ref },
   'craft.referenceTarget.relativeDistance': { type: 'number', read: c => (c.distToRef == null ? null : c.distToRef / c.craft.preferredRange) },
+  'group.bestTargetOrdered':     { type: 'bool',   read: c => !!c.group.bestTargetOrdered },
   'group.hasTarget':             { type: 'bool',   read: c => c.group.target != null },
   'group.allFiring':             { type: 'bool',   read: c => c.group.allFiring },
   'group.betterTargetGap':       { type: 'number', read: c => c.group.betterTargetGap },
@@ -609,6 +704,8 @@ const INPUTS = {
   'obj.shotMeWithin':            { type: 'bool',   read: (c, a) => c.candidate.shotUsWithin(a.window) },
   'obj.shotAlliesWithin':        { type: 'bool',   read: (c, a) => c.candidate.shotAlliesWithin(a.window) }
 };
+const borderDistance = (p, m) => dist(p, m.pos) - m.range;   // negative inside the marked area
+const inSafeArea = (ctx, p) => SETS.safeMarkers(ctx).some(m => borderDistance(p, m) <= 0);
 // Imminent danger: an enemy is close AND the craft is badly outnumbered, its hull is critical or its shields are low.
 function inDanger(c) {
   const near = o => dist(c.craft.pos, o.pos) < CONST.safeDistance, foes = c.enemies.filter(near).length;
@@ -616,34 +713,116 @@ function inDanger(c) {
     (c.craft.hpFraction <= CONST.criticalHull && c.craft.recentlyHit) || (c.craft.shieldFraction != null && c.craft.shieldFraction <= CONST.lowShield));
 }
 const readInput = (id, args, ctx) => lookup(INPUTS, id, 'input').read(ctx, args || {});
-// Factor kinds: (factor, ctx, { add, subj, origin }) pushes zero or more contribution lines.
+// ---- explanations: what each input means and how its value came about. The text is built while evaluating, so it shows the
+// values of that moment, not of a later world. Each entry: [meaning, detail(ctx, args)].
+const uu = v => Math.round(v) + ' u';
+const pct = v => Math.round(v * 100) + ' %';
+const yn = v => (v ? 'yes' : 'no');
+const xy = p => '(' + Math.round(p[0]) + ', ' + Math.round(p[1]) + ')';
+const nearestTo = (list, of) => list.reduce((m, o) => (!m || of(o) < m.d ? { o, d: of(o) } : m), null);
+const nearestText = (list, of, word) => { const n = nearestTo(list, of); return n ? 'nearest ' + word + ': ' + n.o.id + ' at ' + uu(n.d) : 'no ' + word + ' in the radius'; };
+const overStandoff = (c, list, of) => nearestText(list, of, 'enemy') + '; standoff distance of this craft ' + uu(c.craft.standoffRange);
+const focusText = (c, from, word) => (c.focus ? word + ' to ' + c.focus.id + ' is ' + uu(dist(from, c.focus.pos)) + ', preferred range ' + uu(c.craft.preferredRange) : 'no enemy to measure to');
+const centroidText = (c, from, word) => (c.allyCentroid ? word + ' to the centre of ' + c.allies.length + ' allies ' + xy(c.allyCentroid) + ' is ' + uu(dist(from, c.allyCentroid)) : 'no ally in the radius');
+const refText = (c, d, word) => (c.ref ? word + ' to reference target ' + c.ref.id + ' is ' + uu(d) + ', preferred range ' + uu(c.craft.preferredRange) : 'no reference target');
+const INPUT_INFO = {
+  'always': ['always true', () => 'this factor applies to every evaluation'],
+  'craft.odds': ['own side\'s share of the nearby fighting strength', c => (c.odds == null ? 'no enemy in the radius' : 'own side ' + fx(c.ownStrength) + ' against enemy ' + fx(c.foeStrength) + ' (strength = root of hull + shield times damage per second, less for distant crafts)')],
+  'craft.hpFraction': ['share of hull points left', c => 'hull ' + fx(c.craft.hp) + ' of ' + c.craft.hpMax],
+  'craft.energyFraction': ['share of energy left', c => 'energy ' + fx(c.craft.energy) + ' of ' + c.craft.energyMax],
+  'craft.recharging': ['the craft is recharging', c => 'starts at or below ' + pct(CONST.energyRetreat) + ' energy and lasts until ' + pct(CONST.energyResume) + '; energy is ' + pct(c.craft.energyFraction)],
+  'craft.inDanger': ['the craft is in imminent danger', c => {
+    const near = o => dist(c.craft.pos, o.pos) < CONST.safeDistance, f = c.enemies.filter(near).length, a = c.allies.filter(near).length;
+    return 'within ' + uu(CONST.safeDistance) + ': ' + f + ' enemies, ' + a + ' allies. Danger needs an enemy there AND (at least ' + CONST.dangerOutnumberRatio * (1 + a) + ' enemies, or hull at ' + pct(CONST.criticalHull) + ' or less after a recent hit, or shields at ' + pct(CONST.lowShield) + ' or less). Hull ' + pct(c.craft.hpFraction) + ', recently hit: ' + yn(c.craft.recentlyHit) + ', shields ' + (c.craft.shieldFraction == null ? 'none' : pct(c.craft.shieldFraction)) + (c.noDanger ? '. Danger is switched off in this run' : '');
+  }],
+  'craft.preservationNeeded': ['there is something to preserve against', c => 'recharging: ' + yn(c.craft.recharging) + '; in imminent danger: ' + yn(inDanger(c))],
+  'craft.enemyNear': ['an enemy is too close to stand still', c => nearestText(c.enemies, e => dist(c.craft.pos, e.pos), 'enemy') + '; the limit is ' + uu(CONST.safeDistance)],
+  'craft.focusRange': ['distance to the focus enemy, in preferred ranges', c => focusText(c, c.craft.pos, 'craft')],
+  'point.focusRange': ['distance from the point to the focus enemy, in preferred ranges', c => focusText(c, c.point, 'point')],
+  'craft.allyCentroidDistance': ['distance to the centre of the allies', c => centroidText(c, c.craft.pos, 'craft')],
+  'point.allyCentroidDistance': ['distance from the point to the centre of the allies', c => centroidText(c, c.point, 'point')],
+  'point.nearestAllyDistance': ['distance from the point to the nearest ally', c => nearestText(c.allies, a => dist(c.point, a.pos), 'ally')],
+  'point.nearestEnemyDistance': ['distance from the point to the nearest enemy', c => nearestText(c.enemies, e => dist(c.point, e.pos), 'enemy')],
+  'point.pathEnemyDistance': ['closest the straight path to the point passes an enemy', c => nearestText(c.enemies, e => segmentDist(c.craft.pos, c.point, e.pos), 'enemy to the path')],
+  'point.rallyProgress': ['how much closer to the rally point this point is', c => (c.rally ? 'rally point ' + xy(c.rally) + ': craft is ' + uu(dist(c.craft.pos, c.rally)) + ' away, the point ' + uu(dist(c.point, c.rally)) : 'no rally point')],
+  'craft.nearestEnemyStandoff': ['distance to the nearest enemy, in standoff distances', c => overStandoff(c, c.enemies, e => e.dist)],
+  'point.nearestEnemyStandoff': ['distance from the point to the nearest enemy, in standoff distances', c => overStandoff(c, c.enemies, e => dist(c.point, e.pos))],
+  'point.pathEnemyStandoff': ['closest the path passes an enemy, in standoff distances', c => overStandoff(c, c.enemies, e => segmentDist(c.craft.pos, c.point, e.pos))],
+  'obj.standoffRange': ['distance to the candidate, in standoff distances', c => c.candidate.id + ' is ' + uu(c.distToCandidate) + ' away; standoff distance ' + uu(c.craft.standoffRange)],
+  'obj.hpFraction': ['share of hull points the candidate has left', c => c.candidate.id + ' has ' + pct(c.candidate.hpFraction) + ' of its hull'],
+  'obj.shotByAllies': ['allies fired at the candidate recently', (c, a) => 'looking back ' + a.window + ' s at shots on ' + c.candidate.id],
+  'obj.distance': ['distance to the candidate', c => c.candidate.id + ' is ' + uu(c.distToCandidate) + ' from the craft'],
+  'obj.hullCost': ['cost of the candidate\'s hull', c => c.candidate.id + ' is a ' + c.candidate.hull + ' (cost ' + c.candidate.hullCost + ')'],
+  'obj.hitChanceFromMe': ['this weapon group\'s hit chance on the candidate', c => 'weapon model at ' + uu(c.distToCandidate) + ', limited by the visibility of ' + c.candidate.id],
+  'obj.shotMeWithin': ['the candidate shot at this craft recently', (c, a) => 'looking back ' + a.window + ' s at shots by ' + c.candidate.id],
+  'obj.shotAlliesWithin': ['the candidate shot at an ally recently', (c, a) => 'looking back ' + a.window + ' s at shots by ' + c.candidate.id],
+  'obj.alreadyTargeted': ['the group already targets or has queued the candidate', c => 'group ' + c.group.id + ' target: ' + (c.group.target || 'none') + '; queued: ' + (c.group.queuedTargets.join(', ') || 'none')],
+  'craft.hasOrder': ['the craft already has an order', (c, a) => (a.component === 'hull' ? 'movement order: ' + yn(c.craft.hasMovementOrder) : 'attack order: ' + yn(c.craft.hasAttackOrder))],
+  'craft.hasTask': ['a given task is already queued', (c, a) => taskName(a.task) + ' queued: ' + yn(c.craft.hasTask(a.task))],
+  'craft.authority': ['authority of the craft', c => 'craft authority ' + c.craft.authority + ' (0 to 2)'],
+  'craft.lingeringScouted': ['staying in an area already scouted', c => 'enemies in the radius: ' + c.enemies.length + '; inside a safe area: ' + yn(inSafeArea(c, c.craft.pos)) + '; destination inside one: ' + yn(inSafeArea(c, c.craft.destination || c.craft.pos))],
+  'craft.inCover': ['the craft is under cover', c => 'in an asteroid field: ' + yn(c.craft.inAsteroidField)],
+  'craft.groups.allHaveTargets': ['every weapon group has a target', c => c.craft.groupTargets || 'no weapon group'],
+  'craft.intelligence': ['intelligence of the craft', c => 'craft stat ' + c.craft.intelligence],
+  'craft.preferenceForDanger': ['preference for danger of the craft', c => 'craft stat ' + c.craft.preferenceForDanger],
+  'craft.opportunism': ['opportunism of the craft', c => 'craft stat ' + c.craft.opportunism],
+  'craft.referenceTarget.exists': ['there is a firing or aimed target in the radius', c => (c.ref ? 'reference target ' + c.ref.id : 'no reference target')],
+  'craft.referenceTarget.relativeDistance': ['distance to the reference target, in preferred ranges', c => refText(c, c.distToRef, 'craft')],
+  'point.relativeRange': ['distance from the point to the reference target, in preferred ranges', c => refText(c, c.distPointToRef, 'point')],
+  'group.bestTargetOrdered': ['the best target is already ordered', c => c.group.orderNote || ''],
+  'group.hasTarget': ['the weapon group has a target', c => 'group ' + c.group.id + ' target: ' + (c.group.target || 'none')],
+  'group.allFiring': ['all weapons of the group are firing', c => 'group ' + c.group.id + ' all firing: ' + yn(c.group.allFiring)],
+  'group.betterTargetGap': ['points by which another enemy beats the current target', c => c.group.gapNote || 'no other enemy to compare with'],
+  'group.hitChance': ['hit chance on the current target', c => (c.group.target != null ? 'group ' + c.group.id + ' on ' + c.group.target : 'group ' + c.group.id + ' has no target')],
+  'point.borderDistance': ['distance from the point to the map border', c => 'point ' + xy(c.point) + ', map border at ' + uu(CONST.worldSize / 2) + ' from the centre'],
+  'craft.markerRecency': ['time since this craft placed a marker, as a share of the fade time', c => (c.craft.secondsSinceMarker == null ? 'no marker placed yet' : fx(c.craft.secondsSinceMarker) + ' s ago; fade time ' + CONST.markerCooldownSeconds + ' s')],
+  'point.dangerCount': ['enemies around the reference target', (c, a) => c.enemiesAroundRef(a.radius) + ' within ' + uu(a.radius) + ' of ' + (c.ref ? c.ref.id : '(no reference target)')]
+};
+const fx = v => String(+(+v).toFixed(2));
+const inputWhy = (id, args, ctx) => { const i = INPUT_INFO[id]; return { input: id, meaning: i ? i[0] : id, detail: i ? i[1](ctx, args || {}) : '' }; };
+// Factor kinds: (factor, ctx, { add, subj, origin }) pushes zero or more contribution lines. The third argument of add records how.
 const FACTOR_KINDS = {
   flat(f, ctx, { add, subj }) {
-    if (!!readInput(f.input, f.args, ctx) !== !!f.not) add(f.value, subj); else if (f.showNa) add(0, Object.assign({ na: true }, subj));
+    const truth = !!readInput(f.input, f.args, ctx), why = () => Object.assign(inputWhy(f.input, f.args, ctx), { truth, not: !!f.not, rule: f.value });
+    if (truth !== !!f.not) add(f.value, subj, why()); else if (f.showNa) add(0, Object.assign({ na: true }, subj), why());
   },
   perObject(f, ctx, { add, origin }) {
-    for (const o of queryObjects(f.query, ctx)) add(f.value, { objectId: o.id, dist: dist(origin, o.pos) });
+    for (const o of queryObjects(f.query, ctx)) {
+      const d = dist(origin, o.pos);
+      add(f.value, { objectId: o.id, dist: d }, { query: f.query, rule: f.value, who: o.id, d, zone: o.dangerLarge });
+    }
   },
   countZero(f, ctx, { add, subj, origin }) {
     let objs = queryObjects(f.query, ctx);
     if (f.within != null) objs = objs.filter(o => dist(origin, o.pos) <= f.within);
-    if (objs.length === 0) add(f.value, subj);
+    if (objs.length === 0) add(f.value, subj, { query: f.query, within: f.within, rule: f.value });
   },
   curve(f, ctx, { add, origin }) {
     for (const o of queryObjects(f.query, ctx)) {
       const d = dist(origin, o.pos), v = curve(f.points, d);
-      if (v !== 0) add(v, { objectId: o.id, dist: d });
+      if (v !== 0) add(v, { objectId: o.id, dist: d }, { query: f.query, who: o.id, points: f.points, x: d });
     }
   },
+  // curve over the distance from the point to the border of each marked area, scaled by the marker's value.
+  // Only the strongest marker counts, so overlapping areas do not stack.
+  areaCurve(f, ctx, { add, origin }) {
+    let best = null;
+    for (const m of queryObjects(f.query, ctx)) {
+      const d = borderDistance(origin, m), v = curve(f.points, d) * m.value;
+      if (v !== 0 && (!best || Math.abs(v) > Math.abs(best.v))) best = { v, m, d };
+    }
+    if (best) add(best.v, { objectId: best.m.id, dist: best.d }, { who: best.m.id, points: f.points, x: best.d, times: best.m.value, range: best.m.range });
+  },
   curveOf(f, ctx, { add, subj }) {
-    const m = readInput(f.input, f.args, ctx);
-    if (m == null) add(0, Object.assign({ na: true, note: 'no value to read' }, subj));
-    else add(curve(f.points, m), Object.assign({ metric: m }, subj));
+    const m = readInput(f.input, f.args, ctx), why = Object.assign(inputWhy(f.input, f.args, ctx), { points: f.points, x: m });
+    if (m == null) add(0, Object.assign({ na: true, note: 'no value to read' }, subj), why);
+    else add(curve(f.points, m), Object.assign({ metric: m }, subj), why);
   },
   valueFrom(f, ctx, { add, subj }) {
-    let v = readInput(f.input, f.args, ctx) * (f.scale != null ? f.scale : 1);
-    if (f.scaleBy) v *= readInput(f.scaleBy, null, ctx);
-    add(v, subj);
+    const x = readInput(f.input, f.args, ctx), scale = f.scale != null ? f.scale : 1;
+    let v = x * scale, by = null;
+    if (f.scaleBy) { by = readInput(f.scaleBy, null, ctx); v *= by; }
+    add(v, subj, Object.assign(inputWhy(f.input, f.args, ctx), { x, scale, by, scaleBy: f.scaleBy ? inputWhy(f.scaleBy, null, ctx).meaning : null }));
   }
 };
 // Returns contribution lines { factorId, label, value, objectId?, dist?, metric?, na?, added? }.
@@ -654,9 +833,14 @@ const FACTOR_KINDS = {
 function evaluate(factors, ctx) {
   const out = [], origin = ctx.point || ctx.craft.pos;
   const subj = ctx.subjectId != null ? { objectId: ctx.subjectId } : {};
+  const capped = !isCustomTaskList(factors);
   for (const f of factors) {
-    const add = (value, extra) => out.push(Object.assign({ factorId: f.id, label: f.label, value }, extra));
+    const add = (value, extra, why) => out.push(Object.assign({ factorId: f.id, label: f.label, value }, extra,
+      { why: Object.assign({ kind: f.kind, from: ctx.point ? 'the point' : 'the craft' }, why) }));
+    const from = out.length;
     lookup(FACTOR_KINDS, f.kind, 'factor kind')(f, ctx, { add, subj, origin });
+    const total = sumLines(out.slice(from));   // a per-object factor is capped on its sum, shown as its own line
+    if (capped && Math.abs(total) > MAX_FACTOR) add(Math.sign(total) * MAX_FACTOR - total, { label: f.label + ' (capped at ' + MAX_FACTOR + ')' }, { kind: 'cap', raw: total, limit: MAX_FACTOR });
   }
   return out;
 }
@@ -684,7 +868,7 @@ const keepOnMap = p => { if (!CONST.mapClamp) return p; const h = CONST.worldSiz
 function planMoveToSampledPoint(task, ctx, world, onTie) {
   const a = task.action, inj = world.injectedPoints;
   const pts = Array.isArray(inj) && inj.length ? inj.map(p => p.slice())
-    : Array.from({ length: readInput(a.samples.input, a.samples.args, ctx) }, () => keepOnMap(samplePointInDisk(world, ctx.craft.pos, ctx.radius)));
+    : Array.from({ length: readInput(a.samples.input, a.samples.args, ctx) }, () => keepOnMap(samplePointInDisk(world, ctx.craft.pos, typeof a.radius === 'number' ? a.radius : ctx.radius)));
   const items = pts.map((p, i) => {
     const contributions = evaluate(a.pointFactors, pointContext(ctx, p));
     return { id: 'P' + (i + 1), pos: p, contributions, score: sumLines(contributions) };
@@ -712,8 +896,12 @@ function planAttackTarget(task, ctx, world, onTie) {
 // Action registry: what a task can map to. component = the category the task is issued to; plan = its planning step.
 const ACTIONS = {
   holdPosition: { component: 'hull', plan: () => ({ kind: 'hold', items: [], bestId: null, score: 0, vetoed: false, vetoReason: '', instant: true, payload: { kind: 'hold' } }) },
-  placeMarker: { component: 'marker', plan: (task, ctx) => ({ kind: 'marker', items: [], bestId: null, score: 0, vetoed: false, vetoReason: '', instant: true,
-    payload: { kind: 'marker', point: ctx.craft.pos.slice() } }) },
+  // Places a "Scouted: safe" marker. Refused while any enemy is in the craft's radius, whatever the goal and task factors say.
+  placeMarker: { component: 'marker', plan: (task, ctx) => {
+    const blocked = ctx.enemies.length > 0;
+    return { kind: 'marker', items: [], bestId: null, score: 0, vetoed: blocked, vetoReason: blocked ? 'enemy in sight: area is not safe' : '', instant: !blocked,
+      payload: blocked ? null : { kind: 'marker', markerType: 'scoutedSafe', point: ctx.craft.pos.slice() } };
+  } },
   moveToSampledPoint: { component: 'hull', plan: planMoveToSampledPoint },
   attackTarget: { component: 'weaponGroup', plan: planAttackTarget }
 };
@@ -725,6 +913,14 @@ const refreshStates = craft => { for (const k of Object.keys(craft.tasks)) craft
 
 const hitChanceOnCraft = (world, from, target, weapon) => hitChanceAt(dist(from.pos, target.pos), WEAPONS[weapon || 'smallCannon'], visibilityOf(world, target));
 
+// Impulsiveness, 0 to 100. A missing or unreadable value means the default for new crafts.
+const toImpulsive = v => Math.max(0, Math.min(100, v == null || v === '' || !Number.isFinite(+v) ? CONST.impulsive : +v));
+// The random part of one goal or task evaluation, uniform in [-impulsive, +impulsive]. At 0 nothing is drawn and no line is added.
+function addImpulse(lines, craft, world) {
+  const range = craft.impulsive;
+  if (range > 0) lines.push({ factorId: 'impulse', label: 'Impulsiveness', value: Math.round((world.random() * 2 - 1) * range * 100) / 100, why: { kind: 'impulse', range } });
+  return lines;
+}
 // Test and scenario helper. def: { id, side, hull, pos, radius?, intelligence?, preferredRange?, preferenceForDanger?, opportunism?,
 // movementOrders?: n, attackOrders?: n (placeholder running tasks so the craft counts as moving or attacking),
 // groups?: [{ id, target?, firing?, allFiring?, hitChances?: { enemyId: 0..1 } | hitChanceOn?: id => 0..1 }] }
@@ -733,6 +929,7 @@ function addCraft(world, def) {
   if (!hull) throw new Error('unknown hull ' + def.hull);
   const craft = Object.assign({ role: DEFAULT_ROLE, side: 'A', pos: [0, 0], intelligence: CONST.intelligence, preferredRange: 500,
     preferenceForDanger: 0, opportunism: 1, inAsteroidField: false, hp: hull.hp, nextThinkTick: Infinity }, def);
+  craft.impulsive = toImpulsive(craft.impulsive);
   craft.pos = craft.pos.slice();   // movement replaces the array; never alias scenario data
   // Slots: every weapon group is one mounted weapon. It goes into the kind of slot it names (g.zone) or, without one, the first kind with
   // room (exterior, then interior). A craft that cannot carry its weapons is refused, as the real game refuses an illegal loadout.
@@ -783,6 +980,11 @@ const mountsOf = c => c.groups.flatMap(weaponsOf).map(w => ({ weapon: w.weapon, 
 const strengthOf = (c, world) => isOffline(world, c) ? 0 : Math.sqrt(Math.max(0, c.hp + (c.shield || 0)) * c.groups.flatMap(weaponsOf).reduce((s, g) => s + WEAPONS[g.weapon].damage / WEAPONS[g.weapon].fireInterval, 0));
 const SUPPORT_WEIGHT = [[400, 1], [1200, 0.25]];   // a craft further away counts for less in the odds
 const CONTACT_MEMORY_SECONDS = 90;
+// Shortest maximum range among the mounted weapons (so every weapon bears) x the role's fraction; unarmed crafts use the basic weapon.
+const standoffOf = craft => {
+  const ranges = craft.groups.flatMap(weaponsOf).map(w => WEAPONS[w.weapon].maxRange);
+  return (ROLES[craft.role].standoffFraction || 1) * (ranges.length ? Math.min(...ranges) : CONST.weapon.maxRange);
+};
 // What the craft may take into account: itself plus every other craft within the radius, measured from the craft (invariant 3).
 function buildSnapshot(craft, world) {
   const radius = craft.radius != null ? craft.radius : ROLES[craft.role].roleEvaluationRadius;
@@ -802,13 +1004,15 @@ function buildSnapshot(craft, world) {
   });
   const enemies = near.filter(o => o.side !== craft.side), allies = near.filter(o => o.side === craft.side);
   const lists = Object.keys(craft.tasks).map(k => craft.tasks[k]);
-  const view = { id: craft.id, pos: craft.pos, intelligence: craft.intelligence, preferredRange: craft.preferredRange,
+  const view = { id: craft.id, pos: craft.pos, intelligence: craft.intelligence, preferredRange: craft.preferredRange, standoffRange: standoffOf(craft),
     preferenceForDanger: craft.preferenceForDanger, opportunism: craft.opportunism, inAsteroidField: craft.inAsteroidField,
     hasMovementOrder: craft.tasks.hull.length > 0, hpFraction: craft.hp / HULLS[craft.hull].hp,
     energyFraction: craft.energy / energyMaxOf(craft), recharging: !!craft.recharging,
     shieldFraction: craft.shields.length ? craft.shield / shieldStats(craft.shields).max : null,
     hasAttackOrder: Object.keys(craft.tasks).some(k => k.indexOf('weaponGroup') === 0 && craft.tasks[k].length > 0),
     secondsSinceMarker: craft.lastMarkerTick == null ? null : (world.tick - craft.lastMarkerTick) * CONST.tickSeconds,
+    authority: authorityOf(craft),
+    destination: craft.tasks.hull.reduce((p, t) => (t.payload && t.payload.point) || p, null),
     hasTask: id => lists.some(l => l.some(t => t.taskId === id)),
     noGroupWithoutTarget: craft.groups.length > 0 && craft.groups.every(g => g.target != null) }; // D25
   // Reference target (D18): furthest target of all firing or aimed weapons; a group with a target counts as aimed.
@@ -826,7 +1030,9 @@ function buildSnapshot(craft, world) {
   const lc = craft.lastContact, recent = lc && (world.tick - lc.tick) * CONST.tickSeconds <= CONTACT_MEMORY_SECONDS;
   const rally = recent ? (lc.odds > 0.5 ? lc.pos : null) : [0, 0];
   view.recentlyHit = craft.lastDamageTick != null && (world.tick - craft.lastDamageTick) * CONST.tickSeconds <= CONST.recentHitSeconds;
-  return { noDanger: !!world.noDanger, odds, focus, allyCentroid, rally, craft: view, radius, enemies, allies, crafts: near, ref, distToRef: ref ? ref.dist : null, point: null, tick: world.tick,
+  Object.assign(view, { hp: craft.hp, hpMax: HULLS[craft.hull].hp, energy: craft.energy, energyMax: energyMaxOf(craft),
+    groupTargets: craft.groups.map(g => g.id + ': ' + (g.target != null ? g.target : 'no target')).join('; ') });
+  return { ownStrength: own, foeStrength: foe, noDanger: !!world.noDanger, odds, focus, allyCentroid, rally, craft: view, radius, enemies, allies, crafts: near, markers: knownMarkers(world, craft, radius), ref, distToRef: ref ? ref.dist : null, point: null, tick: world.tick,
     enemiesAroundRef: r => (ref ? enemies.filter(e => dist(e.pos, ref.pos) <= r).length : 0) };
 }
 
@@ -837,8 +1043,29 @@ function betterTargetGap(def, ctx) {
   const score = e => sumLines(evaluate(def.action.candidateFactors, Object.assign({}, unclaimed, { candidate: e, distToCandidate: e.dist, subjectId: e.id })));
   const current = ctx.enemies.find(e => e.id === ctx.group.target), others = ctx.enemies.filter(e => e !== current);
   if (!current || !others.length) return null;
-  const gap = Math.max(...others.map(score)) - score(current);
+  const scores = others.map(score), top = Math.max(...scores), now = score(current), gap = top - now;
+  ctx.group.gapNote = 'best other enemy ' + others[scores.indexOf(top)].id + ' scores ' + fx(top) + ', current target ' + current.id + ' scores ' + fx(now) + (gap > 0 ? '' : ' (nothing better)');
   return gap > 0 ? gap : null;
+}
+// The creator sets the value. assignees is a placeholder: nothing reads it yet.
+function addMarker(world, craft, type, pos) {
+  if (!lookup(MARKER_TYPES, type, 'marker type').implemented) throw new Error('marker type not implemented: ' + type);
+  const marker = { id: 'M' + (world.markerSeq = (world.markerSeq || 0) + 1), type, assignees: [], value: CONST.markerSafeValue, range: CONST.markerRange,
+    tick: world.tick, deadlineTick: world.tick + Math.round(CONST.markerLifetimeSeconds / CONST.tickSeconds), craftId: craft.id, creatorAuthority: authorityOf(craft), side: craft.side, pos: pos.slice() };
+  (world.markers || (world.markers = [])).push(marker);
+  return marker;
+}
+const expireMarkers = world => { if (world.markers) world.markers = world.markers.filter(m => world.tick < m.deadlineTick); };
+// Own side's live markers whose area reaches into the radius, even by a single point.
+const knownMarkers = (world, craft, radius) => (world.markers || []).filter(m => m.side === craft.side && world.tick < m.deadlineTick && dist(craft.pos, m.pos) <= radius + m.range);
+// True when the top-scoring candidate is already the group's target or in its queue, so ordering it again would be a duplicate.
+function bestTargetOrdered(def, ctx) {
+  const g = ctx.group, ordered = new Set(g.queuedTargets.concat(g.target != null ? g.target : []));
+  const scored = ctx.enemies.map(e => ({ id: e.id, score: sumLines(evaluate(def.action.candidateFactors, Object.assign({}, ctx, { candidate: e, distToCandidate: e.dist, subjectId: e.id }))) }));
+  const max = Math.max(...scored.map(x => x.score));
+  const top = scored.find(x => x.score > max - EPS);
+  g.orderNote = top ? 'top-scoring enemy ' + top.id + ' (' + fx(top.score) + '); already targeted or queued by this group: ' + ([...ordered].join(', ') || 'none') : 'no enemy in the radius';
+  return scored.some(x => ordered.has(x.id) && x.score > max - EPS);
 }
 // Evaluates one task (for weaponGroup tasks: once per group of the craft, D5/T24) and returns a trace entry.
 // Random stream for observer-only evaluation: it never advances the world's own stream, so runs stay identical.
@@ -853,7 +1080,8 @@ function evaluateTask(craft, def, ctx, world, group, onTie) {
     hitChanceOn: cand => group.hitChanceOn(cand.id),
     queuedTargets: getList(craft, component).map(t => t.payload && t.payload.targetId).filter(x => x != null) } });
   if (group && group.target != null && def.action.candidateFactors) tctx.group.betterTargetGap = betterTargetGap(def, tctx);
-  e.contributions = evaluate(def.factors, tctx);
+  if (group && def.action.candidateFactors) tctx.group.bestTargetOrdered = bestTargetOrdered(def, tctx);
+  e.contributions = addImpulse(evaluate(def.factors, tctx), craft, world);
   const base = sumLines(e.contributions);
   if (base <= CONST.taskMinScore) {   // a task is judged by its own factors alone
     e.score = base; e.status = 'rejected'; e.reason = 'task score not above ' + CONST.taskMinScore;
@@ -861,7 +1089,7 @@ function evaluateTask(craft, def, ctx, world, group, onTie) {
   }
   e.plan = lookup(ACTIONS, def.action.type, 'action').plan(def, tctx, world, onTie);
   if (!e.plan.instant && !e.plan.bestId) {   // nothing to aim at: scored like anything else, with a penalty that shows in the breakdown
-    e.contributions.push({ factorId: 'noCandidate', label: 'No candidate available', value: -1000 });   // [ASSUMED] value
+    e.contributions.push({ factorId: 'noCandidate', label: 'No candidate available', value: -100, why: { kind: 'fixed', text: 'The task found nothing to act on (' + e.plan.vetoReason + '), so it is rejected with a fixed penalty.' } });   // [ASSUMED] value
     e.score = sumLines(e.contributions); e.status = 'rejected'; e.reason = e.plan.vetoReason; return e;
   }
   if (e.plan.instant) { e.score = base; e.status = 'placeable'; return e; }   // nothing to choose: the winning goal is enough
@@ -896,13 +1124,13 @@ function thinkCycle(craft, world) {
   const tasksFor = (def, w, onTie) => {
     if (def.component !== 'weaponGroup') return [evaluateTask(craft, def, ctx, w, null, onTie)];
     if (craft.groups.length) return craft.groups.map(g => evaluateTask(craft, def, ctx, w, g, onTie));
-    return [{ id: def.id, key: def.id, component: def.component, groupId: null, plan: null, score: -1000, status: 'rejected', reason: 'no weapon group',
-      contributions: [{ factorId: 'noWeapon', label: 'No weapon group', value: -1000 }] }];
+    const contributions = addImpulse([{ factorId: 'noWeapon', label: 'No weapon group', value: -100, why: { kind: 'fixed', text: 'This is a weapon task and the craft has no weapon group.' } }], craft, w);
+    return [{ id: def.id, key: def.id, component: def.component, groupId: null, plan: null, score: sumLines(contributions), status: 'rejected', reason: 'no weapon group', contributions }];
   };
 
   const goals = roleGoals(role).map(id => lookup(GOALS, id, 'goal'));
   for (const g of goals) {
-    const contributions = evaluate(g.factors, ctx), score = sumLines(contributions);
+    const contributions = addImpulse(evaluate(g.factors, ctx), craft, world), score = sumLines(contributions);
     trace.goals.push({ id: g.id, contributions, score, eligible: score > CONST.goalMinScore });
   }
   ev('GoalsEvaluated');
@@ -928,20 +1156,14 @@ function thinkCycle(craft, world) {
   for (const t of placeable) if (t !== best) { t.status = 'rejected'; t.reason = 'outscored by ' + best.key; }
   rejectEvents();
 
-  const payload = best.plan.payload, list = getList(craft, best.component);
-  if (list.some(t => t.taskId === best.id && JSON.stringify(t.payload) === JSON.stringify(payload))) {   // D7 duplicate drop
-    best.status = 'dropped'; best.reason = 'duplicate of a running or queued task';
-    ev('TaskDropped', { taskId: best.id, groupId: best.groupId });
-    return finish();
-  }
+  const payload = best.plan.payload;
   const def = TASKS[best.id];
   const { inst, ended } = placeTask(craft, world, def, best.component, payload);   // D6: replaces cancels ALL tasks of the component
   for (const old of ended) ev('TaskEnded', { taskId: old.taskId, uid: old.uid, component: best.component, reason: 'replaced' });
   best.status = 'placed';
   if (payload.kind === 'marker') {   // carried out at once
     craft.lastMarkerTick = world.tick;
-    (world.markers || (world.markers = [])).push({ tick: world.tick, craftId: craft.id, side: craft.side, pos: payload.point.slice() });
-    if (world.markers.length > 100) world.markers.shift();
+    addMarker(world, craft, payload.markerType, payload.point);
     endTask(craft, world, inst, 'completed');
   }
   trace.placed = { taskId: best.id, component: best.component, groupId: best.groupId, payload, deadlineTick: inst.deadlineTick, score: best.score, uid: inst.uid };
@@ -1028,7 +1250,8 @@ function distanceChanceAt(d, w) {   // documentation 8.5: 100 % up to half the p
   return x <= 0.5 ? 1 : x > 2 ? 0.1 : 1 - 0.6 * (x - 0.5);
 }
 // D22: weapons wait while the target is further than fireGateRatio x preferredRange; never beyond the weapon's own maximum range.
-const fireGate = (craft, w) => Math.min(CONST.fireGateRatio * craft.preferredRange, w.maxRange);
+// A role with a standoffFraction (Skirmisher) has no gate of its own: it fires out to the weapon's maximum range.
+const fireGate = (craft, w) => (ROLES[craft.role].standoffFraction ? w.maxRange : Math.min(CONST.fireGateRatio * craft.preferredRange, w.maxRange));
 const sortedCrafts = world => world.crafts.slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
 function removeCraft(world, craft) {
@@ -1091,6 +1314,7 @@ function recordTrace(craft, trace) { trace.seq = craft.traceSeq = (craft.traceSe
 // One tick: upkeep, movement and weapons of every craft (id order), then every craft that is due thinks. Crafts without initThinking never think.
 function stepTick(world) {
   world.tick++;
+  expireMarkers(world);
   while (world.shots.length && (world.tick - world.shots[0].tick) * CONST.tickSeconds > 30) world.shots.shift();   // only 30 s windows are read
   for (const c of sortedCrafts(world)) {
     if (world.crafts.indexOf(c) < 0) continue;
@@ -1170,6 +1394,9 @@ const SCENARIOS = {
   D: { id: 'D', name: 'Scenario D: Frontline (A) against Scout (B)', seed: 1, tick: 0, focus: 'A1', shots: [], autoThink: true,
     generate: seed => generateSkirmish(seed).map(d => (d.side === 'A' ? Object.assign(d, { role: 'frontline', radius: undefined }) : d)),
     cycles: [ { label: 'Frontline (A) against Scout (B), same layout as C' } ] },
+  H: { id: 'H', name: 'Scenario H: Skirmisher (A) against Frontline (B)', seed: 1, tick: 0, focus: 'A1', shots: [], autoThink: true,
+    generate: seed => generateSkirmish(seed).map(d => Object.assign(d, { role: d.side === 'A' ? 'skirmisher' : 'frontline', radius: undefined })),
+    cycles: [ { label: 'Skirmisher (A) against Frontline (B), same layout as C' } ] },
   // Shield tests: crafts stand still and shoot preset targets (no thinking needed). Press Play.
   E: { id: 'E', name: 'Scenario E: shield against bare hull', seed: 1, tick: 0, focus: 'S1', shots: [],
     crafts: [
@@ -1202,8 +1429,33 @@ const formatValue = v => JSON.stringify(Array.isArray(v) ? v.map(x => (typeof x 
 // Parameters can be edited in the page, and some values make a scenario impossible: an error inside a check becomes one FAIL row, not a dead panel.
 function runChecks() {
   const rows = [];
-  try { runChecksInto(rows); } catch (e) { rows.push({ id: 'self-check stopped by an error (an edited parameter probably makes a scenario impossible)', expected: 'no error', actual: String(e && e.message || e), ok: false }); }
+  const impulsive = CONST.impulsive;
+  CONST.impulsive = 0;   // the checks compare exact scores, so they run without the random part; its own checks set it per craft
+  try { runChecksInto(rows); runImpulseChecks(rows, impulsive); } catch (e) { rows.push({ id: 'self-check stopped by an error (an edited parameter probably makes a scenario impossible)', expected: 'no error', actual: String(e && e.message || e), ok: false }); }
+  finally { CONST.impulsive = impulsive; }
   return rows;
+}
+function runImpulseChecks(rows, defaultValue) {
+  const check = (id, expected, actual) => rows.push({ id, expected, actual, ok: JSON.stringify(expected) === JSON.stringify(actual) });
+  const mk = (impulsive, seed) => { const w = makeWorld(seed || 1), c = addCraft(w, { id: 'S', side: 'A', hull: 'Firefly', impulsive, groups: [{ id: 'G1' }] });
+    addCraft(w, { id: 'E1', side: 'B', hull: 'Firefly', pos: [500, 0] }); return { w, c }; };
+  check('impulsive: default for new crafts is 5', 5, defaultValue);
+  check('impulsive: kept within 0 to 100', [0, 100, 37], [-4, 250, 37].map(v => mk(v).c.impulsive));
+  for (const range of [5, 100]) {
+    let lo = 0, hi = 0, all = true;
+    for (let seed = 1; seed <= 200; seed++) {
+      const { w, c } = mk(range, seed), tr = thinkCycle(c, w);
+      for (const e of tr.goals.concat(tr.tasks, tr.inactive)) {
+        const l = e.contributions.filter(x => x.factorId === 'impulse');
+        if (l.length !== 1 || Math.abs(sumLines(e.contributions) - e.score) > 1e-9) all = false; else { lo = Math.min(lo, l[0].value); hi = Math.max(hi, l[0].value); }
+      }
+    }
+    check('impulsive ' + range + ': one roll in every goal and task score, spread over -' + range + ' to +' + range, [true, true, true], [all, lo >= -range && lo < -0.9 * range, hi <= range && hi > 0.9 * range]);
+  }
+  const off = mk(0), tr = thinkCycle(off.c, off.w);
+  check('impulsive 0: no roll in any score', 0, tr.goals.concat(tr.tasks, tr.inactive).flatMap(e => e.contributions).filter(l => l.factorId === 'impulse').length);
+  const run = () => { const { w, c } = mk(40, 9); return thinkCycle(c, w).goals.map(g => g.score); };
+  check('impulsive: same seed gives the same rolls', run(), run());
 }
 function runChecksInto(rows) {
   const newWorld = makeWorld;
@@ -1228,7 +1480,7 @@ function runChecksInto(rows) {
   check('enemy curve at 70.71 u (9.5 P4)', -18.3, curve(enemy, dist([650, 150], [700, 100])), 0.05);
   const att = TASKS.attackTarget.action.candidateFactors[0].points;
   check('attack distance curve 900 u / 1500 u / 1011 u', [-27.78, -94.44, -40.13], [curve(att, 900), curve(att, 1500), curve(att, Math.hypot(1000, 150))]);
-  check('hit chance low at 10 % (cycle 3)', 68.97, curve(TASKS.attackTarget.factors[2].points, 0.10));
+  check('hit chance low at 10 % (cycle 3)', 68.97, curve(TASKS.attackTarget.factors.find(f => f.id === 'hitChanceLow').points, 0.10));
   const w1 = makeWorld(7), w2 = makeWorld(7), w3 = makeWorld(8);
   const s1 = [0, 1, 2].map(() => w1.random()), s2 = [0, 1, 2].map(() => w2.random());
   check('RNG same seed same stream', s1, s2, 0);
@@ -1241,7 +1493,7 @@ function runChecksInto(rows) {
   const w5 = makeWorld(3); let inner = 0; const N = 4000;
   for (let i = 0; i < N; i++) if (dist(samplePointInDisk(w5, [0, 0], 1000), [0, 0]) <= 500) inner++;
   check('even spread: about 25 % within R/2 (sqrt rule)', 0.25, inner / N, 0.03);
-  check('role data: 4 goals, 7 tasks, radius 1000', [4, 7, 1000], [ROLES.scout.goals.length, new Set(ROLES.scout.goals.flatMap(g => GOALS[g].tasks)).size, ROLES.scout.roleEvaluationRadius], 0);
+  check('role data: 4 goals, 8 tasks, radius 1000', [4, 8, 1000], [ROLES.scout.goals.length, new Set(ROLES.scout.goals.flatMap(g => GOALS[g].tasks)).size, ROLES.scout.roleEvaluationRadius], 0);
 
   // ---- steps 2 and 3: goal table (9.2), T1 to T8 ----
   const goalsOf = o => {   // scout at (0,0) with n enemies on a ring of 500 to 900 u
@@ -1252,7 +1504,7 @@ function runChecksInto(rows) {
     const tr = thinkCycle(c, w);
     return { tr, g: Object.fromEntries(tr.goals.map(g => [g.id, g.score])) };
   };
-  [[{ n: 0 }, 90, -100], [{ n: 1 }, 90, 15], [{ n: 3 }, 90, 45], [{ n: 6 }, 90, 90], [{ n: 7 }, 90, 105],
+  [[{ n: 0 }, 90, -100], [{ n: 1 }, 90, 15], [{ n: 3 }, 90, 45], [{ n: 6 }, 90, 90], [{ n: 7 }, 90, 100],
    [{ n: 3, atk: 1 }, 70, 45], [{ n: 0, mv: 1 }, -20, -100], [{ n: 1, mv: 1 }, -20, 15], [{ n: 3, mv: 1, atk: 1 }, -40, 45]]
     .forEach(([o, m, a], i) => { const r = goalsOf(o); check('9.2 row ' + (i + 1), [m, a], [r.g.scoutMovement, r.g.basicAttack]); });
   let r = goalsOf({ n: 0 });
@@ -1270,7 +1522,7 @@ function runChecksInto(rows) {
     addCraft(w, { id: 'AL', side: 'A', hull: 'Firefly', pos: [100, 0] });
     addCraft(w, { id: 'E1', side: 'B', hull: 'Firefly', pos: [600, 0] }); addCraft(w, { id: 'E2', side: 'B', hull: 'Firefly', pos: [0, 600] });
     w.injectedPoints = [[110, 0]]; const tr = thinkCycle(c, w);
-    check('T6 movement 90 vs attack 30, a losing goal does not block the Move task', [90, 30, 1, 'placed', true], [tr.goals[0].score, tr.goals[1].score, tr.tasks.length, tr.tasks[0].status, !!tr.placed]); }
+    check('T6 movement 90 vs attack 30, a losing goal does not block the Move task', [90, 30, 2, 'placed', true], [tr.goals[0].score, tr.goals[1].score, tr.tasks.length, tr.tasks[0].status, !!tr.placed]); }
   check('T7 six enemies: exactly one draw (goal tie); three enemies: none', [1, 0], [goalsOf({ n: 6 }).tr.draws, goalsOf({ n: 3 }).tr.draws]);
   { const w = newWorld(1), c = addCraft(w, { id: 'S', side: 'A', hull: 'Firefly' });
     for (const y of [0, 100]) addCraft(w, { id: 'E' + y, side: 'B', hull: 'Firefly', pos: [400, y] });
@@ -1441,7 +1693,7 @@ function runChecksInto(rows) {
 
   { const { world, craft } = buildScenario('B', 1), tr = thinkCycle(craft, world), rows = taskRows(tr), kr = rows.find(r => r.id === 'keepRange'), at = rows.find(r => r.id === 'attackTarget');
     check('step 9a B cycle 2: Keep range 100.00 with "best point P2 = 65.10 listed, not added (gate)"', [100, 'Best point P2 = 65.10 (picks the point, not part of the score)', 'placed'], [kr.score, kr.bestText, kr.status]);
-    check('step 9a B cycle 2: Attack target -100 lists its candidate rows (E1 is already the target, so last), best first', [-100, 'E3,E2,E1', true], [+at.score.toFixed(2), planRows(tr, at.key).map(r => r.id).join(','), planRows(tr, at.key).every((r, i, a) => i === 0 || a[i - 1].score >= r.score)]);
+    check('step 9a B cycle 2: Attack target -100 lists its candidate rows (E1 is already the target, -100), best first', [-100, 'E3,E1,E2', true], [+at.score.toFixed(2), planRows(tr, at.key).map(r => r.id).join(','), planRows(tr, at.key).every((r, i, a) => i === 0 || a[i - 1].score >= r.score)]);
     check('step 9a B cycle 2: five points sorted 65.10, 51.82, 20.00, -4.00, -150.00', [65.1, 51.82, 20, -4, -150], planRows(tr, kr.key).map(r => +r.score.toFixed(2)));
     check('step 9a a row total equals its score', true, planRows(tr, kr.key).every(r => Math.abs(r.total - r.score) < 1e-9)); }
 
@@ -1516,6 +1768,37 @@ function runChecksInto(rows) {
     const sec = CONST.markerCooldownSeconds, at = f => { c.lastMarkerTick = w.tick - Math.round(f * sec / CONST.tickSeconds); return score(); };
     check('recent marker penalty at 0, half and full fade time', [-70, -20, 30], [at(0), at(0.5), at(1)]); }
 
+  // ---- duplicates are held back by factors; no factor exceeds 100 ----
+  { const w = makeWorld(1), c = addCraft(w, { id: 'S', side: 'A', hull: 'Firefly', energy: 10 });
+    const a = thinkCycle(c, w), b = thinkCycle(c, w), hold = b.tasks.find(t => t.id === 'holdAndRecharge');
+    check('already recharging: -100 factor, nothing new placed, one order queued', ['holdAndRecharge', 'rejected', -100, null, 1],
+      [a.placed && a.placed.taskId, hold.status, (hold.contributions.find(l => l.factorId === 'already') || {}).value, b.placed, c.tasks.hull.length]); }
+  { const w = makeWorld(1), c = addCraft(w, { id: 'S', side: 'A', hull: 'Firefly', movementOrders: 1, groups: [{ id: 'G1' }] });
+    addCraft(w, { id: 'E1', side: 'B', hull: 'Firefly', pos: [500, 0] }); c.lastMarkerTick = 0; thinkCycle(c, w);
+    const t = thinkCycle(c, w).tasks.find(x => x.id === 'attackTarget');
+    check('best target already ordered: -100 factor, not queued twice', [true, 'rejected', 1], [!!t.contributions.find(l => l.factorId === 'alreadyOrdered'), t.status, c.tasks['weaponGroup:G1'].length]); }
+  { const many = Array.from({ length: 9 }, (x, i) => ({ id: 'E' + i })), lines = evaluate(GOALS.basicAttack.factors.filter(f => f.id === 'enemyInRange'), { craft: { pos: [0, 0] }, enemies: many.map(o => Object.assign(o, { pos: [500, 0] })) });
+    check('a per-object factor is capped at 100 on its total (9 enemies x 15)', 100, sumLines(lines)); }
+
+  // ---- markers ----
+  { const mk = () => { const w = makeWorld(1), c = addCraft(w, { id: 'S', side: 'A', hull: 'Firefly', movementOrders: 1 }); return { w, c }; };
+    const a = mk(); thinkCycle(a.c, a.w); const m = a.w.markers[0];
+    check('marker: type, value, range, lifetime, assignees', ['scoutedSafe', 1, 400, 1200, 0], [m.type, m.value, m.range, m.deadlineTick - m.tick, m.assignees.length]);
+    const b = mk(); addCraft(b.w, { id: 'E1', side: 'B', hull: 'Firefly', pos: [900, 0] }); thinkCycle(b.c, b.w);
+    const veto = evaluateTask(b.c, TASKS.placeMarker, buildSnapshot(b.c, b.w), b.w, null, null);
+    check('marker: none placed with an enemy in the radius, and the action itself refuses', [0, 'rejected'], [(b.w.markers || []).length, veto.status]);
+    const seen = x => { const t = mk(); addMarker(t.w, t.c, 'scoutedSafe', [x, 0]); return buildSnapshot(t.c, t.w).markers.length; };
+    check('marker: known when its area reaches the radius (1000 + 400)', [1, 1, 0], [seen(1000), seen(1400), seen(1401)]);
+    const f = TASKS.moveScout.action.pointFactors.find(x => x.id === 'scoutedSafe'), d = mk(); addMarker(d.w, d.c, 'scoutedSafe', [0, 0]);
+    const at = x => sumLines(evaluate([f], pointContext(buildSnapshot(d.c, d.w), [x, 0])));
+    check('marker: point score at centre, border, just outside, 150 and 300 u outside', [-80, -50, -10, -5.02, 0], [at(0), at(400), at(401), at(550), at(700)]);
+    const e = mk(); e.c.tasks.hull = []; addMarker(e.w, e.c, 'scoutedSafe', [0, 0]); placeTask(e.c, e.w, TASKS.moveScout, 'hull', { kind: 'move', point: [100, 0] });
+    e.c.lastMarkerTick = 0; e.w.injectedPoints = [[900, 0]]; const tr = thinkCycle(e.c, e.w);
+    check('marker: scout heading to stay inside drops the order and leaves', ['leaveScouted', 1, 900], [tr.placed && tr.placed.taskId, e.c.tasks.hull.length, e.c.tasks.hull[0].payload.point[0]]);
+    e.w.tick += 1199; stepTick(e.w); check('marker: deleted at its deadline', 0, e.w.markers.length);
+    const g = id => { const w = makeWorld(1); return authorityOf(addCraft(w, { id: 'X', hull: 'Firefly', role: id })); };
+    check('authority defaults: scout 1, frontline 0.5', [1, 0.5], [g('scout'), g('frontline')]); }
+
   // ---- Frontline role ----
   { const run = (foes, hp) => { const w = makeWorld(1), gun = () => [{ id: 'G1' }];
       const c = addCraft(w, { id: 'F', hull: 'Firefly', role: 'frontline', preferredRange: 200, hp, groups: gun() });
@@ -1532,6 +1815,17 @@ function runChecksInto(rows) {
     const worse = run([900, 0]), slight = run([590, 0]), much = run([200, 0], 20);
     check('better target: none when the other enemy is worse, small when slightly better, 40 and a switch allowed when far better', [0, true, 'rejected', 40, 'placeable'],
       [worse[0], slight[0] >= 1 && slight[0] < 10, slight[1], much[0], much[1]]); }
+
+  // ---- Skirmisher role ----
+  { const run = (x, target) => { const w = makeWorld(1), c = addCraft(w, { id: 'K', hull: 'Firefly', role: 'skirmisher', preferredRange: 200, groups: [{ id: 'G1', target }] });
+      addCraft(w, { id: 'E1', side: 'B', hull: 'Firefly', pos: [x, 0] });
+      return { c, w, tr: thinkCycle(c, w) }; };
+    const near = run(200, 'E1'), far = run(900, 'E1'), band = run(410, null), p = near.tr.placed;
+    check('skirmisher: backs off when close, closes in when out of reach, takes the shot in the band', ['holdStandoff', 'holdStandoff', 'longShot'],
+      [p && p.taskId, far.tr.placed && far.tr.placed.taskId, band.tr.placed && band.tr.placed.taskId]);
+    check('skirmisher: the retreat point is further from the enemy', true, !!p && dist(p.payload.point, [200, 0]) > 200);
+    check('skirmisher: fire gate is the weapon maximum range, a frontline craft keeps its own gate', [450, 250],
+      [fireGate(near.c, WEAPONS.smallCannon), fireGate(Object.assign({}, near.c, { role: 'frontline' }), WEAPONS.smallCannon)]); }
 
   // ---- demo UI extras: shot arrows data and role select ----
   { const allShots = [], w2 = loadFixture('C', 0, 10).world, seen = new Set(); enableThinking(w2, 15);
@@ -1595,7 +1889,7 @@ function taskLabel(t, withGroup) { return taskName(t.id) + (withGroup && t.group
 function payloadText(p) {
   if (!p) return '';
   if (p.kind === 'attack') return p.targetId != null ? ' \u2192 ' + p.targetId : '';
-  if ((p.kind === 'move' || p.kind === 'marker') && p.point) return ' \u2192 (' + p.point.map(v => Math.round(v)).join(', ') + ')';
+  if ((p.kind === 'move' || p.kind === 'marker') && p.point) return (p.markerType ? ' ' + MARKER_TYPES[p.markerType].name : '') + ' \u2192 (' + p.point.map(v => Math.round(v)).join(', ') + ')';
   return '';
 }
 // One-line summary of the latest decision (handoff step 8).
@@ -1611,15 +1905,13 @@ function describeDecision(tr) {
     return head + ' \u2192 ' + taskLabel(t, true) + payloadText(tr.placed.payload).replace(/^/, '') + ', placed (' + fmt2(t.score) + ')' +
       (others.length ? '; not chosen: ' + others.join(', ') : '');
   }
-  const dropped = tr.tasks.find(x => x.status === 'dropped');
-  if (dropped) return head + ' \u2192 ' + taskLabel(dropped, true) + payloadText(dropped.plan && dropped.plan.payload) + ', dropped: ' + dropped.reason;
   const list = tr.tasks.map(t => taskLabel(t, dup(t.id)) + (t.status === 'notEvaluated' ? ' not evaluated' : ' ' + fmt2(t.score) + (t.status === 'vetoed' ? ' (vetoed)' : ''))).join(', ');
   return 'nothing placed: ' + list;
 }
 // One display line of a contribution (object id, distance, value; na and listed-only lines are marked).
 function describeLine(l) {
   return { label: l.label, objectId: l.objectId || null, dist: l.dist != null ? Math.round(l.dist) : null, value: l.value,
-    na: !!l.na, note: l.na ? (l.note || 'does not apply') : (l.added === false ? 'listed, not added' : ''), metric: l.metric != null ? l.metric : null };
+    na: !!l.na, note: l.na ? (l.note || 'does not apply') : (l.added === false ? 'listed, not added' : ''), metric: l.metric != null ? l.metric : null, why: l.why || null };
 }
 function goalRows(tr) {
   if (!tr) return [];
@@ -1627,7 +1919,7 @@ function goalRows(tr) {
     lines: g.contributions.map(describeLine), total: sumLines(g.contributions) }))
     .sort((a, b) => b.score - a.score || b.winner - a.winner);
 }
-const STATUS_TEXT = { placed: 'placed', rejected: 'rejected', vetoed: 'vetoed', notEvaluated: 'not evaluated', dropped: 'dropped', placeable: 'placeable', inactive: 'goal not active' };
+const STATUS_TEXT = { placed: 'placed', rejected: 'rejected', vetoed: 'vetoed', notEvaluated: 'not evaluated', placeable: 'placeable', inactive: 'goal not active' };
 const allTasks = tr => tr.tasks.concat(tr.inactive || []);
 // Tasks of the winning goal (step 9a). The "Best point/candidate" line is lifted out of the factor lines into `best`.
 function taskRows(tr) {
@@ -1675,7 +1967,7 @@ const AXIS = {
   'point.allyCentroidDistance': ['close', 'far', 'u'], 'craft.allyCentroidDistance': ['close', 'far', 'u'],
   'point.relativeRange': ['close', 'far', 'range'], 'craft.focusRange': ['close', 'far', 'range'], 'point.focusRange': ['close', 'far', 'range'], 'craft.referenceTarget.relativeDistance': ['close', 'far', 'range'],
   'obj.hitChanceFromMe': ['low', 'high', '%'], 'group.hitChance': ['low', 'high', '%'], 'obj.hpFraction': ['badly damaged', 'healthy', '%'], 'craft.hpFraction': ['badly damaged', 'healthy', '%'], 'craft.energyFraction': ['low on energy', 'charged', '%'],
-  'group.betterTargetGap': ['slightly better', 'a lot better', ''], 'craft.odds': ['poor', 'good', '%'], 'point.rallyProgress': ['moving away', 'moving closer', 'u'], 'craft.markerRecency': ['just marked', 'long ago', '%']
+  'group.betterTargetGap': ['slightly better', 'a lot better', ''], 'craft.odds': ['poor', 'good', '%'], 'point.rallyProgress': ['moving away', 'moving closer', 'u'], 'craft.markerRecency': ['just marked', 'long ago', '%'], 'craft.authority': ['low authority', 'high authority', ''], 'craft.nearestEnemyStandoff': ['close', 'far', 'standoff'], 'point.nearestEnemyStandoff': ['close', 'far', 'standoff'], 'point.pathEnemyStandoff': ['close', 'far', 'standoff'], 'obj.standoffRange': ['close', 'far', 'standoff'], 'safeMarkers': ['inside the area', 'far outside', 'u']
 };
 // Stretches of a curve where it is above or below zero: [{ sign, from, to, peak }]; from / to are null where the stretch runs off an end.
 function curveSides(points) {
@@ -1695,7 +1987,7 @@ function curveSides(points) {
 }
 function curveCriteria(f, craft) {
   const [low, high, unit] = AXIS[f.input || f.query] || ['low', 'high', ''];
-  const num = x => unit === 'range' ? Math.round(x * craft.preferredRange) + ' u' : unit === '%' ? Math.round(x * 100) + ' %' : Math.round(x) + (unit ? ' ' + unit : '');
+  const num = x => unit === 'range' ? Math.round(x * craft.preferredRange) + ' u' : unit === 'standoff' ? Math.round(x * standoffOf(craft)) + ' u' : unit === '%' ? Math.round(x * 100) + ' %' : Math.round(x) + (unit ? ' ' + unit : '');
   return curveSides(f.points).map(r => {
     let note;
     if (r.from === null && r.to === null) note = Math.abs(f.points[0][1]) >= Math.abs(f.points[f.points.length - 1][1]) ? 'more when ' + low : 'more when ' + high;
@@ -1709,7 +2001,7 @@ const STAT = { 'craft.preferenceForDanger': ['preferenceForDanger', 'preference 
 const MORE = { 'point.dangerCount': 'more enemies around the target', 'obj.hullCost': 'costlier target' };
 // Rows { sign: 1 | -1 | 0, label, note } for one factor definition.
 function factorCriteria(f, craft) {
-  if (f.kind === 'curve' || f.kind === 'curveOf') return curveCriteria(f, craft);
+  if (f.kind === 'curve' || f.kind === 'curveOf' || f.kind === 'areaCurve') return curveCriteria(f, craft);
   if (f.kind === 'valueFrom') {
     const st = STAT[f.scaleBy], k = st ? craft[st[0]] : 1;
     return [{ sign: Math.sign((f.scale != null ? f.scale : 1) * k), label: f.label,
@@ -1725,6 +2017,10 @@ function taskCriteria(taskId, craft, tr) {
       .map(x => (entries.length > 1 ? x.g + ' ' : '') + (!x.l || x.l.na ? 'not now' : 'now ' + (x.l.value > 0 ? '+' : '') + fmt2(x.l.value))).join(', ');
     return factorCriteria(f, craft).map((r, i) => Object.assign(r, { now: i ? '' : now }));
   });
+  if (craft.impulsive > 0) {
+    const now = entries.map(e => { const l = e.contributions.find(x => x.factorId === 'impulse'); return (entries.length > 1 ? e.groupId + ' ' : '') + (l ? 'now ' + (l.value > 0 ? '+' : '') + fmt2(l.value) : 'not now'); }).join(', ');
+    own.push({ sign: 0, label: 'Impulsiveness', note: 'random, -' + craft.impulsive + ' to +' + craft.impulsive, now });
+  }
   const pick = a.pointFactors || a.candidateFactors || [], what = a.pointFactors ? 'point' : 'target';
   return [{ title: 'Should I do this?', rows: own },
     { title: 'Which ' + what + '?' + ' (not part of the task score)', rows: pick.flatMap(f => factorCriteria(f, craft)) }]
@@ -1783,11 +2079,11 @@ function setRole(craft, roleId) {
 const LIB = { roles: ROLES, goals: GOALS, tasks: TASKS }, KINDS_OF = ['roles', 'goals', 'tasks'];
 const BUILTIN = {}; for (const k of KINDS_OF) BUILTIN[k] = new Set(Object.keys(LIB[k]));
 // [ASSUMED] all limits. budget = sample points x point factors (or 20 candidates x factors), summed over a goal's tasks.
-const BOUNDS = { value: 1000, goalsPerRole: 8, tasksPerGoal: 8, factors: 16, budget: 5000 };
+const BOUNDS = { value: MAX_FACTOR, goalsPerRole: 8, tasksPerGoal: 8, factors: 16, budget: 5000 };
 const INPUT_ARGS = { 'craft.hasOrder': { component: ['hull', 'weaponGroup'] }, 'craft.hasTask': { task: 'task' },
   'point.dangerCount': { radius: [0, 5000] }, 'obj.shotMeWithin': { window: [0, 600] }, 'obj.shotAlliesWithin': { window: [0, 600] }, 'obj.shotByAllies': { window: [0, 600] } };
 const KIND_KEYS = { flat: ['input', 'args', 'not', 'value', 'showNa'], perObject: ['query', 'value'], countZero: ['query', 'within', 'value'],
-  curve: ['query', 'points'], curveOf: ['input', 'args', 'points'], valueFrom: ['input', 'args', 'scale', 'scaleBy'] };
+  curve: ['query', 'points'], curveOf: ['input', 'args', 'points'], areaCurve: ['query', 'points'], valueFrom: ['input', 'args', 'scale', 'scaleBy'] };
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 const stable = v => Array.isArray(v) ? '[' + v.map(stable).join() + ']' : isObj(v) ? '{' + Object.keys(v).sort().filter(k => k !== 'origin' && k !== 'pointScoreMode').map(k => JSON.stringify(k) + ':' + stable(v[k])).join() + '}' : JSON.stringify(v);
@@ -1795,7 +2091,7 @@ const stable = v => Array.isArray(v) ? '[' + v.map(stable).join() + ']' : isObj(
 function validateLibrary(lib) {
   const errors = [], warnings = [];
   const err = (rule, at, msg) => errors.push({ rule, at, msg }), warn = (rule, at, msg) => warnings.push({ rule, at, msg });
-  const num = (v, at, lo = -BOUNDS.value, hi = BOUNDS.value) => { if (!Number.isFinite(v) || v < lo || v > hi) err('V8', at, 'needs a number from ' + lo + ' to ' + hi); };
+  const num = (v, at, lo = -BOUNDS.value, hi = BOUNDS.value) => { if (!Number.isFinite(v) || v < lo || v > hi) err('V8', at, lo === -Infinity ? 'needs a number' : 'needs a number from ' + lo + ' to ' + hi); };
   const text = (v, at) => { if (typeof v !== 'string' || !v.trim() || v.length > 60 || /[<>"&]/.test(v)) err('V2', at, 'needs a name of 1 to 60 characters without < > " &'); };
   const list = (v, at, max, min = 0) => { if (!Array.isArray(v)) { err('V2', at, 'must be a list'); return []; }
     if (v.length < min) err('V6', at, 'needs at least ' + min); if (v.length > max) err('V7', at, 'more than ' + max); return v; };
@@ -1821,6 +2117,7 @@ function validateLibrary(lib) {
   };
   const factors = (fs, scope, at) => {
     const seen = new Set();
+    const limit = scope.task && !BUILTIN.tasks.has(scope.task.id) ? Infinity : BOUNDS.value;   // only custom tasks may pass the cap
     return list(fs, at, BOUNDS.factors).filter((f, i) => {
       if (!isObj(f)) { err('V2', at, 'factor ' + i + ' is not an object'); return false; }
       const w = at + ' / ' + f.id;
@@ -1828,16 +2125,17 @@ function validateLibrary(lib) {
       text(f.label, w);
       if (!has(KIND_KEYS, f.kind)) { err('V1', w, 'unknown factor kind ' + f.kind); return false; }
       keys(f, ['id', 'label', 'kind'].concat(KIND_KEYS[f.kind]), w);
-      if (['flat', 'perObject', 'countZero'].includes(f.kind)) num(f.value, w);
+      if (['flat', 'perObject', 'countZero'].includes(f.kind)) num(f.value, w, -limit, limit);
       if (f.within != null) num(f.within, w, 0, 100000);
-      if (f.scale != null) num(f.scale, w);
-      if (f.kind === 'curve' || f.kind === 'curveOf') {
+      if (f.scale != null) num(f.scale, w, -limit, limit);
+      if (f.kind === 'curve' || f.kind === 'curveOf' || f.kind === 'areaCurve') {
         const p = f.points;
         if (!Array.isArray(p) || p.length < 2 || p.length > 16 || !p.every(q => Array.isArray(q) && q.length === 2)) err('V2', w, 'points must be 2 to 16 pairs');
-        else p.forEach((q, j) => { num(q[0], w, -100000, 100000); num(q[1], w); if (j && !(q[0] > p[j - 1][0])) err('V2', w, 'curve x values must increase'); });
+        else p.forEach((q, j) => { num(q[0], w, -100000, 100000); num(q[1], w, -limit, limit); if (j && !(q[0] > p[j - 1][0])) err('V2', w, 'curve x values must increase'); });
       }
       if (KIND_KEYS[f.kind].includes('query')) {
         if (!has(SETS, f.query)) err('V1', w, 'unknown query ' + f.query);
+        else if (f.kind === 'areaCurve' && f.query !== 'safeMarkers') err('V2', w, 'areaCurve needs a marker set');
         else if (f.query === 'dangerZonesContainingPoint' && scope.at !== 'point') err('V2', w, f.query + ' needs a sample point');
       }
       if (KIND_KEYS[f.kind].includes('input')) input(f.input, f.args, f.kind === 'flat' ? 'bool' : 'number', scope, w);
@@ -1869,7 +2167,7 @@ function validateLibrary(lib) {
     if (a.type === 'moveToSampledPoint') {
       keys(a, ['type', 'samples', 'radius', 'pointFactors'], at);
       if (!isObj(a.samples) || a.samples.input !== 'craft.intelligence') err('V2', at, 'samples must read craft.intelligence');
-      if (a.radius !== 'role') err('V10', at, 'radius must be "role"');
+      if (a.radius !== 'role' && !(Number.isFinite(a.radius) && a.radius >= 50 && a.radius <= 5000)) err('V10', at, 'radius must be "role" or 50 to 5000');
       plan[id] = { n: CONST.intelligence, fs: factors(a.pointFactors, { task: t, at: 'point' }, at + ' points') };
     } else if (a.type === 'attackTarget') {
       keys(a, ['type', 'candidates', 'candidateFactors'], at);
@@ -1899,7 +2197,9 @@ function validateLibrary(lib) {
   }
   for (const [id, r] of Object.entries(lib.roles)) {
     const at = 'role ' + id;
-    keys(r, ['id', 'name', 'origin', 'roleEvaluationRadius', 'goals'], at);
+    keys(r, ['id', 'name', 'origin', 'roleEvaluationRadius', 'authority', 'standoffFraction', 'goals'], at);
+    if (r.standoffFraction != null) num(r.standoffFraction, at, 0.1, 1);
+    if (r.authority != null) num(r.authority, at, AUTHORITY_RANGE[0], AUTHORITY_RANGE[1]);
     num(r.roleEvaluationRadius, at, 100, 5000);
     const goals = refs(r.goals, 'goals', at, BOUNDS.goalsPerRole, true);
     if (!BUILTIN.roles.has(id) && goals.some(g => (Array.isArray(lib.goals[g].tasks) ? lib.goals[g].tasks : []).some(t => has(lib.tasks, t) && lib.tasks[t].component === 'weaponGroup')))
@@ -2074,7 +2374,152 @@ function drawEngagements(world, col) {
   }
   g2.restore();
 }
+// ---- examinable points: hover a sample point of the shown decision for its factors; click to freeze the popup ----
+const poiPop = document.createElement('div'); poiPop.id = 'poipop'; poiPop.hidden = true; poiPop.setAttribute('role', 'tooltip'); document.body.appendChild(poiPop);
+let poiHover = null, poiFrozen = null, poiShown = null;
+const poiOn = () => $('optPoi').checked;
+function poiAt(p, reach) {
+  const c = selectedCraft(), tr = traceOf(c);
+  if (!poiOn() || !tr) return null;
+  let best = null, bd = reach;
+  for (const t of tr.tasks) if (t.plan && (t.plan.kind === 'points' || !demo.histTrace)) for (const it of t.plan.items) {   // past decision: enemy positions are not shown
+    const points = t.plan.kind === 'points', spots = [it.pos];
+    const enemy = points ? null : demo.world.crafts.find(e => e.id === it.id);
+    if (enemy) spots.push(enemy.pos);   // the target may have moved since the decision
+    for (const pos of spots) {
+      const s = worldToScreen(view, pos);
+      let d = Math.hypot(s[0] - p[0], s[1] - p[1]);
+      if (!points && pos === it.pos && Math.abs(p[0] - s[0] - 16) <= 32 && Math.abs(p[1] - s[1] - 23) <= 7) d = 0;   // the "cand" score label
+      if (d <= bd) { bd = d; best = { tr, key: t.key, id: it.id, kind: t.plan.kind, pos, craftId: c.id, world: demo.world, hist: demo.histTrace }; }
+    }
+  }
+  return best;
+}
+// ---- factor explanation: hover (or focus) a factor of the frozen popup ----
+const whyPop = document.createElement('div'); whyPop.id = 'whypop'; whyPop.hidden = true; whyPop.setAttribute('role', 'tooltip'); document.body.appendChild(whyPop);
+let poiLines = [], whyShown = null;
+const whyLine = l => lineHtml(l).replace('<li>', () => '<li class="why" tabindex="0" data-why="' + (poiLines.push(l) - 1) + '">');
+const SET_WORDS = { enemies: 'enemy', allies: 'ally', safeMarkers: '"Scouted: safe" marker', enemiesShootingMe: 'enemy that shot at this craft in the last 30 s', dangerZonesContainingPoint: 'craft whose large danger zone covers the point' };
+// A number in the unit of its input: distances in u, shares in %, range multiples as x.
+function inputValue(w, v) {
+  const unit = w.input ? (AXIS[w.input] || [])[2] : 'u';
+  return unit === 'u' ? uu(v) : unit === '%' ? fx(v * 100) + ' %' : unit === 'range' || unit === 'standoff' ? fx(v) + '\u00D7' : fx(v);
+}
+// How a piece-wise linear curve turns x into its value.
+function curveWorking(w) {
+  const p = w.points, x = w.x, n = p.length - 1, at = v => inputValue(w, v);
+  if (x <= p[0][0]) return at(x) + ' is at or below the first curve point (' + at(p[0][0]) + '), so the value is held at ' + signed(p[0][1]);
+  if (x >= p[n][0]) return at(x) + ' is at or beyond the last curve point (' + at(p[n][0]) + '), so the value is held at ' + signed(p[n][1]);
+  const i = p.findIndex((q, k) => k < n && x <= p[k + 1][0]), [x0, y0] = p[i], [x1, y1] = p[i + 1], t = (x - x0) / (x1 - x0);
+  return at(x) + ' is ' + pct(t) + ' of the way from ' + at(x0) + ' (' + signed(y0) + ') to ' + at(x1) + ' (' + signed(y1) + '): ' + fx(y0) + ' + (' + fx(y1) + ' \u2212 ' + (y0 < 0 ? '(' + fx(y0) + ')' : fx(y0)) + ') \u00D7 ' + t.toFixed(3) + ' = ' + signed(curve(p, x));
+}
+function curveSvg(w) {
+  const p = w.points, W = 300, H = 92, M = 8, FOOT = 14;
+  const xs = p.map(q => q[0]).concat(w.x), ys = p.map(q => q[1]).concat(0);
+  const pad = (Math.max(...xs) - Math.min(...xs)) * 0.06 || 1, x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const sx = v => M + (W - 2 * M) * (v - x0) / (x1 - x0), sy = v => M + (H - 2 * M - FOOT) * (y1 - v) / (y1 - y0 || 1);
+  const pts = [[x0, p[0][1]]].concat(p, [[x1, p[p.length - 1][1]]]).map(q => sx(q[0]).toFixed(1) + ',' + sy(q[1]).toFixed(1)).join(' ');
+  const cx = sx(w.x).toFixed(1), cy = sy(curve(p, w.x)).toFixed(1);
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Curve of this factor with the value at this decision marked">' +
+    '<line x1="' + M + '" x2="' + (W - M) + '" y1="' + sy(0) + '" y2="' + sy(0) + '" style="stroke:var(--line)"/>' +
+    '<line x1="' + cx + '" x2="' + cx + '" y1="' + M + '" y2="' + (H - FOOT) + '" style="stroke:var(--sel);stroke-dasharray:3 3"/>' +
+    '<polyline points="' + pts + '" style="fill:none;stroke:var(--ink);stroke-width:1.5"/><circle cx="' + cx + '" cy="' + cy + '" r="4" style="fill:var(--sel)"/>' +
+    p.map(q => '<circle cx="' + sx(q[0]).toFixed(1) + '" cy="' + sy(q[1]).toFixed(1) + '" r="2" style="fill:var(--ink)"/>').join('') +
+    '<g style="fill:var(--muted);font-size:10px"><text x="' + M + '" y="' + (H - 2) + '">' + esc(inputValue(w, p[0][0])) + '</text><text x="' + (W - M) + '" y="' + (H - 2) + '" text-anchor="end">' + esc(inputValue(w, p[p.length - 1][0])) + '</text></g></svg>';
+}
+// { rule, here, working, graph } for one display line.
+function explain(l) {
+  const w = l.why;
+  if (!w) return { rule: 'No details were recorded for this line.' };
+  const set = SET_WORDS[w.query] || w.query;
+  switch (w.kind) {
+    case 'flat': return { rule: 'Yes/no rule: ' + signed(w.rule) + ' when it is ' + (w.not ? 'NOT ' : '') + 'true that ' + w.meaning + '.', here: w.detail,
+      working: 'Condition is ' + (w.truth ? 'true' : 'false') + ', so ' + (l.na ? 'the factor does not apply' : 'it adds ' + signed(l.value)) + '.' };
+    case 'perObject': return { rule: signed(w.rule) + ' for each ' + set + '.',
+      here: w.who + ' is ' + uu(w.d) + ' from ' + w.from + (w.query === 'dangerZonesContainingPoint' ? '; its large danger zone reaches ' + uu(w.zone) : '') + '.', working: 'This line is the ' + signed(l.value) + ' for ' + w.who + '.' };
+    case 'countZero': return { rule: signed(w.rule) + ' when there is no ' + set + (w.within != null ? ' within ' + uu(w.within) + ' of ' + w.from : ' in the evaluation radius') + '.',
+      here: 'None was found.', working: 'So it adds ' + signed(l.value) + '.' };
+    case 'curve': return { rule: 'Value read from a curve over the distance from ' + w.from + ' to each ' + set + '. Zero values are left out.',
+      here: w.who + ' is ' + uu(w.x) + ' from ' + w.from + '.', working: curveWorking(w), graph: true };
+    case 'areaCurve': return { rule: 'Value read from a curve over the distance from ' + w.from + ' to the border of a scouted area (negative = inside), times the marker value. Only the strongest area counts.',
+      here: 'Marker ' + w.who + ' (radius ' + uu(w.range) + '): ' + (w.x < 0 ? uu(-w.x) + ' inside' : uu(w.x) + ' outside') + ' its border.', working: curveWorking(w) + '; times marker value ' + fx(w.times) + ' = ' + signed(l.value), graph: true };
+    case 'curveOf': return { rule: 'Value read from a curve over: ' + w.meaning + '.', here: w.detail + '.',
+      working: w.x == null ? 'There is no value to read, so the factor adds nothing.' : curveWorking(w), graph: w.x != null };
+    case 'valueFrom': return { rule: 'A number multiplied by a fixed scale' + (w.scaleBy ? ' and by ' + w.scaleBy : '') + ': ' + w.meaning + '.', here: w.detail + '.',
+      working: fx(w.x) + ' \u00D7 ' + fx(w.scale) + (w.by != null ? ' \u00D7 ' + fx(w.by) : '') + ' = ' + signed(l.value) };
+    case 'cap': return { rule: 'One factor may add or subtract at most ' + w.limit + ' in total.', here: 'The lines of this factor summed to ' + signed(w.raw) + '.',
+      working: 'This correction of ' + signed(l.value) + ' brings it back to ' + signed(w.raw + l.value) + '.' };
+    case 'impulse': return { rule: 'Every goal and task evaluation gets a random amount from \u2212' + fx(w.range) + ' to +' + fx(w.range) + ' (the craft\'s impulsive stat).',
+      here: 'Drawn from the seeded random stream when this decision was made. Sample points and targets get no roll.', working: 'This evaluation rolled ' + signed(l.value) + '.' };
+    default: return { rule: w.text || '' };
+  }
+}
+function hideWhy() { whyPop.hidden = true; whyShown = null; }
+function showWhy(li) {
+  const l = poiLines[+li.dataset.why]; if (!l) return hideWhy();
+  if (whyShown !== li) {
+    const e = explain(l);
+    whyPop.innerHTML = '<h4><span>' + esc(l.label) + '</span><span class="' + (l.na ? 'muted' : cls(l.value)) + '">' + (l.na ? 'n/a' : signed(l.value)) + '</span></h4>' +
+      '<div class="muted">' + esc(e.rule) + '</div>' + (e.here ? '<div>' + esc(e.here.charAt(0).toUpperCase() + e.here.slice(1)) + '</div>' : '') + (e.graph ? curveSvg(l.why) : '') + (e.working ? '<div class="work">' + esc(e.working) + '</div>' : '');
+    whyShown = li;
+  }
+  whyPop.hidden = false;
+  const p = poiPop.getBoundingClientRect(), r = li.getBoundingClientRect(), w = whyPop.offsetWidth, h = whyPop.offsetHeight;
+  let left = p.right + 8, top = r.top - 8;                                  // right of the point popup, else left of it
+  if (left + w > innerWidth - 8) left = p.left - w - 8;
+  if (left < 8) { left = clamp(p.left, 8, Math.max(8, innerWidth - w - 8)); top = r.bottom + 4; if (top + h > innerHeight - 8) top = r.top - h - 4; }   // narrow screen
+  whyPop.style.left = left + 'px'; whyPop.style.top = clamp(top, 8, Math.max(8, innerHeight - h - 8)) + 'px';
+}
+const scoreBlock = (title, r) => '<div class="muted sub">' + title + '</div><ul class="lines">' + r.lines.map(whyLine).join('') +
+  '<li class="total"><span>Total</span><span class="v ' + cls(r.total) + '">' + signed(r.total) + '</span></li></ul>';
+function poiHtml(x, frozen) {
+  poiLines = [];
+  const line = frozen ? whyLine : lineHtml;
+  const points = x.kind === 'points';
+  let h = '<h4><span>' + (points ? 'Point (' + x.pos.map(v => Math.round(v)).join(', ') + ')' : 'Target ' + esc(x.id)) + ' <span class="muted">tick ' + x.tr.tick + '</span></span>' + (frozen ? '<button data-close aria-label="Close">\u00D7</button>' : '') + '</h4>';
+  const rows = frozen ? taskRows(x.tr) : [];
+  for (const t of x.tr.tasks) {
+    if (!t.plan || t.plan.kind !== x.kind) continue;
+    for (const it of planRows(x.tr, t.key)) {   // every task (or weapon group) that scored this same spot or target
+      if (points ? dist(it.pos, x.pos) > 0.5 : it.id !== x.id) continue;
+      const cat = taskCategory(t.id);
+      h += '<div class="pp' + catClass(cat) + '"><div class="pt"><span>' + esc(taskName(t.id)) + ' \u00B7 ' + (t.groupId ? esc(t.groupId) + ' \u2192 ' : '') + esc(it.id) + (it.best ? ' <span class="tag win">best</span>' : '') + '</span><span class="' + cls(it.score) + '">' + fmt2(it.score) + '</span></div>' +
+        '<ul class="lines">' + (it.lines.length ? it.lines.map(l => line(l)).join('') : '<li class="muted">no factor applies</li>') +
+        '<li class="total"><span>Total</span><span class="v ' + cls(it.total) + '">' + signed(it.total) + '</span></li></ul>' +
+        (frozen ? scoreBlock('Task score (decides whether the task is placed; separate from the score above)', rows.find(r => r.key === t.key)) : '') + '</div>';
+    }
+  }
+  if (frozen) {
+    const g = goalRows(x.tr).find(r => r.winner);
+    if (g) h += '<div class="pp' + catClass(goalCategory(g.id)) + '">' + scoreBlock('Goal score: ' + esc(g.name) + ' (chosen goal)', g) + '</div>';
+    h += '<div class="muted">Hover a factor to see how it was computed.</div>';
+  }
+  return h;
+}
+function poiClose() { poiFrozen = poiHover = null; dirty = true; }
+function poiSync() {   // called on every redraw, so the popup follows pan and zoom
+  const stale = x => x && (!poiOn() || x.world !== demo.world || x.craftId !== demo.selectedId || x.hist !== demo.histTrace);
+  if (stale(poiFrozen)) poiFrozen = null;
+  if (stale(poiHover)) poiHover = null;
+  const x = poiFrozen || poiHover;
+  if (!x) { poiPop.hidden = true; poiShown = null; hideWhy(); return; }
+  const key = [x.tr.seq, x.tr.tick, x.key, x.id, !!poiFrozen].join('|');
+  if (key !== poiShown) { hideWhy(); poiPop.innerHTML = poiHtml(x, !!poiFrozen); poiShown = key; poiPop.scrollTop = 0; }
+  poiPop.classList.toggle('frozen', !!poiFrozen); poiPop.hidden = false;
+  const r = canvas.getBoundingClientRect(), s = worldToScreen(view, x.pos), px = r.left + s[0], py = r.top + s[1], w = poiPop.offsetWidth, h = poiPop.offsetHeight;
+  let left = px + 14; if (left + w > innerWidth - 8) left = px - w - 14;
+  poiPop.style.left = clamp(left, 8, Math.max(8, innerWidth - w - 8)) + 'px';
+  poiPop.style.top = clamp(py - 20, 8, Math.max(8, innerHeight - h - 8)) + 'px';
+}
+poiPop.addEventListener('click', e => { if (e.target.closest('[data-close]')) { poiClose(); hideWhy(); } });
+for (const type of ['mouseover', 'focusin']) poiPop.addEventListener(type, e => { const li = poiFrozen && e.target.closest('[data-why]'); if (li) showWhy(li); else hideWhy(); });
+for (const type of ['mouseleave', 'focusout']) poiPop.addEventListener(type, hideWhy);
+poiPop.addEventListener('scroll', hideWhy);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && (poiFrozen || poiHover)) poiClose(); });
+$('optPoi').addEventListener('change', () => { poiClose(); });
+
 function draw() {
+  poiSync();
   const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim();
   g2.setTransform(dpr, 0, 0, dpr, 0, 0);
   g2.clearRect(0, 0, view.w, view.h);
@@ -2105,13 +2550,22 @@ function draw() {
     if (isOffline(demo.world, c)) { g2.fillStyle = '#f5d90a'; g2.fillText('offline', s[0] + r + 3, s[1] + 4); }
     g2.restore();
   }
-  for (const m of demo.world.markers || []) {   // placed markers: a small flag in the side's colour
-    const s = worldToScreen(view, m.pos); g2.strokeStyle = g2.fillStyle = m.side === 'A' ? col('--ally') : col('--enemy'); g2.lineWidth = 1.5;
+  for (const m of demo.world.markers || []) {   // markers: covered area (dotted ring), flag and time left, in the side's colour
+    const s = worldToScreen(view, m.pos); g2.strokeStyle = g2.fillStyle = m.side === 'A' ? col('--ally') : col('--enemy');
+    g2.save(); g2.beginPath(); g2.arc(s[0], s[1], m.range * view.scale, 0, 2 * Math.PI); g2.globalAlpha = 0.06; g2.fill();
+    g2.globalAlpha = 0.7; g2.lineWidth = 1; g2.setLineDash([2, 4]); g2.stroke(); g2.restore(); g2.lineWidth = 1.5;
     g2.beginPath(); g2.moveTo(s[0], s[1]); g2.lineTo(s[0], s[1] - 13); g2.stroke();
     g2.beginPath(); g2.moveTo(s[0], s[1] - 13); g2.lineTo(s[0] + 9, s[1] - 10); g2.lineTo(s[0], s[1] - 7); g2.closePath(); g2.fill();
+    if (m.id === demo.markerId) { g2.save(); g2.strokeStyle = col('--sel'); g2.lineWidth = 2; g2.beginPath(); g2.arc(s[0] + 4, s[1] - 8, 12, 0, 2 * Math.PI); g2.stroke(); g2.restore(); }
+    g2.fillText('safe ' + Math.ceil((m.deadlineTick - demo.world.tick) * CONST.tickSeconds) + ' s', s[0] + 11, s[1] - 5);
   }
   if (demo.showShots) drawShots(demo.world, col);
   drawOver(selC, col);
+  if (poiFrozen) {                                                                           // the selected point: ring with four ticks
+    const s = worldToScreen(view, poiFrozen.pos); g2.strokeStyle = col('--sel'); g2.lineWidth = 3; g2.beginPath(); g2.arc(s[0], s[1], 12, 0, 2 * Math.PI);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g2.moveTo(s[0] + 12 * dx, s[1] + 12 * dy); g2.lineTo(s[0] + 19 * dx, s[1] + 19 * dy); }
+    g2.stroke();
+  }
   const sel = selC;
   if (sel) { const s = worldToScreen(view, sel.pos); g2.strokeStyle = col('--sel'); g2.lineWidth = 2; g2.beginPath(); g2.arc(s[0], s[1], Math.max(12, HULLS[sel.hull].iconSize * 1.5 + 3), 0, 2 * Math.PI); g2.stroke(); }
 }
@@ -2163,14 +2617,16 @@ function criteriaHtml(taskId, tr) {
 // (a goal that falls back can still end up commanding weapons); goals made in the Constructor take the category of their first task.
 const CATEGORIES = { movement: 'Movement', aggression: 'Aggression', maintenance: 'Maintenance', ordering: 'Ordering' };
 const COMPONENT_CATEGORY = { hull: 'movement', weaponGroup: 'aggression', marker: 'ordering' };
-const GOAL_CATEGORY = { scoutMovement: 'movement', basicAttack: 'aggression', markerPlacement: 'ordering', engage: 'aggression', withdraw: 'movement', stayTogether: 'movement', selfPreserve: 'maintenance' };
+const GOAL_CATEGORY = { scoutMovement: 'movement', basicAttack: 'aggression', markerPlacement: 'ordering', engage: 'aggression', skirmish: 'aggression', withdraw: 'movement', stayTogether: 'movement', selfPreserve: 'maintenance' };
 const TASK_CATEGORY = { retreatFromDanger: 'maintenance', retreatToRecharge: 'maintenance', holdAndRecharge: 'maintenance' };
 const componentCategory = comp => COMPONENT_CATEGORY[String(comp).split(':')[0]] || null;
 const taskCategory = id => TASK_CATEGORY[id] || (TASKS[id] ? componentCategory(TASKS[id].component) : null);
 const goalCategory = id => GOAL_CATEGORY[id] || (GOALS[id] && GOALS[id].tasks.map(taskCategory).find(Boolean)) || null;
 const decisionCategory = tr => tr && tr.placed ? taskCategory(tr.placed.taskId) : null;   // the colour of the task that was placed; none if nothing was
+const goalSquareCategory = tr => tr && tr.winnerGoalId ? goalCategory(tr.winnerGoalId) : null;
 const catClass = (cat, extra) => cat ? ' cat cat-' + cat : '';
 const catTitle = cat => cat ? ' title="' + CATEGORIES[cat] + '"' : '';
+const catSquare = cat => '<span class="catsq' + (cat ? ' cat-' + cat + '" role="img" aria-label="' + CATEGORIES[cat] + '" title="' + CATEGORIES[cat] + '"' : '" aria-hidden="true"') + '></span>';
 function categoryKeyHtml() {
   return '<div class="catkey" aria-label="Colour key">' + Object.keys(CATEGORIES).map(k => '<span class="cat-' + k + '"><i></i>' + CATEGORIES[k] + '</span>').join('') + '</div>';
 }
@@ -2243,7 +2699,7 @@ function historyHtml(c) {
 function decisionLogHtml(c) {
   const list = (c.traces || []).slice(-10).reverse(), shown = traceOf(c);
   if (!list.length) return '';
-  return '<ul class="hist declog">' + list.map((t, i) => '<li class="dec' + catClass(decisionCategory(t)) + (t === shown ? ' cur' : '') + '"><button data-hist="' + t.seq + '" aria-pressed="' + (t === shown) + '"><span class="muted">' + t.time.toFixed(1) + ' s</span> ' +
+  return '<ul class="hist declog">' + list.map((t, i) => '<li class="dec' + catClass(decisionCategory(t)) + (t === shown ? ' cur' : '') + '"><button data-hist="' + t.seq + '" aria-pressed="' + (t === shown) + '">' + catSquare(goalSquareCategory(t)) + '<span class="muted">' + t.time.toFixed(1) + ' s</span> ' +
     esc(describeDecision(t)) + (i ? '' : ' <span class="tag">latest</span>') + '</button></li>').join('') + '</ul><div class="muted ctlnote">Hover a decision to see why it won; click it to load its trace.</div>';
 }
 function thinkingHtml(c, now) {
@@ -2297,6 +2753,31 @@ function patchPanel(el, html) {
   const after = a && findAnchor(el, a);
   if (after) el.parentElement.scrollTop += after.getBoundingClientRect().top - a.top;
 }
+function markersHtml(c) {
+  const list = knownMarkers(demo.world, c, radiusOf(c));
+  if (!list.length) return '<div class="muted">No marker of side ' + esc(c.side) + ' reaches into the radius.</div>';
+  return '<table class="qtable">' + list.map(m => { const d = borderDistance(c.pos, m);
+    return '<tr><td><b>' + esc(m.id + ' ' + MARKER_TYPES[m.type].name) + '</b><div class="muted">by ' + esc(m.craftId) + ', value ' + m.value + ', range ' + m.range + ' u, assignees: ' + (esc(m.assignees.join(', ')) || 'none') + '</div></td><td>' +
+      (d <= 0 ? 'inside' : Math.round(d) + ' u to border') + '</td><td style="text-align:right;white-space:nowrap">' + ((m.deadlineTick - demo.world.tick) * CONST.tickSeconds).toFixed(1) + ' s left</td></tr>'; }).join('') + '</table>';
+}
+// Markers whose flag is under the screen point, nearest first. A craft closer to the pointer than the flag wins the click.
+function flagsAt(p) {
+  const near = demo.world.crafts.reduce((d, c) => { const s = worldToScreen(view, c.pos); return Math.min(d, Math.hypot(s[0] - p[0], s[1] - p[1])); }, Infinity);
+  return (demo.world.markers || []).map(m => { const s = worldToScreen(view, m.pos); return { m, d: Math.hypot(s[0] + 4 - p[0], s[1] - 9 - p[1]) }; })
+    .filter(x => x.d <= 11 && x.d < near).sort((a, b) => a.d - b.d).map(x => x.m);
+}
+function markerPanelHtml(id) {
+  const m = (demo.world.markers || []).find(x => x.id === id);
+  if (!m) return '<div class="muted">Marker ' + esc(id) + ' has expired.</div>';
+  const c = demo.world.crafts.find(x => x.id === m.craftId), row = (k, v) => '<tr><td class="muted">' + k + '</td><td>' + esc(v) + '</td></tr>';
+  const secs = t => (t * CONST.tickSeconds).toFixed(1) + ' s';
+  return '<h2>Marker ' + esc(m.id) + ' \u00B7 ' + esc(MARKER_TYPES[m.type].name) + '</h2><table class="stats">' +
+    row('creator', m.craftId + (c ? ' (' + HULLS[c.hull].name + ', ' + ROLES[c.role].name + ')' : ' (destroyed)')) +
+    row('creator authority', c ? authorityOf(c) : m.creatorAuthority) +
+    row('assigned value', m.value) + row('assignees', m.assignees.join(', ') || 'none') + row('side', m.side) + row('type', m.type) +
+    row('position', m.pos.map(v => v.toFixed(0)).join(', ')) + row('range', m.range + ' u') +
+    row('placed at', secs(m.tick) + ' (tick ' + m.tick + ')') + row('age', secs(demo.world.tick - m.tick)) + row('time left', secs(m.deadlineTick - demo.world.tick)) + '</table>';
+}
 function slotLine(c) {
   const u = slotUsage(c.hull, mountsOf(c));
   return SLOT_ZONES.map(z => z + ' ' + u.used[z] + ' / ' + u.capacity[z]).join(', ') + (SLOT_ZONES.some(z => u.free[z] < 0) ? ' (over capacity after a balance edit)' : '');
@@ -2345,33 +2826,42 @@ function renderInspector(now) {
   if (!demo.world) h = '<h2>Role: ' + esc(ROLES[DEFAULT_ROLE].name) + '</h2><div class="muted">Goals: ' + ROLES[DEFAULT_ROLE].goals.map(goalName).join(', ') + '. Tasks: ' + [...new Set(ROLES[DEFAULT_ROLE].goals.flatMap(g => GOALS[g].tasks))].map(taskName).join(', ') + '.<br>Pick a scenario in the top bar, or use "Load into map" in the Checks tab.</div>';
   else {
     const c = demo.world.crafts.find(x => x.id === demo.selectedId);
-    if (!c) h = '<div class="muted">' + (demo.selectedId ? esc(demo.selectedId) + ' is destroyed.' : demo.world.crafts.length ? 'Click a craft on the map.' : 'The map is empty. Press Spawn to add a craft.') + '</div>';
+    if (demo.markerId) h = markerPanelHtml(demo.markerId);
+    else if (!c) h = '<div class="muted">' + (demo.selectedId ? esc(demo.selectedId) + ' is destroyed.' : demo.world.crafts.length ? 'Click a craft on the map.' : 'The map is empty. Press Spawn to add a craft.') + '</div>';
     else {
       const hull = HULLS[c.hull], row = (k, v) => '<tr><td class="muted">' + k + '</td><td>' + esc(v) + '</td></tr>';
       const groups = c.groups.length ? c.groups.map(g => g.id + ' (' + weaponsOf(g).map(w => WEAPONS[w.weapon].name).join(', ') + '): ' + (g.target != null ? 'target ' + g.target : 'no target') + ', ' + g.hits + ' hits').join('; ') : 'none';
       h = '<h2>' + esc(c.id) + ' \u00B7 ' + esc(HULLS[c.hull].name) + ' \u00B7 ' + roleSelect(c) + ' <span class="muted">(side ' + esc(c.side) + ')</span></h2>' +
-        '<table class="stats">' + row('intelligence', c.intelligence) + row('preferredRange', c.preferredRange) + row('preferenceForDanger', c.preferenceForDanger) + row('opportunism', c.opportunism) +
-        row('weapon groups', groups) + row('slots', slotLine(c)) + row('position', c.pos.map(v => v.toFixed(0)).join(', ')) + row('hull points', +c.hp.toFixed(1) + ' / ' + hull.hp) + row('energy', Math.floor(c.energy) + ' / ' + energyMaxOf(c) + ' (+' + modulesSum(c, 'generation') + '/s)' + (isOffline(demo.world, c) ? ', OFFLINE ' + Math.ceil((c.offlineUntil - demo.world.tick) * CONST.tickSeconds) + ' s' : '')) + row('shield', c.shields.length ? Math.round(c.shield) + ' / ' + shieldStats(c.shields).max + ' (+' + +shieldStats(c.shields).recharge.toFixed(1) + '/s), deflects up to ' + Math.round(shieldStats(c.shields).deflection) + ' per hit' : 'none') +
+        '<table class="stats">' + row('intelligence', c.intelligence) + row('preferredRange', c.preferredRange) + row('preferenceForDanger', c.preferenceForDanger) + row('opportunism', c.opportunism) + '<tr><td class="muted"><label for="inImpulsive">impulsive (0-100)</label></td><td><input type="number" id="inImpulsive" min="0" max="100" step="1" value="' + c.impulsive + '"></td></tr>' + row('authority', authorityOf(c) + (c.authority == null ? ' (role default)' : '')) +
+        row('weapon groups', groups) + row('slots', slotLine(c)) + row('position', c.pos.map(v => v.toFixed(0)).join(', ')) + row('hull points', +c.hp.toFixed(1) + ' / ' + hull.hp) + '<tr class="energyrow"><td class="muted">energy</td><td>' + esc(Math.floor(c.energy) + ' / ' + energyMaxOf(c) + ' (+' + modulesSum(c, 'generation') + '/s)' + (isOffline(demo.world, c) ? ', OFFLINE ' + Math.ceil((c.offlineUntil - demo.world.tick) * CONST.tickSeconds) + ' s' : '')) + '</td><td class="full"><div class="bar"><div class="energyfill" style="width:' + (100 * clamp(c.energy / energyMaxOf(c), 0, 1)).toFixed(1) + '%"></div></div>' + '</td></tr>' + row('shield', c.shields.length ? Math.round(c.shield) + ' / ' + shieldStats(c.shields).max + ' (+' + +shieldStats(c.shields).recharge.toFixed(1) + '/s), deflects up to ' + Math.round(shieldStats(c.shields).deflection) + ' per hit' : 'none') +
         row('visibility', visibilityOf(demo.world, c).toFixed(0) + ' (base ' + hull.visibility + ')') +
-        row('visibility caps hits on it at', Object.values(WEAPONS).map(w => w.name + ' ' + (100 * Math.min(1, visibilityOf(demo.world, c) / w.preferredVisibility)).toFixed(0) + '%').join(', ')) + '</table>' +
+        '</table>' +
         '<div class="bar"><div class="hpfill" style="width:' + (100 * clamp(c.hp / hull.hp, 0, 1)).toFixed(1) + '%"></div></div>' +
-        '<div class="bar"><div class="energyfill" style="width:' + (100 * clamp(c.energy / energyMaxOf(c), 0, 1)).toFixed(1) + '%"></div></div>' +
         (c.shields.length ? '<div class="bar"><div class="shieldfill" style="width:' + (100 * clamp(c.shield / shieldStats(c.shields).max, 0, 1)).toFixed(1) + '%"></div></div>' : '') +
         '<div class="slotstrip">' + slotCellsHtml(c.hull, mountsOf(c)) + '</div>' +
         categoryKeyHtml() + '<div class="sec"><h3>Thinking</h3>' + thinkingHtml(c, now) + '</div>' +
-        '<div class="sec"><h3>' + (demo.histTrace ? 'Decision (historical)' : 'Latest decision') + '</h3><div class="decision' + (decisionCategory(traceOf(c)) ? ' cat-' + decisionCategory(traceOf(c)) : '') + '"' + catTitle(decisionCategory(traceOf(c))) + '>' + (traceOf(c) ? esc(describeDecision(traceOf(c))) + ' <span class="muted">(tick ' + traceOf(c).tick + ', ' + traceOf(c).time.toFixed(1) + ' s)</span><div>Craft position at decision: <b>' + traceOf(c).pos.map(v => v.toFixed(0)).join(', ') + '</b></div>' : '<span class="muted">no decision yet</span>') + '</div>' + decisionLogHtml(c) + '</div>' +
+        '<div class="sec"><h3>' + (demo.histTrace ? 'Decision (historical)' : 'Latest decision') + '</h3><div class="decision' + (decisionCategory(traceOf(c)) ? ' cat-' + decisionCategory(traceOf(c)) : '') + '"' + catTitle(decisionCategory(traceOf(c))) + '>' + (traceOf(c) ? catSquare(goalSquareCategory(traceOf(c))) + esc(describeDecision(traceOf(c))) + ' <span class="muted">(tick ' + traceOf(c).tick + ', ' + traceOf(c).time.toFixed(1) + ' s)</span><div>Craft position at decision: <b>' + traceOf(c).pos.map(v => v.toFixed(0)).join(', ') + '</b></div>' : '<span class="muted">no decision yet</span>') + '</div>' + decisionLogHtml(c) + '</div>' +
         '<div class="sec"><h3>Goals</h3>' + goalsHtml(traceOf(c)) + '<div class="muted" style="margin-top:4px">Click a goal to show its contribution lines.</div></div>' +
         '<div class="sec"><h3>Task queue</h3>' + queueHtml(c) + '</div>' +
         '<div class="sec"><h3>Tasks of the winning goal</h3>' + tasksHtml(traceOf(c)) + '</div>' +
         '<div class="sec"><h3>Evaluated objects</h3>' + objectsHtml(traceOf(c)) + '<div class="muted">Hover a row to mark the object on the map; click a point or a candidate enemy on the map to jump to its row (shift-click selects an enemy).</div></div>' +
+        '<div class="sec"><h3>Markers in reach</h3>' + markersHtml(c) + '</div>' +
         '<div class="sec"><h3>History</h3>' + historyHtml(c) + '</div>';
     }
   }
   if (h !== lastInspectorHtml) { patchPanel(el, h); lastInspectorHtml = h; }
+  const imp = $('inImpulsive'), shown = selectedCraft();   // the patched input keeps a typed value, so set it for the craft now shown
+  if (imp && shown && imp !== document.activeElement) imp.value = shown.impulsive;
   if (demo.scrollTo) { showTab('tab-obs'); const t = $(demo.scrollTo); demo.scrollTo = null; if (t) { t.scrollIntoView({ block: 'center' }); t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 1200); } }
 }
 $('inspector').addEventListener('change', e => {
-  const t = e.target; if (!t || t.id !== 'selRole') return;
+  const t = e.target; if (!t) return;
+  if (t.id === 'inImpulsive') {
+    const c = selectedCraft(); if (!c) return;
+    c.impulsive = toImpulsive(t.value === '' ? c.impulsive : t.value); t.value = c.impulsive;
+    note(c.id + ' impulsive is now ' + c.impulsive + ': it applies from its next think'); dirty = true; return;
+  }
+  if (t.id !== 'selRole') return;
   const c = selectedCraft(); if (!c) return;
   const radius = setRole(c, t.value); if (t.blur) t.blur();
   demo.histTrace = null; note(c.id + ' is now a ' + ROLES[c.role].name + ' (radius ' + radius + ' u): it decides with this role from its next think'); dirty = true;
@@ -2386,7 +2876,7 @@ function decisionPopupHtml(tr) {
   const winG = goals.find(g => g.winner);
   if (!winG) return h + '<div class="muted">No goal was eligible, so no task was evaluated.</div><ul class="lines">' + goals.map(g => '<li><span>' + esc(g.name) + '</span><span class="v ' + cls(g.score) + '">' + fmt2(g.score) + '</span></li>').join('') + '</ul>';
   const others = goals.filter(g => !g.winner && g.eligible).map(g => esc(g.name) + ' ' + fmt2(g.score));
-  h += '<div class="pp cat-' + (goalCategory(winG.id) || '') + '"><div class="pt"><span>Goal chosen: ' + esc(winG.name) + '</span><span class="' + cls(winG.score) + '">' + fmt2(winG.score) + '</span></div>' +
+  h += '<div class="pp cat-' + (goalCategory(winG.id) || '') + '"><div class="pt"><span>' + catSquare(goalCategory(winG.id)) + 'Goal chosen: ' + esc(winG.name) + '</span><span class="' + cls(winG.score) + '">' + fmt2(winG.score) + '</span></div>' +
     '<div class="muted">Highest-scoring eligible goal' + (others.length ? '; beaten: ' + others.join(', ') : '') + '. Its factors:</div>' + lines(winG) + '</div>';
   const placed = tasks.find(t => t.status === 'placed');
   if (placed) {
@@ -2443,7 +2933,7 @@ function setHover(k) { if (demo.hover !== k) { demo.hover = k; dirty = true; } }
 $('inspector').addEventListener('mouseover', e => { const r = e.target.closest && e.target.closest('[data-hover]'); setHover(r ? r.dataset.hover : null); });
 $('inspector').addEventListener('mouseleave', () => setHover(null));
 function select(id) {
-  demo.selectedId = id; dirty = true;
+  demo.selectedId = id; demo.markerId = null; dirty = true;
   const c = demo.world && demo.world.crafts.find(x => x.id === id);
   demo.thinkTrace = c ? c.lastTrace : null; demo.thinkUntil = 0; demo.histTrace = null; demo.hover = null;   // an old decision is not shown as "thinking"
 }
@@ -2452,7 +2942,7 @@ function loadScenario(id, cycle, o) {
   o = o || {};
   if (id === 'empty') return loadEmpty(o.seed);
   const seed = o.seed != null ? o.seed : SCENARIOS[id].seed, b = loadFixture(id, cycle, seed);
-  Object.assign(demo, { scenarioId: id, cycle, world: b.world, craft: b.craft, selectedId: b.craft.id, running: false, runStop: null, seed, result: null });
+  Object.assign(demo, { scenarioId: id, cycle, world: b.world, craft: b.craft, selectedId: b.craft.id, markerId: null, running: false, runStop: null, seed, result: null });
   $('seed').value = seed; $('selScenario').value = id + ':' + cycle;
   setThinkSeconds(b.world, demo.thinkSecs); $('radius').value = CONST.skirmishRadius;
   demo.auto = !!SCENARIOS[id].autoThink || demo.autoChoice === true; $('optAuto').checked = demo.auto;   // scenario C is meaningless without thinking
@@ -2470,7 +2960,7 @@ function loadEmpty(seed) {
   const world = makeWorld(seed);
   demo.auto = demo.autoChoice ?? true; $('optAuto').checked = demo.auto;
   setThinkSeconds(world, demo.thinkSecs);
-  Object.assign(demo, { scenarioId: 'empty', cycle: 0, world, craft: null, selectedId: null, running: false, runStop: null, seed, result: null, thinkTrace: null, thinkUntil: 0, histTrace: null, hover: null });
+  Object.assign(demo, { scenarioId: 'empty', cycle: 0, world, craft: null, selectedId: null, markerId: null, running: false, runStop: null, seed, result: null, thinkTrace: null, thinkUntil: 0, histTrace: null, hover: null });
   openGoals.clear(); openItems.clear(); showAll.clear();
   $('seed').value = seed; $('selScenario').value = 'empty:0'; updatePlayButton();
   note('empty map: spawn a craft, then press Play');
@@ -2495,9 +2985,10 @@ function renderSelfCheck() {
 let drag = null;
 const local = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 canvas.addEventListener('pointerdown', e => { const p = local(e); drag = { x: p[0], y: p[1], cx: view.cx, cy: view.cy, moved: false }; if (canvas.setPointerCapture && e.pointerId != null) canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointerleave', () => { demo.mouse = null; dirty = true; });
+canvas.addEventListener('pointerleave', () => { demo.mouse = null; poiHover = null; dirty = true; });
 canvas.addEventListener('pointermove', e => {
   const p = local(e); demo.mouse = p; dirty = true;
+  poiHover = drag ? null : poiAt(p, 8);
   if (!drag) return;
   if (Math.hypot(p[0] - drag.x, p[1] - drag.y) > 4) drag.moved = true;
   if (drag.moved) { view.cx = drag.cx - (p[0] - drag.x) / view.scale; view.cy = drag.cy - (p[1] - drag.y) / view.scale; dirty = true; }
@@ -2506,6 +2997,13 @@ canvas.addEventListener('pointerup', e => {
   const d = drag; drag = null;
   if (!d || d.moved || !demo.world) return;
   const p = local(e), selC = demo.world.crafts.find(c => c.id === demo.selectedId), tr = traceOf(selC);
+  const poi = e.shiftKey ? null : poiAt(p, 8);
+  poiFrozen = poi; dirty = true;   // a click anywhere else on the map releases a frozen popup
+  const flags = poi ? [] : flagsAt(p);
+  if (flags.length) {   // clicking again on stacked flags steps through them
+    const next = flags[(flags.findIndex(m => m.id === demo.markerId) + 1) % flags.length].id;
+    select(null); demo.markerId = next; showTab('tab-obs'); return;
+  }
   // [ASSUMED 19] a click on a sample point or on a candidate enemy of the shown decision jumps to its row in the inspector; shift-click selects the enemy craft.
   let best = null, bd = 12;
   if (tr && !e.shiftKey) for (const t of tr.tasks) if (t.plan && (!demo.histTrace || t.plan.kind === 'points')) for (const it of t.plan.items) {
@@ -2596,7 +3094,7 @@ $('btnSpawn').addEventListener('click', () => {
   if (!needWorld()) return;
   demo.running = false; demo.runStop = null; updatePlayButton();   // the world waits while the craft is configured
   for (const [id, list] of [['spHull', HULLS], ['spRole', ROLES], ['spWeapon', Object.assign({}, WEAPONS, SHIELDS, MODULES)]]) { const was = $(id).value; $(id).innerHTML = options(list); if (list[was]) $(id).value = was; }
-  $('spHp').value = HULLS[$('spHull').value].hp; refitSpawnMounts(); $('spawnDlg').showModal();
+  $('spHp').value = HULLS[$('spHull').value].hp; $('spImpulsive').value = CONST.impulsive; refitSpawnMounts(); $('spawnDlg').showModal();
 });
 $('spCancel').addEventListener('click', () => $('spawnDlg').close());
 $('spawnForm').addEventListener('submit', e => {
@@ -2607,7 +3105,7 @@ $('spawnForm').addEventListener('submit', e => {
   let k = 1; while (w.crafts.some(c => c.id === side + '-S' + k) || w.log.some(l => l.craftId === side + '-S' + k)) k++;
   w.injectedPoints = null;   // fixture sample points belong to the fixture craft's position
   const c = addCraft(w, { id: side + '-S' + k, spawned: true, side, hull: $('spHull').value, role: $('spRole').value, pos: [n('spX'), n('spY')],
-    hp: n('spHp'), intelligence: n('spInt'), preferredRange: n('spRange'), preferenceForDanger: n('spDanger'), opportunism: n('spOpp'),
+    hp: n('spHp'), intelligence: n('spInt'), preferredRange: n('spRange'), preferenceForDanger: n('spDanger'), opportunism: n('spOpp'), impulsive: n('spImpulsive'), authority: $('spAuth').value === '' ? undefined : clamp(n('spAuth'), ...AUTHORITY_RANGE),
     inAsteroidField: $('spAst').checked, modules: spawnMounts.filter(m => MODULES[m.weapon]).map(m => m.weapon), shields: spawnMounts.filter(m => SHIELDS[m.weapon]).map(m => m.weapon), groups: spawnMounts.filter(m => WEAPONS[m.weapon]).map((m, i) => ({ id: 'G' + m.group, weapon: m.weapon, zone: m.zone })) });
   if (demo.auto) { c.thinkOffset = 0; c.nextThinkTick = w.tick + 1; }
   if (!skirmishResult(w)) demo.result = null;
@@ -2656,15 +3154,18 @@ function setPath(root, path, v) { const k = path.split('.'), last = k.pop(); k.r
 // [path in ROOTS, label, step, when it takes effect]. thinkCycleSeconds is the top-bar field; tickSeconds and worldSize are fixed.
 const PARAMS = [
   ['CONST.defaultTaskDeadline', 'default task deadline (s)', 1, 'live'], ['CONST.goalMinScore', 'goalMinScore', 1, 'live'], ['CONST.taskMinScore', 'taskMinScore', 1, 'live'],
-  ['CONST.intelligence', 'intelligence (samples = 2 x)', 1, 'on Reset'], ['CONST.fireGateRatio', 'fireGateRatio (D22)', 0.05, 'live'],
+  ['CONST.intelligence', 'intelligence (samples = 2 x)', 1, 'on Reset'], ['CONST.impulsive', 'impulsive of new crafts (0 to 100)', 1, 'on Reset'], ['CONST.fireGateRatio', 'fireGateRatio (D22)', 0.05, 'live'],
   ['CONST.skirmishRadius', 'scenario C radius (u)', 100, 'live'], ['CONST.mapClamp', 'clamp sample points to map (1/0)', 1, 'live'],
   ['CONST.shieldDeflectionFraction', 'shield deflection max (share of capacity)', 0.05, 'live'],
   ['CONST.markerCooldownSeconds', 'marker penalty fades over (s)', 5, 'live'],
+  ['CONST.markerRange', 'marker range (u)', 50, 'new markers'], ['CONST.markerLifetimeSeconds', 'marker lifetime (s)', 10, 'new markers'], ['CONST.markerSafeValue', 'safe marker value', 0.1, 'new markers'],
   ['CONST.visibilityHoldSeconds', 'shot visibility: full for (s)', 1, 'live'], ['CONST.visibilityDecaySeconds', 'shot visibility: then fades over (s)', 1, 'live']
 
 ];
 const ASSUMED_S5 = [
-  'Marker placement (Scout): the Place marker task drops a marker at the craft\'s position at once. "Marked location recently" counts the craft\'s own markers: -100 just after placing, -50 after half the fade time, 0 after all of it. Markers have no other effect.',
+  'Impulsive (0 to 100, default 5): each goal and task evaluation adds a random amount from -impulsive to +impulsive, drawn anew every decision. It counts for eligibility, ranking and the placing threshold, so a high value can override penalties of -100. Sample points and candidate targets get no roll. The self-check runs with it at 0.',
+  'Marker placement (Scout): the Place marker task drops a marker at the craft\'s position at once. "Marked location recently" counts the craft\'s own markers: -100 just after placing, -50 after half the fade time, 0 after all of it. Authority adds -100 at 0, -20 at 0.5, 0 at 1, +30 at 2. No marker while an enemy is in the radius.',
+  'Scouted: safe marker: known to its own side once any part of its area is in the radius. A scout with no enemy in sight that sits in the area, with no order leading out, gets +60 on Scout movement and replaces its order (Leave scouted area). Move points: -50 to -80 inside, -10 just outside fading to 0 at 300 u, times marker value; overlapping areas do not stack.',
   'Close to map border: -50 at the border, 0 from 500 u away (move sample points only).',
   'Weapons: distance chance from documentation 8.5 (0 beyond maximum range). Aim once per target, then fire and cool down; a new target is aimed at anew. Damage is in hull points; a craft at 0 is removed.',
   'Visibility (documentation 8.6 to 8.8): the figures above are the distance chance. The final chance is the lower of it and target visibility / preferred target visibility. Every shot multiplies the shooter\'s visibility. Fixtures A and B keep their given hit chances in decisions, but their shots use this rule.',
@@ -2672,7 +3173,8 @@ const ASSUMED_S5 = [
   'Under cover is always false (no asteroid field in the demo); the factor appears in the trace as "n/a".',
   'Every task is judged by its own factors alone (score above 0). Point and candidate scores only choose where to go or whom to shoot.',
   'Frontline role: odds = own strength / all strength in the radius (strength = square root of (hull points + shield charge) x damage per second, less for distant crafts; an offline craft counts as 0); hull points, shield charge, power state and weapons of visible crafts are assumed known. A contact is remembered for 90 s. ' +
-  'Roles: every craft starts as a Scout, both sides the same (radius 1000 in scenarios A and C, 2000 in scenario B as in the spec example). The role select in the inspector also offers Frontline.',
+  'Roles: every craft starts as a Scout, both sides the same (radius 1000 in scenarios A and C, 2000 in scenario B as in the spec example). The role select in the inspector also offers Frontline and Skirmisher.',
+  'Skirmisher role: tries to keep the nearest enemy at 92 % of its shortest weapon maximum range and fires out to the maximum range, whatever its preferredRange. Scenario H pits it against Frontline.',
   'Basic attack goal tasks: Keep range, Attack target (spec 9A).',
   'Thinking: thinkCycleSeconds 15, random offset 0 to 15 s per craft (D13). The inspector shows "thinking" for about 1 s of real time after a cycle; the cycle itself is instantaneous.'
 ];
@@ -2698,7 +3200,8 @@ const ASSUMED_BUILD = [
   'Click on a sample point or candidate on the map jumps to its row; shift-click selects the enemy craft.',
   'History = last 20 decisions and last 20 TaskEnded events merged; at most 30 decisions are kept per craft.',
   'Ended tasks show the 5 most recent per component.',
-  'A candidate that the group already targets or has queued is not a candidate (D7); it is listed as "not a candidate".',
+  'Duplicates are prevented by factors, not by dropping tasks: "Already recharging" and "Best target already ordered" (-100).',
+  'No factor adds or subtracts more than 100 (a per-object factor is capped on its total). Only custom tasks can go past this limit.',
   'The top bar loads a scenario without a decision (press Think now); the self-check "Load into map" buttons make the focus craft think once.',
   'Fixtures A and B have no think timers until "crafts think on their own" is on.',
   'The think-cycle field changes the cycle length at once; offsets are redrawn on Reset, on load, or when thinking is switched on.',
@@ -2736,7 +3239,7 @@ function setParam(path, v) {
   paramsChanged();
 }
 // ---- side panel tabs and the Balance tab ----
-const LIMITS = { markerCooldownSeconds: [1, 3600], iconSize: [2, 30], hp: [1, 1e6], speed: [0, 1000], cost: [0, 1e6], dangerSmall: [0, 5000], dangerLarge: [0, 5000],
+const LIMITS = { impulsive: [0, 100], markerCooldownSeconds: [1, 3600], markerRange: [0, 5000], markerLifetimeSeconds: [1, 3600], markerSafeValue: [0, 10], iconSize: [2, 30], hp: [1, 1e6], speed: [0, 1000], cost: [0, 1e6], dangerSmall: [0, 5000], dangerLarge: [0, 5000],
   preferredRange: [1, 5000], maxRange: [1, 5000], exterior: [0, 32], interior: [0, 32], slots: [1, 16], fireInterval: [0.1, 600], damage: [0, 1e6], aimTime: [0, 600],
   visibility: [1, 1e7], visibilityIncrease: [0, 10], preferredVisibility: [1, 1e7], visibilityHoldSeconds: [0, 600], visibilityDecaySeconds: [0.1, 600] };
 const SLOT_FIELDS = new Set(['exterior', 'interior', 'slots']);   // whole numbers only
@@ -2839,7 +3342,7 @@ const freeId = kind => { let n = 1; while (LIB[kind]['my.' + kind.slice(0, -1) +
 const newFactor = list => { let n = 1; while (list.some(f => f.id === 'f' + n)) n++; return { id: 'f' + n, label: 'New factor', kind: 'flat', input: 'always', value: 10 }; };
 const TEMPLATE_TASK = { placeMarker: 'placeMarker', holdPosition: 'holdAndRecharge', moveToSampledPoint: 'moveScout', attackTarget: 'attackTarget' };
 function blank(kind) {
-  if (kind === 'roles') return { name: 'New role', roleEvaluationRadius: 1000, goals: ['scoutMovement', 'selfPreserve'] };
+  if (kind === 'roles') return { name: 'New role', roleEvaluationRadius: 1000, authority: 1, goals: ['scoutMovement', 'selfPreserve'] };
   if (kind === 'goals') return { name: 'New goal', factors: [newFactor([])], tasks: ['moveScout'] };
   return Object.assign(clone(TASKS.moveScout), { name: 'New task' });
 }
@@ -2872,7 +3375,7 @@ function goalList(ids) {
 }
 function draftForm(d) {
   let h = '<input class="title" data-p="name" aria-label="Name" value="' + att(d.name) + '">';
-  if (conKind === 'roles') h += field('roleEvaluationRadius', 'Radius (u)', d.roleEvaluationRadius) + goalList(d.goals);
+  if (conKind === 'roles') h += field('roleEvaluationRadius', 'Radius (u)', d.roleEvaluationRadius) + field('authority', 'Authority (0 to 2)', d.authority != null ? d.authority : 1) + goalList(d.goals);
   else if (conKind === 'goals') h += factorList('factors', 'Score factors', d.factors) + picks('tasks', 'Tasks', TASKS, d.tasks);
   else {
     const a = d.action;
