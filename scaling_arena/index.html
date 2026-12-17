@@ -6567,7 +6567,7 @@ function pickCollateralMiss(sh, tg, wp, start, ftime, vEff, vNear, ext) {
     let n = 0;
     for (const { f, a, w } of asts) {                                 // asteroids
       const u = clamp(w.dot(d), 0, L); if (_o.copy(w).addScaledVector(d, -u).lengthSq() > a.rb * a.rb) continue;
-      const r = (a.ice ? rayIce : rayOBB)(a, f.x + a.hx + a.ox, a.hy + a.oy, f.z + a.hz + a.oz, start, d);
+      const r = (a.ice || a.cry ? rayIce : rayOBB)(a, f.x + a.hx + a.ox, a.hy + a.oy, f.z + a.hz + a.oz, start, d);
       if (r && r.tOut > 0 && r.tIn < L) n++;
     }
     for (const c of cubes) {                                          // wreckage pieces
@@ -7679,7 +7679,7 @@ $('projNew').addEventListener('click', () => {
 // field is one group move). Shots are never affected: asteroidShot() only plays entry / exit effects. Ships shove asteroids away; a rubber band pulls them home again.
 const fields = []; let fieldCounter = 0, selField = null;
 const PUSH = { on: true, speedMul: 7.5, maxMul: 10, delay: 3, rate: 0.35, minSpd: 0.3, side: 40, climb: 35 };      // push speed (× ship speed), max push distance (× ship hull size), return delay (s), return pull (1/s), push speed floor (× cruise speed), sideways angle from the ship course (deg), up / down angle from the map plate (deg)
-const AST_CFG = { count: 560, radius: 380, h0: -25, h1: 131, bigHigh: 1, iceRatio: 0.2, rockRatio: 0.8, highPct: 2, highMin: 25, highMax: 100, seed: '1950053', mix: {}, sizes: {} };      // iceRatio / rockRatio: relative weights (0.2 / 0.8 = 20 % ice, 80 % rock); highPct = chance (%) that an asteroid of any class spawns high, at highMin..highMax above the plate      // bigHigh = chance (%) that a Large / Extra rock spawns in the upper band (centre above the map plate); otherwise it spawns at or below it
+const AST_CFG = { count: 560, radius: 380, h0: -25, h1: 131, bigHigh: 1, iceRatio: 0.2, rockRatio: 0.8, highPct: 2, highMin: 25, highMax: 100, seed: '1950053', mix: {}, sizes: {}, crystalPct: 5, crystalMin: 3, crystalMax: 6 };      // iceRatio / rockRatio: relative weights (0.2 / 0.8 = 20 % ice, 80 % rock); highPct = chance (%) that an asteroid of any class spawns high, at highMin..highMax above the plate      // bigHigh = chance (%) that a Large / Extra rock spawns in the upper band (centre above the map plate); otherwise it spawns at or below it
 for (const T of AST_TYPES) { AST_CFG.mix[T.key] = T.mix; AST_CFG.sizes[T.key] = [T.min, T.max]; }
 const AST_COL = { dust: '#8b7e71', chip: '#5f564d' }, FIELD_COLS = ['#ffd27a', '#9be3ff', '#c8ff9b', '#ffa6d1', '#d6b0ff'];
 const astMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: ROCK.roughness, metalness: 0.05 });
@@ -7718,6 +7718,91 @@ function makeIceGeo() {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
   return g;
 }
+// ---- crystal asteroids: rock material and rock behaviour on the ice cluster shape, with glowing crystal cubes sunk into the faces ----
+const CRYSTAL = { color: '#33ffa7', len: 10, thick: 10, halo1: 0.7, halo2: 0.5, flicker: true, range: 10.6, glowMin: 0.4, glowMax: 2 };      // len / thick: % of the asteroid's average side
+const crysMat = new THREE.MeshStandardMaterial({ roughness: 0.25, metalness: 0.1 });
+const CRYS_U = { uCyc: { value: 0 }, uFlk: { value: 1 }, uMin: { value: 0.4 }, uMax: { value: 1 } };      // shared: position in the flicker cycle, flicker on / off, min / max brightness
+const CRYS_F = 'float cf = mix(uMax, mix(uMin, uMax, 0.5 - 0.5 * cos(6.2831853 * (uCyc + vPh))), uFlk);\n';      // min -> max -> min, each crystal with its own phase; flicker off = max
+crysMat.onBeforeCompile = sh => {
+  Object.assign(sh.uniforms, CRYS_U);
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aPhase;\nvarying float vPh;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPh = aPhase;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uCyc, uFlk, uMin, uMax;\nvarying float vPh;')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + CRYS_F + 'totalEmissiveRadiance *= cf; diffuseColor.rgb *= 0.3 + 0.7 * min(cf, 1.0);');
+};
+const mkCrysHalo = (size, white) => new THREE.ShaderMaterial({
+  uniforms: { uMap: { value: soft }, uColor: { value: new THREE.Color() }, uStr: { value: 1 }, uSize: { value: size }, uWhite: { value: white }, ...CRYS_U },
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, extensions: { fragDepth: true },
+  vertexShader: LOGD_V1 + `attribute vec3 aPos; attribute float aSize; attribute float aPull; attribute float aPhase; uniform float uSize; varying vec2 vUv; varying float vPh;
+void main() { vUv = uv; vPh = aPhase; vec4 mv = modelViewMatrix * vec4(aPos, 1.0); mv.xy += position.xy * aSize * uSize;
+  mv.xyz *= max(0.5, 1.0 - aPull / max(length(mv.xyz), 1e-4));      // pulled toward the camera (same screen size), so the rock face does not cut the glow in half
+  gl_Position = projectionMatrix * mv;\n` + LOGD_V2 + '}',
+  fragmentShader: LOGD_F1 + `uniform sampler2D uMap; uniform vec3 uColor; uniform float uStr, uWhite, uCyc, uFlk, uMin, uMax; varying vec2 vUv; varying float vPh;
+void main() {\n` + LOGD_F2 + `` + CRYS_F + `float a = min(1.0, texture2D(uMap, vUv).a * uStr * cf); if (a < 0.002) discard; gl_FragColor = vec4(mix(uColor, vec3(1.0), uWhite), a); }`
+});
+const crysHalo1 = mkCrysHalo(3, 0.3), crysHalo2 = mkCrysHalo(8, 0);
+function applyCrystalLook() {
+  crysMat.color.set(CRYSTAL.color).multiplyScalar(0.5); crysMat.emissive.set(CRYSTAL.color); crysMat.emissiveIntensity = 0.7;
+  CRYS_U.uFlk.value = CRYSTAL.flicker ? 1 : 0; CRYS_U.uMin.value = Math.min(CRYSTAL.glowMin, CRYSTAL.glowMax); CRYS_U.uMax.value = Math.max(CRYSTAL.glowMin, CRYSTAL.glowMax);
+  for (const [m, k] of [[crysHalo1, CRYSTAL.halo1 * 0.8], [crysHalo2, CRYSTAL.halo2 * 0.4]]) { m.uniforms.uColor.value.set(CRYSTAL.color); m.uniforms.uStr.value = k; m.visible = k > 0; }
+}
+applyCrystalLook();
+const astSide = a => (a.dims.x + a.dims.y + a.dims.z) / 3;
+function crystalSpots(a) {            // random spots on the outer faces of the cluster (seeded per rock)
+  const r = rngFrom(a.crSeed), T = astSide(a) * CRYSTAL.thick / 100, faces = [], spots = []; let total = 0;
+  const parts = ICE_PARTS.map(P => ({ c: [0, 1, 2].map(k => P[k] * a.dims.getComponent(k)), h: [0, 1, 2].map(k => P[3 + k] * a.dims.getComponent(k) / 2) }));
+  for (const q of parts) for (let k = 0; k < 3; k++) for (const sg of [-1, 1]) {
+    const u = (k + 1) % 3, v = (k + 2) % 3, area = q.h[u] * q.h[v]; total += area; faces.push({ q, k, sg, u, v, area }); }
+  for (let t = 0; t < 400 && spots.length < a.crN; t++) {
+    let x = r() * total, F = faces[0]; for (const f of faces) { F = f; x -= f.area; if (x <= 0) break; }
+    const { q, k, sg, u, v } = F, c = q.c.slice(); c[k] += sg * q.h[k];
+    const mu = Math.max(0, q.h[u] - T / 2), mv = Math.max(0, q.h[v] - T / 2); c[u] += (r() * 2 - 1) * mu; c[v] += (r() * 2 - 1) * mv;
+    const hidden = [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([i, j]) => {      // centre and corners must not lie inside another part
+      const pt = c.slice(); pt[k] += sg * T * 0.02; pt[u] += i * T / 2; pt[v] += j * T / 2;
+      return parts.some(o => o !== q && pt.every((val, n) => Math.abs(val - o.c[n]) < o.h[n])); });
+    if (hidden) continue;
+    const p = new V3(c[0], c[1], c[2]); if (t < 250 && spots.some(o => o.p.distanceTo(p) < T * 1.3)) continue;
+    const n = AXV[k].clone().multiplyScalar(sg), qn = new THREE.Quaternion().setFromUnitVectors(UP, n).multiply(new THREE.Quaternion().setFromAxisAngle(UP, r() * 6.2832));
+    spots.push({ p, n, q: qn, out: Math.max(0.02, r()) });      // out: share of the length sticking out (0.02 = flush with the face, 1 = the whole cube)
+  }
+  return spots;
+}
+const _crm = new THREE.Matrix4(), _crp = new V3(), _crq = new THREE.Quaternion(), _crs = new V3();
+const crystalK = (f, a) => Math.max(1, kFormula(camera.position.distanceTo(_crc.set(f.x + a.hx + a.ox, a.hy + a.oy, f.z + a.hz + a.oz)), 0));      // Effect scale (κ), never below the original size
+const _crc = new V3();
+function placeCrystals(f, a, k = 1, at) {      // k: size factor (shrinks during disintegration); at: position of the rock's stand-in
+  const C = f.crys; if (!C || a.c0 === undefined) return;
+  const s = astSide(a), L = s * CRYSTAL.len / 100 * k, T = s * CRYSTAL.thick / 100 * k;      // halo size
+  const K = a.ck = crystalK(f, a), LK = L * K, TK = T * K;      // cube size
+  const x = at ? at.x : a.hx + a.ox, y = at ? at.y : a.hy + a.oy, z = at ? at.z : a.hz + a.oz;
+  a.cr.forEach((sp, j) => {
+    const i = a.c0 + j;
+    _crp.copy(sp.p).addScaledVector(sp.n, sp.out * LK - LK / 2).applyQuaternion(a.q); _crp.x += x; _crp.y += y; _crp.z += z;
+    C.mesh.setMatrixAt(i, _crm.compose(_crp, _crq.copy(a.q).multiply(sp.q), _crs.set(TK, LK, TK)));
+    _crp.copy(sp.p).addScaledVector(sp.n, sp.out * LK).applyQuaternion(a.q); C.pos.setXYZ(i, _crp.x + x, _crp.y + y, _crp.z + z); C.size.setX(i, Math.max(L, T)); C.pull.setX(i, Math.max(L, T) * Math.max(1.5, 0.75 * K));
+  });
+  C.mesh.instanceMatrix.needsUpdate = true; C.pos.needsUpdate = true; C.size.needsUpdate = true; C.pull.needsUpdate = true;
+}
+function dropCrystals(f) {
+  const C = f.crys; if (!C) return;
+  f.group.remove(C.mesh, ...C.halos); C.mesh.geometry.dispose(); C.mesh.dispose(); C.geo.dispose(); f.crys = null;
+}
+function buildCrystals(f) {
+  dropCrystals(f);
+  const list = f.ast.filter(a => a.cry); let n = 0;
+  for (const a of list) { a.cr = crystalSpots(a); a.c0 = n; n += a.cr.length; }
+  if (!n) return;
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), crysMat, n); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false;
+  const geo = new THREE.InstancedBufferGeometry(); geo.setIndex(gasQuadC.index); geo.setAttribute('position', gasQuadC.attributes.position); geo.setAttribute('uv', gasQuadC.attributes.uv);
+  const pos = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage), size = new THREE.InstancedBufferAttribute(new Float32Array(n), 1).setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('aPos', pos); geo.setAttribute('aSize', size); geo.instanceCount = n;
+  const pull = new THREE.InstancedBufferAttribute(new Float32Array(n), 1).setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aPull', pull);
+  const halos = [crysHalo1, crysHalo2].map(m => { const h = new THREE.Mesh(geo, m); h.frustumCulled = false; h.renderOrder = 5; return h; });
+  const ph = new Float32Array(n); for (const a of list) { const r = rngFrom(a.crSeed + 'f'); for (let j = 0; j < a.cr.length; j++) ph[a.c0 + j] = r(); }
+  const phase = new THREE.InstancedBufferAttribute(ph, 1); geo.setAttribute('aPhase', phase); mesh.geometry.setAttribute('aPhase', phase);
+  f.crys = { mesh, geo, pos, size, pull, halos }; f.group.add(mesh, ...halos);
+  for (const a of list) placeCrystals(f, a);
+}
+const gasQuadC = new THREE.PlaneGeometry(1, 1);
 const ringUnit = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 160 }, (_, i) => new V3(Math.cos(i / 160 * 6.2832), 0.05, Math.sin(i / 160 * 6.2832))));
 const AXV = [new V3(1, 0, 0), new V3(0, 1, 0), new V3(0, 0, 1)];
 function rngFrom(seed) {
@@ -7728,7 +7813,7 @@ function randQuat(r) { const u1 = r(), u2 = r(), u3 = r(), a = Math.sqrt(1 - u1)
 const cloneJ = o => JSON.parse(JSON.stringify(o));
 const newSeed = txt => { const t = String(txt).trim(); return t === '' ? String(Math.floor(Math.random() * 1e9)) : t; };
 const _asam = new THREE.Matrix4(), _asap = new V3(), _asasc = new V3();
-function setInst(f, a) { _asap.set(a.hx + a.ox, a.hy + a.oy, a.hz + a.oz); _asam.compose(_asap, a.q, a.dims); f.meshes[a.mk].setMatrixAt(a.i, _asam); }
+function setInst(f, a) { _asap.set(a.hx + a.ox, a.hy + a.oy, a.hz + a.oz); _asam.compose(_asap, a.q, a.dims); f.meshes[a.mk].setMatrixAt(a.i, _asam); if (a.cry) placeCrystals(f, a); }
 
 function rockColor(c, k) { return c.set(ROCK.colorA).lerp(_rockB.set(ROCK.colorB), (k * 7.3) % 1); }
 const _rockB = new THREE.Color();
@@ -7740,7 +7825,7 @@ function applyRockLook() {
 }
 
 function fillField(f) {
-  clearAstMarks(f); clearGhosts(f);
+  clearAstMarks(f); clearGhosts(f); dropCrystals(f);
   for (const t in f.meshes) { f.group.remove(f.meshes[t]); f.meshes[t].geometry.dispose(); f.meshes[t].dispose(); }
   for (const a of f.ast) killHalo(f, a);
   f.meshes = {}; f.ast = []; f._grid = null; f.moving.clear(); f.hot.clear(); f.dispMax = 0; f.maxRb = 1;
@@ -7752,11 +7837,15 @@ function fillField(f) {
   const iw = Math.max(0, +P.iceRatio || 0), rw = Math.max(0, +P.rockRatio || 0), iceFrac = iw + rw > 0 ? iw / (iw + rw) : 0, nIce = Math.round(n * iceFrac);
   const iceFlags = Array.from({ length: n }, (_, i) => i < nIce), iceRng = rngFrom(String(f.seedUsed) + '|ice'); let gi = 0;      // exact ice share, shuffled with its own random stream so the rock layout of a seed stays the same
   for (let i = n - 1; i > 0; i--) { const j = Math.floor(iceRng() * (i + 1)); const t = iceFlags[i]; iceFlags[i] = iceFlags[j]; iceFlags[j] = t; }
+  const cryRng = rngFrom(String(f.seedUsed) + '|crystal'), shuf = l => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(cryRng() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; };
+  const allIdx = Array.from({ length: n }, (_, i) => i), nCry = Math.round(n * clamp(+P.crystalPct || 0, 0, 100) / 100);      // crystal rocks replace rock asteroids first, ice only once no rocks are left
+  const cryFlags = new Set(shuf(allIdx.filter(i => i >= cnt.X && !iceFlags[i])).concat(shuf(allIdx.filter(i => i >= cnt.X && iceFlags[i]))).slice(0, nCry));
+  const cMin = Math.max(0, Math.round(Math.min(P.crystalMin ?? 3, P.crystalMax ?? 6))), cMax = Math.max(0, Math.round(Math.max(P.crystalMin ?? 3, P.crystalMax ?? 6)));
   for (const key of ['X', 'L', 'M', 'S']) {                       // biggest first, so the large ones find room
-    let [mn, mx] = P.sizes[key]; if (mn > mx) [mn, mx] = [mx, mn]; mn = Math.max(0.2, mn); byType[key] = []; byType[key + 'i'] = [];
+    let [mn, mx] = P.sizes[key]; if (mn > mx) [mn, mx] = [mx, mn]; mn = Math.max(0.2, mn); byType[key] = []; byType[key + 'i'] = []; byType[key + 'c'] = [];
     for (let i = 0; i < cnt[key]; i++) {
       const s0 = mn + rng() * (mx - mn), dims = new V3(s0 * (0.7 + 0.6 * rng()), s0 * (0.7 + 0.6 * rng()), s0 * (0.7 + 0.6 * rng()));
-      const isIce = !!iceFlags[gi++], q = randQuat(rng), e = new THREE.Matrix4().makeRotationFromQuaternion(q).elements;
+      const idx = gi++, isCry = cryFlags.has(idx), isIce = !isCry && !!iceFlags[idx], q = randQuat(rng), e = new THREE.Matrix4().makeRotationFromQuaternion(q).elements;
       const rc = (dims.x + dims.y + dims.z) / 6 * 1.15, rb = dims.length() / 2, ey = (Math.abs(e[1]) * dims.x + Math.abs(e[5]) * dims.y + Math.abs(e[9]) * dims.z) / 2;
       let pos = null, band = [Math.min(P.h0, P.h1), Math.max(P.h0, P.h1)];
       const ceil = key === 'L' ? HOVER : key === 'X' ? 0 : null;      // Large: free up to ship height (HOVER); Extra: kept at or below the plate
@@ -7772,19 +7861,21 @@ function fillField(f) {
         if (ok) pos = { x, y, z, gx, gz };
       }
       if (!pos) continue;
-      const a = { t: key, ice: isIce, mk: key + (isIce ? 'i' : ''), i: 0, hx: pos.x, hy: pos.y, hz: pos.z, ox: 0, oy: 0, oz: 0, vx: 0, vy: 0, vz: 0, idle: 0, cap: 0, stamp: 0, dims, h: [dims.x / 2, dims.y / 2, dims.z / 2], q, qi: q.clone().invert(), rc, rb, col: rng() };
-      const gk = pos.gx + ',' + pos.gz; if (!grid.has(gk)) grid.set(gk, []); grid.get(gk).push(a); byType[key + (isIce ? 'i' : '')].push(a); f.ast.push(a); f.maxRb = Math.max(f.maxRb, rb);
+      const a = { t: key, ice: isIce, mk: key + (isIce ? 'i' : isCry ? 'c' : ''), i: 0, hx: pos.x, hy: pos.y, hz: pos.z, ox: 0, oy: 0, oz: 0, vx: 0, vy: 0, vz: 0, idle: 0, cap: 0, stamp: 0, dims, h: [dims.x / 2, dims.y / 2, dims.z / 2], q, qi: q.clone().invert(), rc, rb, col: rng() };
+      const gk = pos.gx + ',' + pos.gz; if (!grid.has(gk)) grid.set(gk, []); grid.get(gk).push(a); if (isCry) { a.cry = true; a.crSeed = f.seedUsed + '|c' + idx; a.crN = cMin + Math.floor(rngFrom(a.crSeed + 'n')() * (cMax - cMin + 1)); }
+      byType[a.mk].push(a); f.ast.push(a); f.maxRb = Math.max(f.maxRb, rb);
     }
   }
   const c = new THREE.Color();
-  for (const T of AST_TYPES) for (const ice of [false, true]) {
-    const mk = T.key + (ice ? 'i' : ''), list = byType[mk]; if (!list.length) continue;
-    const g = ice ? makeIceGeo() : new THREE.BoxGeometry(1, 1, 1), ha = new THREE.InstancedBufferAttribute(new Float32Array(list.length), 1); ha.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aHeat', ha);   // own geometry: the heat attribute is per mesh
+  for (const T of AST_TYPES) for (const kind of ['', 'i', 'c']) {
+    const ice = kind === 'i', mk = T.key + kind, list = byType[mk]; if (!list.length) continue;
+    const g = kind ? makeIceGeo() : new THREE.BoxGeometry(1, 1, 1), ha = new THREE.InstancedBufferAttribute(new Float32Array(list.length), 1); ha.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aHeat', ha);   // own geometry: the heat attribute is per mesh
     const m = new THREE.InstancedMesh(g, ice ? iceMat : astMat, list.length); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.userData.field = f; m.userData.heat = ha;
     f.meshes[mk] = m; f.group.add(m);
     list.forEach((a, i) => { a.i = i; setInst(f, a); m.setColorAt(i, ice ? c.setHSL(0.5 + 0.03 * a.col, 0.15 + 0.6 * ((a.col * 5.7) % 1), 0.8 + 0.14 * ((a.col * 7.3) % 1)) : rockColor(c, a.col)); });
     m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true;
   }
+  buildCrystals(f);
   f.ring.scale.set(P.radius, 1, P.radius); setText(f.label, f.name + '  ·  ' + f.ast.length + ' asteroids');
 }
 function spawnField(x, z) {
@@ -7801,7 +7892,7 @@ function applyField(f, seedText) {
 function removeField(f) {
   if (selField === f) selField = null;
   for (const a of f.ast) killHalo(f, a);
-  clearAstMarks(f); clearGhosts(f);
+  clearAstMarks(f); clearGhosts(f); dropCrystals(f);
   for (const t in f.meshes) { f.meshes[t].geometry.dispose(); f.meshes[t].dispose(); }
   scene.remove(f.group); f.ring.material.dispose(); f.label.material.map.dispose(); f.label.material.dispose(); fields.splice(fields.indexOf(f), 1); f.card.remove();
 }
@@ -7840,6 +7931,8 @@ function stepFields(dt) {
   if (!fields.length) return;
   const ua = 1 - uiTransp;
   for (const f of fields) { f.ring.material.opacity = (f === selField ? 0.9 : 0.4) * ua; f.label.material.opacity = ua; f.label.visible = f.ring.visible = shipLabelsOn; }
+  CRYS_U.uCyc.value = (simClock / Math.max(0.1, CRYSTAL.range)) % 1;      // game time: stands still while paused
+  for (const f of fields) if (f.crys) for (const a of f.ast) if (a.cry && Math.abs(crystalK(f, a) - a.ck) > 0.01) placeCrystals(f, a);
   if (dt <= 0) return;
   stepAstSmokers(dt);
   for (const f of fields) {
@@ -7963,7 +8056,7 @@ function asteroidShot(p, t0, t1) {
       const wx = f.x + a.hx + a.ox, wy = a.hy + a.oy, wz = f.z + a.hz + a.oz;
       const u = clamp(((wx - _asa0.x) * sx + (wy - _asa0.y) * sy + (wz - _asa0.z) * sz) / sl, 0, 1), dx = _asa0.x + sx * u - wx, dy = _asa0.y + sy * u - wy, dz = _asa0.z + sz * u - wz;
       if (dx * dx + dy * dy + dz * dz > a.rb * a.rb) continue;
-      const r = (a.ice ? rayIce : rayOBB)(a, wx, wy, wz, p.start, p.dir); if (!r) continue;
+      const r = (a.ice || a.cry ? rayIce : rayOBB)(a, wx, wy, wz, p.start, p.dir); if (!r) continue;
       const enter = r.tIn > 0 && r.tIn >= t0 && r.tIn < t1, leave = r.tOut >= t0 && r.tOut < t1;
       if (enter || leave) astImpact(f, a, p, wp, r, enter, leave);
     }
@@ -8113,10 +8206,28 @@ function astRow(parent, label, unit, min, max, step, get, set) {
   astRow(cfg, 'Large / Extra high spawn chance', '%', 0, 100, 0.1, () => AST_CFG.bigHigh, v => { AST_CFG.bigHigh = clamp(v, 0, 100); });
   astRow(cfg, 'Ice ratio', '0-1', 0, 1, 0.01, () => AST_CFG.iceRatio, v => { AST_CFG.iceRatio = clamp(v, 0, 1); });
   astRow(cfg, 'Rock ratio', '0-1', 0, 1, 0.01, () => AST_CFG.rockRatio, v => { AST_CFG.rockRatio = clamp(v, 0, 1); });
+  astRow(cfg, 'Crystal asteroids (share of the field)', '%', 0, 100, 1, () => AST_CFG.crystalPct, v => { AST_CFG.crystalPct = clamp(v, 0, 100); });
+  astRow(cfg, 'Crystals per asteroid: min', '', 1, 20, 1, () => AST_CFG.crystalMin, v => { AST_CFG.crystalMin = clamp(Math.round(v), 0, 30); });
+  astRow(cfg, 'Crystals per asteroid: max', '', 1, 20, 1, () => AST_CFG.crystalMax, v => { AST_CFG.crystalMax = clamp(Math.round(v), 0, 30); });
   astRow(cfg, 'High spawn chance (any asteroid)', '%', 0, 100, 0.1, () => AST_CFG.highPct, v => { AST_CFG.highPct = clamp(v, 0, 100); });
   astRow(cfg, 'High spawn min height', 'u', 0, 400, 1, () => AST_CFG.highMin, v => { AST_CFG.highMin = Math.max(0, v); });
   astRow(cfg, 'High spawn max height', 'u', 0, 400, 1, () => AST_CFG.highMax, v => { AST_CFG.highMax = Math.max(0, v); });
   astRow(cfg, 'Impact hole size cap (radius)', 'u', 0.1, 20, 0.1, () => AST_HOLE.cap, v => { AST_HOLE.cap = Math.max(0.05, v); });
+  {
+    const d = document.createElement('details'); d.innerHTML = '<summary>Crystal look</summary><p class="tip">Changes apply immediately.</p><div class="row" style="grid-template-columns:1fr 64px"><label>Colour</label><input type="color"></div>';
+    const col = d.querySelector('input'); col.value = CRYSTAL.color; col.addEventListener('input', () => { CRYSTAL.color = col.value; applyCrystalLook(); }); astSyncs.push(() => { col.value = CRYSTAL.color; });
+    const resize = () => fields.forEach(buildCrystals);
+    astRow(d, 'Length (of asteroid size)', '%', 1, 40, 0.5, () => CRYSTAL.len, v => { CRYSTAL.len = clamp(v, 0.5, 100); resize(); });
+    astRow(d, 'Thickness (of asteroid size)', '%', 1, 40, 0.5, () => CRYSTAL.thick, v => { CRYSTAL.thick = clamp(v, 0.5, 100); resize(); });
+    astRow(d, 'Halo strength (inner)', '', 0, 3, 0.05, () => CRYSTAL.halo1, v => { CRYSTAL.halo1 = Math.max(0, v); applyCrystalLook(); });
+    astRow(d, 'Second halo strength (outer)', '', 0, 3, 0.05, () => CRYSTAL.halo2, v => { CRYSTAL.halo2 = Math.max(0, v); applyCrystalLook(); });
+    astRow(d, 'Min glow brightness', '', 0, 3, 0.05, () => CRYSTAL.glowMin, v => { CRYSTAL.glowMin = Math.max(0, v); applyCrystalLook(); });
+    astRow(d, 'Max glow brightness', '', 0, 3, 0.05, () => CRYSTAL.glowMax, v => { CRYSTAL.glowMax = Math.max(0, v); applyCrystalLook(); });
+    const fl = document.createElement('label'); fl.className = 'opt'; fl.innerHTML = '<input type="checkbox"> Flicker';
+    const fc = fl.querySelector('input'); fc.checked = CRYSTAL.flicker; fc.addEventListener('change', () => { CRYSTAL.flicker = fc.checked; applyCrystalLook(); fc.blur(); }); astSyncs.push(() => { fc.checked = CRYSTAL.flicker; }); d.append(fl);
+    astRow(d, 'Range (full dark-bright-dark cycle)', 's', 0.2, 20, 0.1, () => CRYSTAL.range, v => { CRYSTAL.range = Math.max(0.1, v); });
+    cfg.append(d);
+  }
   const ice = document.createElement('details'); ice.innerHTML = '<summary>Ice effects (vapor and shards)</summary><p class="tip">Changes apply to the next hit.</p>';
   const IR = [['Vapor', null], ['Puffs per second (per emitter)', '/s', 0, 300, 1, 'rate'], ['Emitting time min', 's', 1, 60, 0.5, 'durMin'], ['Emitting time max', 's', 1, 60, 0.5, 'durMax'],
     ['Stream speed min', 'u/s', 0, 20, 0.1, 'speedMin'], ['Stream speed max', 'u/s', 0, 20, 0.1, 'speedMax'], ['Spread (sideways)', 'u/s', 0, 5, 0.05, 'spread'], ['Air drag (higher = shorter stream)', '', 0, 5, 0.05, 'drag'],
@@ -8799,11 +8910,12 @@ function vanishAst(f, a, C, opt) {
   if (!a.ice && a.heat > 0) { mat.emissive = new THREE.Color(AST_HEAT.glow); mat.emissiveIntensity = a.heat * (a.hPk || 1); }
   const axis = randDir(), cells = clamp(DC.rxDzCells, 2, 24), U = makeDisU(axis, -0.5 * (Math.abs(axis.x) + Math.abs(axis.y) + Math.abs(axis.z)), 0.5 * (Math.abs(axis.x) + Math.abs(axis.y) + Math.abs(axis.z)), cells * 0.5);   // unit box: cells across ~ cells/2 per unit
   patchDissolve(mat, U, true); mat.userData.U = U;
-  const geo = a.ice ? (_ghostIce || (_ghostIce = makeIceGeo())) : (_ghostBox || (_ghostBox = new THREE.BoxGeometry(1, 1, 1)));
+  const geo = a.ice || a.cry ? (_ghostIce || (_ghostIce = makeIceGeo())) : (_ghostBox || (_ghostBox = new THREE.BoxGeometry(1, 1, 1)));
   const m = new THREE.Mesh(geo, mat); m.position.set(a.hx + a.ox, a.hy + a.oy, a.hz + a.oz); m.quaternion.copy(a.q); m.scale.copy(a.dims); m.renderOrder = 2; f.group.add(m);
   const R = a.rb, T = Math.max(0.1, DC.rxDzFade), G = { f, m, mat, v: new V3(a.vx, a.vy, a.vz) }; astGhosts.push(G);
   const dims = a.dims, q = a.q, fx = f.x, fz = f.z, base = ic.clone().multiplyScalar(0.8);
-  startDis({ U, T, R, C: C.clone(), at: new V3(fx + a.hx + a.ox, a.hy + a.oy, fz + a.hz + a.oz), col: base, dustCol: '#8b7e71', pieceSize: Math.max(dims.x, dims.y, dims.z) * 0.09, nPieces: sr(Math.min(16, 800 / nAll) * DC.rxDzPieces), nDust: sr(Math.min(40, 2500 / nAll) * DC.rxDzDust), baseHalo: Math.min(8, 300 / nAll), haloSize: Math.max(dims.x, dims.y, dims.z) * 0.55, delay: opt.delay || 0, pDone: 0, dDone: 0, sDone: 0,
+  const crys = f.crys;
+  startDis({ onStep: a.cry ? u => { if (f.crys === crys) placeCrystals(f, a, 1 - u, G.m.position); } : undefined, U, T, R, C: C.clone(), at: new V3(fx + a.hx + a.ox, a.hy + a.oy, fz + a.hz + a.oz), col: base, dustCol: '#8b7e71', pieceSize: Math.max(dims.x, dims.y, dims.z) * 0.09, nPieces: sr(Math.min(16, 800 / nAll) * DC.rxDzPieces), nDust: sr(Math.min(40, 2500 / nAll) * DC.rxDzDust), baseHalo: Math.min(8, 300 / nAll), haloSize: Math.max(dims.x, dims.y, dims.z) * 0.55, delay: opt.delay || 0, pDone: 0, dDone: 0, sDone: 0,
     sample: da => {                                         // a point inside the rock whose position along the sweep axis is about da
       let pt = null;
       for (let t = 0; t < 10; t++) {
@@ -9947,7 +10059,7 @@ const EXPORTS = {
     for (const k in DC) (k in rxInputs ? reactorBloom : destruction)[k] = DC[k];
     return { selectedType: $('impactSel').value, damaged: {}, degrade: {}, destruction, reactorBloom, acceleratorCritical: { settings: Object.assign({}, AC), explosionParticles: Object.assign({}, ACX) } };
   },
-  map: () => ({ shipPush: Object.assign({}, PUSH), impactHoleCap: Object.assign({}, AST_HOLE), iceVapor: Object.assign({}, ICE_FX), spawnSettings: cloneJ(AST_CFG), sizeClasses: AST_TYPES.map(T => ({ key: T.key, name: T.name, min: AST_CFG.sizes[T.key][0], max: AST_CFG.sizes[T.key][1], share: AST_CFG.mix[T.key] })),
+  map: () => ({ shipPush: Object.assign({}, PUSH), impactHoleCap: Object.assign({}, AST_HOLE), iceVapor: Object.assign({}, ICE_FX), crystalLook: Object.assign({}, CRYSTAL), spawnSettings: cloneJ(AST_CFG), sizeClasses: AST_TYPES.map(T => ({ key: T.key, name: T.name, min: AST_CFG.sizes[T.key][0], max: AST_CFG.sizes[T.key][1], share: AST_CFG.mix[T.key] })),
     fields: fields.map(f => ({ name: f.name, x: +f.x.toFixed(2), z: +f.z.toFixed(2), seed: f.seedUsed, settings: cloneJ(f.params), asteroids: f.ast.length })), gasWind: Object.assign({}, GAS_WIND), gasInteraction: Object.assign({}, GAS_FX), gasCloudTemplate: Object.assign({}, GAS_CFG), gasAreas: gasAreas.map(g => ({ name: g.name, x: +g.x.toFixed(2), z: +g.z.toFixed(2), settings: cloneJ(g.params) })) }),
   projectiles: () => ({ selectedWeapon: projSel.value, weapons: JSON.parse(JSON.stringify(WEAPONS)) })
 };
@@ -10092,7 +10204,7 @@ function applyShipState(sh, r) {
   updateShip(sh);
 }
 function loadField(r) {
-  if (r.settings) Object.assign(AST_CFG, cloneJ(r.settings)); AST_CFG.seed = r.seed !== undefined && r.seed !== null ? String(r.seed) : '';   // spawnField reads the panel's settings and seed
+  if (r.settings) Object.assign(AST_CFG, { crystalPct: 0, crystalMin: 3, crystalMax: 6 }, cloneJ(r.settings)); AST_CFG.seed = r.seed !== undefined && r.seed !== null ? String(r.seed) : '';   // spawnField reads the panel's settings and seed
   const f = spawnField(clamp(+r.x || 0, 0, MAP_W), clamp(+r.z || 0, 0, MAP_H));
   if (r.name) { f.name = r.name; f.card.querySelector('.name').textContent = r.name; setText(f.label, f.name + '  ·  ' + f.ast.length + ' asteroids'); }
   return f;
